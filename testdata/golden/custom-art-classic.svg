@@ -1,0 +1,44 @@
+<!-- page 1 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1700">
+<rect width="1240" height="1700" fill="#f5efe0"/>
+<text x="48" y="82" font-size="40" font-weight="bold" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#222">Fixture Custom Art</text>
+<svg x="48" y="270" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M760.9 518.9 L1160.2 518.0 L1158.0 917.7 L758.4 920.2 Z" fill="#c95b2c"/>
+<path d="M721.3 520.2 L961.4 321.8 L1198.3 518.0 Z" fill="#f5f0e8"/>
+<path d="M1029.4 699.0 L1026.3 729.0 L1008.8 748.1 L987.8 762.3 L960.6 771.2 L933.9 762.7 L912.1 749.8 L893.4 724.3 L888.6 699.8 L897.0 675.4 L911.8 650.6 L932.0 636.4 L957.5 628.3 L989.3 637.3 L1007.7 652.0 L1023.7 674.2 L1029.8 698.7 Z" fill="#f5f0e8"/>
+<path d="M-0.7 1044.9 Q959.7 1041.7 1920.0 1043.2" fill="none"/>
+<text x="960" y="300" text-anchor="middle" font-family="sans-serif" font-size="13" fill="#222" stroke="none" font-style="italic">domo &amp; &lt;ĝardeno&gt;</text>
+</g>
+</svg>
+</svg>
+<rect x="48" y="120" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<path d="M 107,125 H 547 Q 561,125 561,139 V 164 Q 561,178 547,178 H 107 Q 93,178 93,164 V 139 Q 93,125 107,125 Z" fill="#fff2b0" stroke="#222222" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="111" y="151" font-size="24" font-style="italic" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#222222">Mia domo.</text>
+<svg x="634" y="270" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M2.1 825.2 Q957.8 825.6 1917.6 822.7" fill="none"/>
+<path d="M-0.6 873.9 Q960.2 872.7 1919.8 873.4" fill="none"/>
+<path d="M543.7 674.3 L1377.4 671.3 L1266.2 810.0 L654.7 809.7 Z" fill="#f5f0e8"/>
+<path d="M822.8 513.9 L1096.5 510.6 L1097.5 671.1 L821.8 671.5 Z" fill="#f5f0e8"/>
+<circle cx="890.1" cy="592.3" r="12.0" fill="#222" stroke="none"/>
+<circle cx="1032.9" cy="591.1" r="12.0" fill="#222" stroke="none"/>
+<path d="M1144.6 377.9 L1223.4 376.4 L1226.4 670.2 L1145.4 671.3 Z" fill="#f5f0e8"/>
+<circle cx="1181.9" cy="325.6" r="16.0" fill="#222" stroke="none"/>
+<circle cx="1225.3" cy="269.9" r="12.0" fill="#222" stroke="none"/>
+<circle cx="1154.4" cy="222.7" r="10.0" fill="#222" stroke="none"/>
+<path d="M771.5 623.2 L768.7 655.4 L751.6 676.6 L726.6 695.8 L696.2 702.1 L664.6 693.5 L640.6 675.6 L628.0 652.3 L617.9 623.2 L625.0 593.5 L640.1 571.7 L668.8 555.7 L694.8 546.9 L725.4 553.0 L747.5 568.4 L764.2 594.5 L773.5 625.8 Z" fill="#f5f0e8"/>
+<path d="M694.0 549.2 Q693.9 626.5 698.3 698.3" fill="none"/>
+<path d="M619.1 626.0 Q693.1 625.7 771.4 621.7" fill="none"/>
+<path d="M823.6 514.3 Q823.1 467.5 826.2 417.1" fill="none"/>
+<path d="M823.8 417.2 L911.7 438.3 L825.2 465.8 Z" fill="#f5f0e8"/>
+</g>
+</svg>
+</svg>
+<rect x="634" y="120" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<path d="M 693,125 H 1133 Q 1147,125 1147,139 V 164 Q 1147,178 1133,178 H 925 L 913,426 L 901,178 H 693 Q 679,178 679,164 V 139 Q 679,125 693,125 Z" fill="#ffffff" stroke="#222222" stroke-width="3.5" stroke-linejoin="round"/>
+<text x="697" y="151" font-size="24" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#222222">Muso: Ekveturu!</text>
+<text x="620" y="1660" font-size="24" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#50412e">1 / 1</text>
+</svg>

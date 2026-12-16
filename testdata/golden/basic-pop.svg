@@ -1,0 +1,102 @@
+<!-- page 1 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 1700">
+<rect width="1240" height="1700" fill="#f5efe0"/>
+<text x="48" y="82" font-size="40" font-weight="bold" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#222">Fixture Basic</text>
+<svg x="48" y="195" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1690.9 228.9 L1680.3 277.7 L1649.9 319.6 L1608.1 350.3 L1561.3 360.2 L1511.7 351.9 L1466.4 320.0 L1439.3 278.8 L1431.7 232.2 L1439.2 178.9 L1469.1 135.7 L1510.9 111.1 L1560.7 98.1 L1611.4 110.2 L1650.0 135.6 L1678.7 180.0 L1691.7 232.2 Z" fill="#fff3c4"/>
+<circle cx="301.2" cy="150.1" r="6.0" fill="#222" stroke="none"/>
+<circle cx="518.8" cy="91.1" r="5.0" fill="#222" stroke="none"/>
+<circle cx="897.5" cy="178.3" r="6.0" fill="#222" stroke="none"/>
+<circle cx="1202.5" cy="112.0" r="5.0" fill="#222" stroke="none"/>
+<circle cx="1698.2" cy="421.5" r="5.0" fill="#222" stroke="none"/>
+<path d="M1099.1 1081.0 L1046.5 1147.6 L894.8 1205.1 L667.2 1246.2 L400.0 1258.2 L134.4 1245.8 L-93.5 1205.3 L-245.5 1150.3 L-300.1 1078.1 L-244.4 1009.5 L-96.6 952.4 L134.4 914.4 L398.1 900.0 L666.1 915.4 L893.8 951.6 L1047.8 1012.8 L1100.8 1081.3 Z" fill="#2e7d6b"/>
+<path d="M2299.5 1079.7 L2237.5 1165.3 L2065.8 1236.5 L1805.9 1282.3 L1500.2 1298.5 L1192.6 1284.6 L931.9 1237.9 L760.1 1163.1 L698.0 1081.0 L759.2 996.4 L932.6 926.6 L1193.4 876.2 L1498.5 859.4 L1804.5 875.5 L2067.5 924.8 L2237.3 996.8 L2300.0 1079.8 Z" fill="#256b5c"/>
+<path d="M2.4 878.4 Q962.7 878.0 1922.1 881.8" fill="none"/>
+</g>
+</svg>
+</svg>
+<rect x="48" y="120" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<text x="327" y="352" font-size="44" font-weight="bold" text-anchor="middle" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#ff2e88">FIXTURE</text>
+<svg x="634" y="270" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M867.1 956.2 Q805.3 981.6 747.6 1003.7" fill="none"/>
+<path d="M749.4 1006.9 Q730.2 970.7 709.8 936.4" fill="none"/>
+<path d="M921.4 1004.3 Q914.5 1028.4 912.2 1047.0" fill="none"/>
+<path d="M998.8 1006.9 Q1003.0 1027.5 1010.5 1043.6" fill="none"/>
+<path d="M1066.5 854.1 L1054.8 910.0 L1036.3 957.8 L1001.1 988.1 L960.6 1001.9 L919.3 989.3 L888.1 955.7 L864.4 909.8 L852.9 852.6 L864.3 797.5 L888.2 751.1 L919.3 720.2 L962.5 712.4 L1002.1 719.9 L1035.7 754.1 L1057.2 801.6 L1062.7 854.3 Z" fill="#f5f0e8"/>
+<path d="M867.2 794.3 Q822.5 841.7 782.9 894.2" fill="none"/>
+<path d="M1052.9 796.5 Q1093.8 832.9 1136.9 876.9" fill="none"/>
+<path d="M1053.8 633.9 L1048.1 670.5 L1025.0 700.3 L994.4 722.3 L961.5 731.8 L922.3 724.5 L890.8 703.4 L874.5 669.7 L863.0 636.1 L871.3 600.6 L892.2 565.6 L923.1 549.5 L959.6 542.3 L998.6 548.4 L1027.0 569.0 L1047.5 596.9 L1056.2 636.8 Z" fill="#f5f0e8"/>
+<path d="M932.5 554.3 L932.4 571.0 L922.5 588.6 L908.3 598.1 L890.9 598.4 L875.0 595.0 L859.7 588.5 L850.3 571.2 L842.7 554.8 L847.3 535.8 L858.4 524.1 L873.6 514.9 L888.9 510.7 L907.7 514.7 L921.0 524.3 L932.7 539.8 L936.1 553.4 Z" fill="#f5f0e8"/>
+<path d="M1076.1 556.2 L1070.4 571.3 L1059.7 588.3 L1046.4 597.4 L1027.7 599.3 L1013.5 598.3 L997.0 585.2 L988.1 572.2 L984.3 554.8 L987.2 539.2 L996.1 523.0 L1012.9 512.4 L1029.9 509.3 L1049.0 511.1 L1061.0 525.0 L1073.2 536.9 L1077.2 553.2 Z" fill="#f5f0e8"/>
+<path d="M1050.2 665.6 L1044.7 678.3 L1035.8 688.2 L1021.7 693.0 L1005.4 695.5 L986.5 693.2 L972.0 685.6 L963.1 677.9 L961.0 667.0 L965.7 655.0 L975.2 644.4 L988.3 635.2 L1006.4 636.2 L1024.7 637.7 L1038.7 644.2 L1047.0 651.5 L1048.6 664.1 Z" fill="#f5f0e8"/>
+<circle cx="1046.4" cy="665.0" r="9.0" fill="#222" stroke="none"/>
+<circle cx="931.0" cy="616.6" r="8.0" fill="#222" stroke="none"/>
+<circle cx="990.3" cy="613.6" r="8.0" fill="#222" stroke="none"/>
+</g>
+</svg>
+</svg>
+<rect x="634" y="120" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<path d="M 715,125 H 1111 Q 1147,125 1147,161 V 176 Q 1147,212 1111,212 H 931 L 913,380 L 895,212 H 715 Q 679,212 679,176 V 161 Q 679,125 715,125 Z" fill="#ffffff" stroke="#14142b" stroke-width="6.0" stroke-linejoin="round"/>
+<text x="697" y="151" font-size="26" font-weight="bold" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#14142b">Muso</text>
+<text x="697" y="182" font-size="26" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#14142b">Ho, kia bela nokto por ŝipveturi!</text>
+<text x="652" y="334" font-size="58" font-weight="bold" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#ff2e88" stroke="#14142b" stroke-width="1.5" transform="rotate(-4 652 334)">TUUU!</text>
+<svg x="48" y="761" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M431.3 783.3 L417.2 884.1 L376.0 968.4 L310.4 1027.2 L239.9 1046.0 L167.6 1025.5 L107.6 968.0 L62.4 882.6 L47.6 785.9 L62.4 685.5 L105.2 602.0 L167.9 542.4 L238.3 523.5 L311.7 545.0 L372.2 603.2 L413.8 686.2 L427.9 786.8 Z" fill="#256b5c"/>
+<path d="M1909.3 763.7 L1893.5 877.1 L1849.4 972.3 L1778.5 1030.5 L1700.7 1053.7 L1617.6 1032.4 L1550.1 969.8 L1503.7 873.7 L1487.9 763.7 L1504.0 655.0 L1550.4 559.8 L1618.3 497.1 L1700.5 474.2 L1780.8 495.1 L1847.9 561.2 L1896.1 654.4 L1911.6 762.7 Z" fill="#256b5c"/>
+<path d="M710.3 872.9 L696.7 944.2 L668.6 1000.9 L619.7 1039.6 L562.2 1052.6 L501.6 1042.9 L453.4 1002.7 L423.4 944.1 L410.4 872.6 L419.5 807.5 L456.1 747.2 L501.6 706.7 L558.8 693.3 L619.8 707.7 L663.7 746.5 L699.9 804.1 L710.7 872.7 Z" fill="#2e7d6b"/>
+<path d="M1518.9 885.3 L1507.3 948.3 L1478.3 1006.2 L1432.1 1044.4 L1378.6 1053.4 L1325.0 1044.5 L1278.7 1005.3 L1248.5 952.3 L1240.2 884.6 L1251.0 821.9 L1282.6 765.1 L1326.5 726.1 L1378.9 713.4 L1431.7 729.5 L1477.3 764.5 L1511.1 822.4 L1519.6 884.0 Z" fill="#2e7d6b"/>
+<path d="M879.9 717.4 L876.3 738.7 L862.0 757.0 L844.2 773.7 L821.3 778.3 L794.9 770.9 L777.7 759.0 L764.8 738.7 L759.9 716.1 L765.0 691.2 L778.4 668.9 L794.7 657.6 L822.2 650.8 L843.4 656.3 L863.8 673.2 L875.8 689.8 L880.2 716.0 Z" fill="#a8c686"/>
+<path d="M1173.9 745.5 L1172.0 766.3 L1159.9 781.6 L1139.3 792.7 L1118.5 799.4 L1098.0 796.7 L1080.1 785.5 L1072.0 765.6 L1065.6 746.4 L1069.3 723.4 L1082.0 705.8 L1099.6 696.1 L1120.2 692.9 L1139.3 697.5 L1159.2 707.3 L1171.9 722.0 L1174.7 742.7 Z" fill="#a8c686"/>
+<path d="M758.5 775.0 L879.1 773.3 L879.2 1045.1 L757.8 1045.2 Z" fill="#f5f0e8"/>
+<path d="M1067.5 796.4 L1173.6 794.9 L1170.7 1047.1 L1068.5 1047.0 Z" fill="#f5f0e8"/>
+<path d="M758.2 833.2 Q681.3 844.2 608.9 856.0" fill="none"/>
+<path d="M879.7 837.4 Q948.3 847.3 1011.5 856.7" fill="none"/>
+<circle cx="796.1" cy="701.3" r="7.0" fill="#222" stroke="none"/>
+<circle cx="843.6" cy="701.1" r="7.0" fill="#222" stroke="none"/>
+<circle cx="1101.1" cy="730.2" r="6.0" fill="#222" stroke="none"/>
+<circle cx="1141.1" cy="731.2" r="6.0" fill="#222" stroke="none"/>
+<path d="M0.2 1044.4 Q961.4 1041.4 1922.1 1046.8" fill="none"/>
+<path d="M371.0 1004.6 L366.4 1032.0 L348.2 1053.3 L326.8 1070.4 L298.4 1076.8 L273.2 1071.6 L249.8 1054.6 L235.4 1029.4 L229.8 1007.0 L234.1 976.7 L252.5 957.2 L272.9 941.7 L300.6 933.4 L327.3 938.7 L351.9 957.1 L362.3 978.5 L367.9 1006.9 Z" fill="#2e7d6b"/>
+<path d="M477.0 1014.2 L471.6 1035.2 L460.4 1056.0 L439.6 1064.0 L419.9 1069.4 L399.9 1064.3 L379.5 1052.0 L371.4 1034.6 L364.6 1013.4 L370.0 995.9 L380.2 976.7 L400.7 963.9 L421.8 957.6 L439.3 966.5 L461.0 976.8 L471.5 993.3 L473.1 1012.6 Z" fill="#2e7d6b"/>
+<path d="M1569.7 1007.4 L1566.0 1030.2 L1549.2 1055.4 L1524.7 1071.8 L1500.3 1075.3 L1474.7 1068.9 L1452.9 1055.0 L1434.3 1033.4 L1428.3 1005.4 L1437.1 977.5 L1450.4 954.0 L1471.9 941.1 L1499.1 934.5 L1525.9 939.9 L1547.6 956.6 L1566.5 976.6 L1570.4 1004.3 Z" fill="#2e7d6b"/>
+<path d="M1673.0 1014.2 L1669.6 1036.9 L1658.8 1056.2 L1643.5 1064.4 L1618.9 1069.0 L1597.0 1063.3 L1579.9 1054.2 L1568.5 1036.8 L1566.8 1015.6 L1567.4 995.0 L1579.1 974.2 L1600.4 964.6 L1620.4 961.0 L1639.2 962.3 L1660.2 977.3 L1672.0 996.1 L1676.7 1012.6 Z" fill="#2e7d6b"/>
+<path d="M700.9 883.6 Q700.7 962.5 701.8 1044.0" fill="none"/>
+<path d="M998.4 886.6 Q1000.8 966.9 1000.5 1044.6" fill="none"/>
+<path d="M1301.9 885.1 Q1299.6 961.7 1298.4 1046.2" fill="none"/>
+<path d="M650.3 934.3 Q998.5 935.5 1348.6 937.3" fill="none"/>
+</g>
+</svg>
+</svg>
+<rect x="48" y="611" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<path d="M 129,616 H 525 Q 561,616 561,652 V 667 Q 561,703 525,703 H 129 Q 93,703 93,667 V 652 Q 93,616 129,616 Z" fill="#14142b" stroke="#14142b" stroke-width="6.0" stroke-linejoin="round"/>
+<text x="111" y="642" font-size="26" font-style="italic" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#ffffff">Sed sur la bordo — zombioj</text>
+<text x="111" y="673" font-size="26" font-style="italic" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#ffffff">vekiĝas!</text>
+<svg x="634" y="761" width="558" height="313" viewBox="0 0 1920 1080">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080">
+<g stroke="#222" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<path d="M1044.1 645.2 L1037.1 678.1 L1018.2 705.9 L993.5 725.7 L960.5 727.7 L925.8 723.6 L897.6 704.4 L880.6 678.4 L872.6 644.5 L883.7 611.3 L899.5 584.8 L926.2 566.5 L959.2 558.0 L991.4 565.8 L1021.7 584.3 L1038.3 614.4 L1044.0 644.1 Z" fill="#a8c686"/>
+<circle cx="927.5" cy="627.1" r="8.0" fill="#222" stroke="none"/>
+<circle cx="988.2" cy="623.5" r="8.0" fill="#222" stroke="none"/>
+<path d="M929.8 672.7 Q959.6 673.3 991.4 675.5" fill="none"/>
+<path d="M863.8 737.1 L1057.0 737.0 L1052.6 943.0 L865.5 943.9 Z" fill="#f5f0e8"/>
+<path d="M867.2 832.8 Q963.1 819.2 1057.2 806.5" fill="none"/>
+<path d="M865.9 774.2 Q798.1 785.9 727.7 793.2" fill="none"/>
+<path d="M1055.0 773.5 Q1126.2 784.2 1189.1 792.7" fill="none"/>
+<circle cx="728.7" cy="797.3" r="10.0" fill="#222" stroke="none"/>
+<circle cx="1188.7" cy="793.8" r="10.0" fill="#222" stroke="none"/>
+<path d="M922.2 945.8 Q906.6 994.7 902.2 1043.4" fill="none"/>
+<path d="M999.2 945.4 Q1011.4 996.4 1018.8 1044.4" fill="none"/>
+</g>
+</svg>
+</svg>
+<rect x="634" y="611" width="558" height="463" rx="8" fill="none" stroke="#222" stroke-width="5"/>
+<path d="M 707,616 H 1119 Q 1147,616 1147,644 V 644 Q 1147,671 1119,671 H 931 L 913,886 L 895,671 H 707 Q 679,671 679,644 V 644 Q 679,616 707,616 Z" fill="#ffffff" stroke="#14142b" stroke-width="6.0" stroke-linejoin="round"/>
+<text x="697" y="642" font-size="26" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#14142b">Zombio: Cerbo... cerbo...</text>
+<text x="620" y="1660" font-size="24" font-family="Patrick Hand, DejaVu Sans, sans-serif" fill="#50412e">1 / 1</text>
+</svg>

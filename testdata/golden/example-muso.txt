@@ -1,0 +1,21 @@
+page 1: sha256=97d30b89a063177b02edc929e3e2b002592f4046264b68f294e7395136f61693 bytes=19287
+  text: Muso kaj Zombioj
+  text: MUSO KAJ ZOMBIOJ
+  text: Pipo
+  text: Ho, kia bela nokto por ŝipveturi!
+  text: TUUU-TUUU!
+  text: Sed sur la bordo — zombioj vekiĝas!
+  text: Zombio
+  text: Cerbo... cerbo... ni volas cerbojn!
+  text: Pipo
+  text: Cerbojn? Mi havas nur muzikon —
+  text: kaj dancadon!
+  text: Pipo: Ĝis morgaŭ, amikoj!
+  text: DANCU! DANCU!
+  text: 1 / 2
+page 2: sha256=2d9e13ac6f20b1d71389eee6fff37e37b1202c2f22ad3a82b17179bb9d2841c0 bytes=4960
+  text: Kaj la zombioj dancis ĝis la
+  text: sunleviĝo.
+  text: Pipo: Muso, zombioj, danco — ĉiuj
+  text: bonvenaj!
+  text: 2 / 2

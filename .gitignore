@@ -1,0 +1,15 @@
+/akvarelo
+.akvarelo-auth.json
+output/
+projects/*/output/*
+!projects/*/output/*.json
+!projects/*/output/*.srt
+!projects/*/output/*.pdf
+projects/*/audio/
+projects/*/scenes/
+__pycache__/
+*.pyc
+tools/tts/piper-voices/*.onnx
+tools/tts/piper-voices/*.onnx.json
+*.mp4
+*.wav
