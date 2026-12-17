@@ -275,17 +275,66 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     hint state and progressive build-up over `FS-JOAO`, hints-off
     frames carry no hint elements, name-sign hint text, and hints
     never leak into VTT/timeline.
+18. Hand renderer craft (renderer only — model, presets and `^hs:`
+    unchanged): fingers are two tapered capsule segments (tip
+    segment narrower, skin disc over the joint, knuckle crease,
+    fingernails on up-pointing tips), folded fingers are knuckle
+    domes merged into the palm instead of outlined balls, the palm
+    gained a thenar mound and a second crease, and every thumb
+    state is based at the palm heel so the thumb opposes instead
+    of sticking out of the palm's side. `under-two` / `under-three`
+    now draw the thumb tip as a narrow wedge poking up between the
+    folded fingers at the read gap (middle|ring vs ring|pinky), so
+    M/N differ in the picture, not only in the signature text;
+    `touching` fingers bow outward so D/F/O enclose a hole, and
+    pinch tips coincide. A/S/T survive at sheet size (side hug /
+    tapered across / centre wedge).
 
 Known rig gaps before lexicon work: orientation is finger direction
 only (no true palm facing — and it interacts with handshape: a spec
 says nothing about palm facing, so the same spec at a different palm
 orientation is a different sign the rig cannot yet distinguish),
-contact is marked not felt, handshape specs are schematic (M/N
-differ only in thumb-bump position on the sheet; D's touching
-cluster is approximate), only the ASL alphabet is codified (BSL's
+contact is marked not felt, handshape specs are schematic (D's
+touching cluster is still approximate, bent/claw/curved read as
+curls from the back and are hard to tell apart, C forms no open C
+gap, O's ring is a teardrop, G/Q thumbs sit oddly under rotation),
+only the ASL alphabet is codified (BSL's
 two-handed alphabet slot is deliberately empty), depth is a
 normalized schematic axis, scope semantics are schematic-unvalidated
 per language, no ELAN/MediaPipe import yet.
+
+## Reading video back: `akvarelo signread` (VTT front-end)
+
+`akvarelo signread <video> <outdir>` is the mechanical front-end for
+the video-to-text direction. It does not recognise signs. It does the
+deterministic part an LLM is expensive at: sample frames (ffmpeg,
+10 fps, grayscale), compute motion energy, segment signing activity
+(low percentile threshold for rest vs activity + valley splitting
+inside activity — back-to-back signs dip but never rest), pick the
+sharpest still per segment, crop around the motion centroid, and emit
+the verification package: `manifest.json` + labelled
+`contact-sheet.jpg` + per-segment stills/crops + `energy.csv`.
+
+The manifest is designed to be the WHOLE input for the next stage —
+an LLM (or human) verifies from the sheet and stills, never the raw
+video. Each segment carries an empty draft-gloss scaffold **and an
+explicit unknowns list**: every field the machine could not determine
+(gloss, handshape, movement type, non-manuals, locus, signer, form),
+each addressed to the stage that resolves it (`llm_verification`,
+then `signer_validation`). Unknowns are only ever resolved, never
+silently filled; `unknowns_summary` counts what remains per video —
+a reliability meter that should only shrink down the pipeline.
+
+First test (ASL Conversation-1, 36.7 s, verified transcript exists):
+16 segments (2 title-card artefacts, 14 in the signing region) vs 24
+lexical signs + 2 interaction moves in the transcript; 25/26 sign
+onsets fall inside a segment. The grain is between turn and sign —
+some turns merge (one segment covers ~6 signs), some split — and
+still-picking can land on the wrong side of a hard cut. That is the
+honest first slice; the pose layer (MediaPipe keypoints per segment,
+slotted in the manifest as `keypoints`) is the next one. Full
+pipeline and roadmap: signscore `docs/roadmap.md`, "The mechanical
+reader".
 
 ## Why akvarelo
 

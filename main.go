@@ -932,6 +932,11 @@ func main() {
 			log.Fatal(err)
 		}
 
+	case "signread":
+		if err := runSignRead(os.Args[2:]); err != nil {
+			log.Fatal(err)
+		}
+
 	case "watch":
 		watchProject(projectDir, luaDir, 5*time.Second)
 

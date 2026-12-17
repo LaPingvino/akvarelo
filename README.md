@@ -40,11 +40,13 @@ risograph chalkboard synthwave storybook swiss waterpaint wiggly smoothy`
 - `docs/TESTING.md` — test framework: goldens, invariants, contact sheet
 - `docs/TRACE.md` — bitmap tracer (potrace equivalent)
 - `docs/SIGN.md` — SignScore prototype: elevated gloss, lexicon poses, signed video
-- **SignScore playground (live)**: <https://lapingvino.github.io/akvarelo/> — the sign
-  engines in your browser (WASM, `web-sign/` + `scripts/build-sign-web.sh`): pick a
-  language, edit gloss, look up dictionaries, and see the counted gaps (*signer
-  baiting*). Format, dictionaries and data policy live in
-  [LaPingvino/signscore](https://github.com/LaPingvino/signscore).
+- **SignScore playground (live)**: <https://lapingvino.github.io/signscore/> — the sign
+  engines in your browser (WASM core from this repo: `web-sign/` +
+  `scripts/build-sign-web.sh`; the site lives in the signscore repo, whose
+  Pages serve it): pick a language, edit gloss, look up dictionaries, and see
+  the counted gaps (*signer baiting*). Format, dictionaries and data policy
+  live in [LaPingvino/signscore](https://github.com/LaPingvino/signscore).
+  This repo's own site is the project page: <https://lapingvino.github.io/akvarelo/>
 - `docs/INQUIRE.md` — InQuire bridge: comic/scene ↔ .dj document/deck
 
 ## Licence

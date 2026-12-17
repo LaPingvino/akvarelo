@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>akvarelo — comic &amp; movie production engine</title>
+<style>
+  :root { --ink:#263238; --paper:#f7f3ea; --accent:#9b7b4f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--paper); color:var(--ink); }
+  header, main, footer { max-width: 900px; margin: 0 auto; padding: 18px 22px; }
+  header h1 { font-size: 40px; margin: 10px 0 4px; }
+  header p.lede { font-size: 19px; max-width: 62ch; }
+  section { background:#fff; border:1px solid #ddd3bd; border-radius:12px; padding:16px 20px; margin:18px 0; }
+  section h2 { margin-top:0; }
+  img.preview { width:100%; height:auto; border:1px solid #e2dac6; border-radius:8px; }
+  code, pre { background:var(--paper); }
+  pre { padding:10px; overflow:auto; border-radius:8px; }
+  a { color: var(--accent); }
+  .grid { display:grid; grid-template-columns: 1fr 1fr; gap:18px; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  .grid section { margin:0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>akvarelo</h1>
+  <p class="lede">A comic &amp; movie production engine: author scenes once — in a
+  Lua DSL, Fountain, or JSON — and render paged comics, decks and voiced video
+  from the same source, deterministically, with an invariant checker that
+  refuses broken pages.</p>
+  <p><a href="https://github.com/LaPingvino/akvarelo">github.com/LaPingvino/akvarelo</a> · MIT</p>
+</header>
+<main>
+  <section>
+    <h2>Styles</h2>
+    <p>One scene, many looks — a built-in style library (classic, soft, paper,
+    pop, tech, cinema, terminal, noir, editorial, blueprint, risograph,
+    chalkboard, synthwave, storybook, swiss, waterpaint, wiggly, smoothy),
+    overridable per flag.</p>
+    <img class="preview" src="styles-preview.svg" alt="Preview of the akvarelo style library">
+  </section>
+  <div class="grid">
+    <section>
+      <h2>Comic → video pipeline</h2>
+      <pre>akvarelo comic scene.lua --style=storybook
+akvarelo video &lt;episode&gt;   # voiced MP4
+akvarelo check file.lua    # overflow / overlap / contrast
+akvarelo trace in.png      # bitmap -> vector paths</pre>
+      <p>Golden tests, an 18-style matrix and determinism checks keep renders
+      reproducible: same input, same output, byte for byte where it counts.</p>
+    </section>
+    <section>
+      <h2>InQuire bridge</h2>
+      <p>Comics and scenes convert to and from <strong>.dj</strong> documents
+      (InQuire), so a comic can become a deck or a document and come back —
+      words, art, SFX and notes round-trip.</p>
+    </section>
+  </div>
+  <section>
+    <h2>Also in the engine: SignScore</h2>
+    <p><code>akvarelo sign</code> renders <strong>elevated gloss</strong> — the
+    SignScore writing system for sign languages — to schematic signed video,
+    with per-language gloss engines and a checked lexicon. It is one
+    capability of this engine, not its purpose; SignScore's home is its own
+    project:</p>
+    <p>▶ <a href="https://lapingvino.github.io/signscore/"><strong>SignScore playground</strong></a>
+    — engines, dictionaries and the counted gaps, in your browser ·
+    <a href="https://github.com/LaPingvino/signscore">LaPingvino/signscore</a></p>
+  </section>
+</main>
+<footer>
+  <p>Docs: <a href="https://github.com/LaPingvino/akvarelo/tree/main/docs">DSL cookbook,
+  pipeline handbook, testing, trace, sign</a> — in the repo.</p>
+</footer>
+</body>
+</html>

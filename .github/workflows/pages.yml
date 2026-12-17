@@ -1,4 +1,4 @@
-name: SignScore playground (Pages)
+name: akvarelo site (Pages)
 on:
   push:
     branches: [main]
@@ -15,24 +15,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: akvarelo
-      - uses: actions/checkout@v4
-        with:
-          repository: LaPingvino/signscore
-          path: signscore
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: akvarelo/go.mod
-      - name: build playground (WASM sign core + signscore lexica)
-        working-directory: akvarelo
-        env:
-          SIGNSCORE_DIR: ../signscore
-        run: sh scripts/build-sign-web.sh _site-sign
+      - name: assemble the project site (landing + style preview)
+        run: |
+          mkdir -p _site
+          cp web/index.html _site/
+          cp docs/styles-preview.svg _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: akvarelo/_site-sign
+          path: _site
   deploy:
     needs: build
     runs-on: ubuntu-latest

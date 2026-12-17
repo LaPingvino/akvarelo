@@ -23,6 +23,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"math"
 	"sort"
 	"strings"
 )
@@ -339,50 +340,65 @@ func drawFinger(g fingerGeom, state string, spread bool, back, front *strings.Bu
 	switch state {
 	case "extended":
 		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, fan*0.55, -g.length*0.45+3, g.width))
-	case "bent": // base knuckle flexes, tip segment straight, angled in
-		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.58, towardCentre*g.length*0.30, -g.length*0.08, g.width))
-	case "curved": // every joint flexes: an arc, tips curling down
-		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.42, towardCentre*g.length*0.34, g.length*0.12, g.width))
+	case "bent": // base knuckle flexes, tip segment angles down-in
+		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.58, towardCentre*g.length*0.18, g.length*0.30, g.width))
+	case "curved": // every joint flexes: tips curl down, barely inward
+		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.40, towardCentre*g.length*0.16, g.length*0.34, g.width))
 	case "crossed": // extended, tip crossed over the neighbour
 		cross := towardCentre
 		if g.name == "index" {
 			cross = 1 // index crosses over middle, against its centre side
 		}
 		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, cross*g.length*0.48, -g.length*0.42, g.width))
-	case "touching": // tip brought down to the thumb tip point
+	case "touching": // tip arcs down to the thumb tip point, bowed
+		// outward so finger + thumb + palm enclose a visible hole
+		// (the ring of D / F / O) instead of two sticks meeting.
 		dx, dy := thumbTouchPoint[0]-g.baseX, thumbTouchPoint[1]-g.baseY
-		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, dx*0.5, dy*0.5, dx*0.5, dy*0.5, g.width))
+		_, _, px, py := segPerp(dx, dy)
+		mx, my := g.baseX+dx*0.5, g.baseY+dy*0.5
+		if px*mx+py*my < 0 { // bow away from the palm centre
+			px, py = -px, -py
+		}
+		bow := math.Hypot(dx, dy) * 0.16
+		back.WriteString(fingerSVG(g.name, g.baseX, g.baseY, dx*0.5+px*bow, dy*0.5+py*bow, dx*0.5-px*bow, dy*0.5-py*bow, g.width))
 	case "folded":
 		front.WriteString(foldedSVG(g.name, g.baseX, g.baseY+3, g.foldR))
 	}
 }
 
-// drawThumb renders the thumb in its state; which layer (behind the
-// palm or in front of it) is part of the state's meaning: across /
-// touching / tucked / between / under-* sit on the palm's front,
-// out / up / side / bent stand clear of it.
+// drawThumb renders the thumb in its state. Every state is based
+// at the palm heel (-11, 13) so the thumb reads as opposing from
+// the heel instead of sticking out of the palm's side edge. Layer
+// is part of the state's meaning: out reaches clear behind the
+// palm's silhouette; up / side / bent lie along the palm's front
+// edge; across / touching / tucked / between / under-* live on the
+// palm's front. under-two / under-three draw the thumb TIP as a
+// narrow tapered wedge poking up between the folded fingers at the
+// anatomically read gap (middle|ring for two, ring|pinky for
+// three) — that wedge position is the whole M/N distinction, so it
+// must not collapse back into a bump in the folded row.
 func drawThumb(state string, back, front *strings.Builder) {
 	switch state {
 	case "out":
-		back.WriteString(fingerSVG("thumb", -13, 8, -11, -11, -3, -7, 7.0))
+		back.WriteString(fingerSVG("thumb", -11, 13, -11, -10, -4, -8, 7.0))
 	case "up":
-		back.WriteString(fingerSVG("thumb", -13, 4, -2, -22, 0, -6, 7.4))
-	case "side":
-		back.WriteString(fingerSVG("thumb", -14.5, 5, -1, -19, 0, -4, 7.0))
+		front.WriteString(fingerSVG("thumb", -12, 10, -2, -24, 1, -6, 7.4))
+	case "side": // A: hugs the palm's front-left edge, tip at the index base
+		front.WriteString(fingerSVG("thumb", -12.5, 12, -1.5, -21, 0.5, -5, 7.0))
 	case "bent":
-		back.WriteString(fingerSVG("thumb", -13, 7, -8, -10, 6, -5, 6.8))
-	case "across":
-		front.WriteString(fingerSVG("thumb", -14, 10, 12, -10, 13, 1, 7.0))
-	case "touching":
-		front.WriteString(fingerSVG("thumb", -14, 8, 2, -16, 3, -12, 6.8))
-	case "between":
-		front.WriteString(fingerSVG("thumb", -7, -3, 0, -8, 0, -3, 6.6))
-	case "tucked":
-		front.WriteString(foldedSVG("thumb", -7, 9, 5.0))
-	case "under-two":
-		front.WriteString(foldedSVG("thumb", -7, 1, 4.2))
-	case "under-three":
-		front.WriteString(foldedSVG("thumb", -3.5, 1, 4.6))
+		front.WriteString(fingerSVG("thumb", -11, 12, -6, -6, 7, -8, 6.8))
+	case "across": // S: from the heel across the lower palm, under the bump row
+		front.WriteString(fingerSVG("thumb", -12, 11, 11, -6, 12, -3, 7.2))
+	case "touching": // tip lands exactly on thumbTouchPoint, bowed across the palm
+		front.WriteString(fingerSVG("thumb", -11, 13, 4, -14, -2, -19, 7.2))
+	case "between": // T: tapered tip between the index and middle bumps
+		front.WriteString(fingerSVG("thumb", -7, -2, 0, -8, 0.5, -4, 6.4))
+	case "tucked": // B/E: a short low capsule lying on the palm front
+		front.WriteString(fingerSVG("thumb", -11, 14, 8, -1, 7, -2, 6.2))
+	case "under-two": // N: tip pokes up between middle and ring
+		front.WriteString(fingerSVG("thumb", 0, 1, 0.5, -11, 0, -4.5, 5.6))
+	case "under-three": // M: tip pokes up between ring and pinky
+		front.WriteString(fingerSVG("thumb", 7, 1, 0.5, -11, 0, -4.5, 5.6))
 	}
 }
 
@@ -402,10 +418,14 @@ func handSpecSVG(x, y, depth float64, spec signHandSpec, name string, mirror, or
 	fmt.Fprintf(&b, `<g data-hand-shape="%s" data-hand-spec="%s" data-orientation="%.0f" data-depth="%.2f" transform="translate(%.1f %.1f) rotate(%.1f) scale(%.2f %.2f)" stroke="#263238" stroke-width="3" stroke-linecap="round" fill="#f2c9a0">`,
 		xmlEscape(name), xmlEscape(spec.signature()), orientation, depth, x, y, orientation, mirror*1.22*pscale, 1.22*pscale)
 	b.WriteString(back.String())
-	// Palm over the finger bases, crease, then the front layer
-	// (folded bumps and the thumb states that live on the palm).
+	// Palm over the finger bases, then its volume cues: a soft
+	// thenar (thumb-heel) mound on the thumb side and two crease
+	// lines, then the front layer (folded domes and the thumb
+	// states that live on the palm).
 	b.WriteString(`<path d="M-15 -5 Q-16 8 -10 19 Q0 24 10 19 Q16 8 15 -5 Q7 -11 0 -11 Q-7 -11 -15 -5 Z" stroke-width="3"/>`)
+	b.WriteString(`<path d="M-14.5 -1 Q-15.5 11 -8.5 17.5 Q-1.5 12.5 -2.5 1.5 Q-6 -4 -14.5 -1 Z" fill="#e9ba8c" stroke="none" opacity="0.6"/>`)
 	b.WriteString(`<path d="M-9 1 Q0 6 9 0" fill="none" stroke="#d9a06b" stroke-width="2"/>`)
+	b.WriteString(`<path d="M-8 9.5 Q0.5 13.5 9.5 8.5" fill="none" stroke="#d9a06b" stroke-width="1.5" opacity="0.75"/>`)
 	b.WriteString(front.String())
 	b.WriteString(`</g>`)
 	return b.String()
