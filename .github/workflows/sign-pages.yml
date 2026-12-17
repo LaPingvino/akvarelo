@@ -1,0 +1,44 @@
+name: SignScore playground (Pages)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: akvarelo
+      - uses: actions/checkout@v4
+        with:
+          repository: LaPingvino/signscore
+          path: signscore
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: akvarelo/go.mod
+      - name: build playground (WASM sign core + signscore lexica)
+        working-directory: akvarelo
+        env:
+          SIGNSCORE_DIR: ../signscore
+        run: sh scripts/build-sign-web.sh _site-sign
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: akvarelo/_site-sign
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

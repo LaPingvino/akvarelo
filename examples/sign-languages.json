@@ -1,0 +1,979 @@
+{
+  "engines": [
+    {
+      "code": "ase",
+      "aliases": [
+        "asl"
+      ],
+      "acronym": "ASL",
+      "name": "American Sign Language",
+      "endonym": "American Sign Language",
+      "gloss_language": "en",
+      "mouthing": [
+        "en"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "manual_alphabet": {
+        "A": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "side"
+          }
+        },
+        "B": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "extended",
+            "thumb": "tucked"
+          }
+        },
+        "C": {
+          "spec": {
+            "index": "curved",
+            "middle": "curved",
+            "ring": "curved",
+            "pinky": "curved",
+            "thumb": "bent"
+          }
+        },
+        "D": {
+          "spec": {
+            "index": "extended",
+            "middle": "touching",
+            "ring": "touching",
+            "pinky": "touching",
+            "thumb": "touching"
+          }
+        },
+        "E": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          }
+        },
+        "F": {
+          "spec": {
+            "index": "touching",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "extended",
+            "thumb": "touching",
+            "spread": true
+          }
+        },
+        "G": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "out"
+          },
+          "orientation": 90
+        },
+        "H": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          },
+          "orientation": 90
+        },
+        "I": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "across"
+          }
+        },
+        "J": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "across"
+          },
+          "motion": "hook"
+        },
+        "K": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between",
+            "spread": true
+          }
+        },
+        "L": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "out"
+          }
+        },
+        "M": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "under-three"
+          }
+        },
+        "N": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "under-two"
+          }
+        },
+        "O": {
+          "spec": {
+            "index": "touching",
+            "middle": "touching",
+            "ring": "touching",
+            "pinky": "touching",
+            "thumb": "touching"
+          }
+        },
+        "P": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between",
+            "spread": true
+          },
+          "orientation": 160
+        },
+        "Q": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "out"
+          },
+          "orientation": 180
+        },
+        "R": {
+          "spec": {
+            "index": "extended",
+            "middle": "crossed",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "S": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "T": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between"
+          }
+        },
+        "U": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "V": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across",
+            "spread": true
+          }
+        },
+        "W": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "folded",
+            "thumb": "touching",
+            "spread": true
+          }
+        },
+        "X": {
+          "spec": {
+            "index": "bent",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "Y": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "out"
+          }
+        },
+        "Z": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          },
+          "motion": "trace"
+        }
+      },
+      "name_sign_convention": "gloss+handshape",
+      "fingerspelling_prefix": "FS-",
+      "loan_prefix": "#",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "Manual alphabet: ASL one-handed vs BSL two-handed (see examples/sign-sources.json)",
+        "ASL gloss conventions: IX pointing, CL: classifiers, FS- fingerspelling, # loan signs",
+        "ASL manual alphabet letter handshapes: the standard taught one-handed alphabet, recorded in signhand.go as schematic per-finger specs (A/S/T = one fist, three thumb placements; U/V = spread; M/N = thumb under two vs three fingers; J/Z = shape + motion)",
+        "Name signs in ASL: an arbitrary name sign is standardly built on a handshape (often an initial) at a location -- the (gloss, handshape) pairing this pack declares; descriptive name signs exist too and are not reducible to it"
+      ],
+      "notes": [
+        "One-handed fingerspelling; lexicalised fingerspelling is common, so FS- duration/rate matters.",
+        "#BACK is a loan sign (lexicalised fingerspelling), parsed as gloss LOAN-BACK, distinct from FS-BACK.",
+        "Manual alphabet codified as data (manual_alphabet): FS- renders letter by letter from these specs. Specs are schematic and unvalidated, like everything in this engine.",
+        "NAME-SIGN CONVENTION (ASL-specific, declared by this pack only): a name-sign lexicon entry is a (gloss, handshape) pair by default -- the entry's handshape field (or a ^hs: annotation in the line) is REQUIRED-capable and its absence warns. The core format does not impose this on any other language."
+      ]
+    },
+    {
+      "code": "bfi",
+      "aliases": [
+        "bsl"
+      ],
+      "acronym": "BSL",
+      "name": "British Sign Language",
+      "endonym": "British Sign Language",
+      "gloss_language": "en",
+      "mouthing": [
+        "en"
+      ],
+      "fingerspelling_hands": 2,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "BSL SignBank (UCL DCAL) https://bslsignbank.ucl.ac.uk/about/dictionary/ -- ID-glosses/variants; non-commercial, no bulk redistribution",
+        "BSL Corpus Project https://bslcorpusproject.org/projects/",
+        "Sutton-Spence \u0026 Woll, The Linguistics of British Sign Language (1999)",
+        "Digging into Signs gloss annotation standard (BSL/NGT, 2015)"
+      ],
+      "notes": [
+        "Two-handed fingerspelling: non-dominant hand is the base, vowels touch its fingertips. FS- tokens therefore reject lh:/rh: one-hand control.",
+        "ID-gloss labels in English; mouthing English. Scope semantics schematic until signer-codified."
+      ]
+    },
+    {
+      "code": "bzs",
+      "aliases": [
+        "libras"
+      ],
+      "acronym": "Libras",
+      "name": "Brazilian Sign Language",
+      "endonym": "Língua Brasileira de Sinais",
+      "gloss_language": "pt",
+      "mouthing": [
+        "pt"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZÇÁÀÂÃÉÊÍÓÔÕÚ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "Libras manual alphabet (datilologia): unimannual, 26 letters + Ç, some letters distinguished by movement",
+        "Glosa conventions: Portuguese ID-gloss labels, hyphenated compounds (ENTENDER-NÃO)"
+      ],
+      "notes": [
+        "One-handed datilologia; gloss labels may carry Portuguese diacritics (NÃO), so the gloss charset is Unicode uppercase, not ASCII.",
+        "Gloss labels/mouthing Portuguese. Not LGP: same gloss language, different sign language and lexicon."
+      ]
+    },
+    {
+      "code": "dse",
+      "aliases": [
+        "ngt"
+      ],
+      "acronym": "NGT",
+      "name": "Dutch Sign Language",
+      "endonym": "Nederlandse Gebarentaal",
+      "gloss_language": "nl",
+      "mouthing": [
+        "nl"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "fingerspelling_alt_prefix": "#",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "NGT SignBank (Radboud CLS) https://signbank.cls.ru.nl/ -- Dutch ID-gloss + English annotation gloss",
+        "Corpus NGT; Digging into Signs gloss annotation standard (BSL/NGT, 2015)",
+        "SIGN-HUB notational conventions: #a-b fingerspelled letters"
+      ],
+      "notes": [
+        "One-handed fingerspelling (French tradition). Corpus notation #a-b is accepted as fingerspelling alongside FS-AB.",
+        "ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here)."
+      ]
+    },
+    {
+      "code": "ils",
+      "aliases": [
+        "international-sign",
+        "is"
+      ],
+      "acronym": "IS",
+      "name": "International Sign",
+      "endonym": "International Sign",
+      "gloss_language": "en",
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "International Sign, ISO 639-3 ils (Wikidata Q35754): a pidgin-like international contact signing used at Deaf international events, with roots in Gestuno (1970s WFD); no single standardised lexicon or manual alphabet",
+        "STIL summary report, International Sign translation (archive.org item STIL-summary-report-IS-translation; creators Razaq Fakir and Laura Lesmana W.) -- CC BY-NC-ND 4.0: annotate in place, do not redistribute derivatives",
+        "Joop's archive.org ILS model-video downloads (on his device, identifiers pending) -- registered as candidate in signscore data/collections.json, licence per item to be checked at source before any use"
+      ],
+      "notes": [
+        "International Sign is a contact variety, not a codified language: gloss conventions vary by signer and event. This pack exists so IS material can be registered and annotated without pretending a standard exists; every scope semantic stays schematic-unvalidated.",
+        "No standardised manual alphabet: fingerspelling follows the signer's own language (often one-handed ASL-style internationally). The codified one-handed A-Z is a pragmatic default, flagged as such.",
+        "Pointing gloss IX follows the shared writing-system convention; IS lexicon entries may only enter with per-item provenance (video + licence), never from this pack's defaults."
+      ]
+    },
+    {
+      "code": "lpsl",
+      "aliases": [
+        "luka-pona",
+        "lukapona"
+      ],
+      "acronym": "LPSL",
+      "name": "Luka Pona Sign Language",
+      "endonym": "luka pona",
+      "gloss_language": "tok",
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "AEIJKLMNOPSTUW",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "NI",
+      "gloss_aliases": {
+        "INDEX": "NI",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "furrow",
+          "head_tilt": 8
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "sona pona wiki, Dictionary of luka pona https://sona.pona.la/wiki/Dictionary_of_luka_pona -- per-sign handshape/location/movement/etymology + video per sign; wiki text CC BY-SA 3.0 or later (sona pona:Copyrights), media may differ per file",
+        "sona pona wiki, luka pona https://sona.pona.la/wiki/luka_pona -- grammar: SOV, NI indexing, postpositions/postverbs, negation and question nonmanuals, 14-letter manual alphabet (one- and two-handed variants)",
+        "luka pona hub (jan Lakuse, jan Tepo) https://luka.pona.la/about.en.html -- LPSL is communally constructed, initiated by jan Olipija (HH BSL user); not a substitute for natural sign languages",
+        "Predecessors disambiguated: toki pona luka (Signed Toki Pona, Sonja Lang, Toki Pona: The Language of Good 2014) is a manually coded relex of Toki Pona, SVO/TP grammar; Chuff's TPSL (2013) is an earlier separate project. luka pona (2020) is neither: own SOV grammar, own signs"
+      ],
+      "notes": [
+        "Gloss labels are the Toki Pona words themselves, uppercase (SOWELI, PAN, MOKU). No li/e signs exist; basic order is subject NI-1 object NI-2 verb, NI omitted after pointing-type subjects (MI, SINA, ONA, IJO).",
+        "Pointing gloss is NI (this/that/index), not IX: NI(a) binds a locus here, and NI-1/NI-2 in community gloss are locus suffixes -- the pack writes them NI(a)/NI(b).",
+        "Nine handshapes only (wan, tu, tawa, kiwen, supa, nena, sike, telo, lili) -- an accessibility feature of the system; the schematic rig maps them onto its shape categories and says so per entry.",
+        "Manual alphabet: 14 letters (a e i j k l m n o p s t u w), documented in one-handed (French-family) and two-handed (BANZSL) variants; engine codifies the one-handed variant, hands=1. Words without signs are fingerspelled.",
+        "Yes/no questions are NOT brow-raise here: documented marking is a confused expression / head tilted to the side, so this pack overrides the shared [? scope (brow furrow + head tilt). Wh-questions end in SEME. Negation is ALA or headshake + furrowed brows + frown, matching the shared [neg scope."
+      ]
+    },
+    {
+      "code": "psr",
+      "aliases": [
+        "lgp"
+      ],
+      "acronym": "LGP",
+      "name": "Portuguese Sign Language",
+      "endonym": "Língua Gestual Portuguesa",
+      "gloss_language": "pt",
+      "mouthing": [
+        "pt"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZÇÁÀÂÃÉÊÍÓÔÕÚ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "LGP manual alphabet: one-handed, 26 letters + ç and accented vowels with added movement; Swedish-origin, distinct from Libras",
+        "Constitutional recognition 1997 (art. 74)"
+      ],
+      "notes": [
+        "One-handed datilologia; FS- charset includes Ç and accented vowels (movement distinguishes them, schematic rig cannot show it yet).",
+        "Gloss labels/mouthing Portuguese. Not Libras: different language, different alphabet history."
+      ]
+    },
+    {
+      "code": "sfb",
+      "aliases": [
+        "lsfb"
+      ],
+      "acronym": "LSFB",
+      "name": "French Belgian Sign Language",
+      "endonym": "Langue des signes de Belgique francophone",
+      "gloss_language": "fr",
+      "mouthing": [
+        "fr"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "Corpus LSFB / Lex-LSFB (UNamur), CC BY-NC-SA 4.0",
+        "Meurant, Le regard en langue des signes (2008) -- anaphora/loci/gaze",
+        "LSFB asbl, Grammaire de LSFB (2014)"
+      ],
+      "notes": [
+        "Spelling LSFB, not LSBF. One-handed fingerspelling, French-family alphabet.",
+        "ID-gloss labels and mouthing in French: gloss labels are not English translations of BSL labels."
+      ]
+    },
+    {
+      "code": "sgnu",
+      "aliases": [
+        "signuno"
+      ],
+      "acronym": "Signuno",
+      "name": "Signuno (manually coded Esperanto)",
+      "endonym": "Signuno",
+      "gloss_language": "eo",
+      "mouthing": [
+        "eo"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCĈDEFGĜHĤIJĴKLMNOPRSŜTUŬVZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "D-ro Signuno (anonymous), Signuno: Signolingvo por Esperanto (2016) https://archive.org/stream/signuno/signuno_djvu.txt -- the primary book: 52 handshapes, 64 locations (00-63), basic/superior signs, ending movements. No licence stated at the source: link and cite, do not bulk-copy",
+        "reta-lernejo/relo-signuno learning pages (GPL-2.0) https://reta-lernejo.github.io/relo-signuno/sintezo.html -- synthesisable basic dictionary (root = handshape letter + location + movement), 64 location descriptions; data read, not copied into this registry",
+        "Esperanto manual alphabet (Wikipedia, citing Signuno 2023) -- letters static, upright, straight wrist, palm outward, no motion (an accessibility choice); digits one-handed; diacritic letters ĈĜĤĴŜŬ have own/derived signs",
+        "Status: presented to the Deaf community 2010-12-15; a code for Esperanto, not a natural sign language -- roots follow Gestuno/International Sign, grammar follows Esperanto"
+      ],
+      "notes": [
+        "Signuno is a manually coded form of Esperanto, not a sign language of its own: one Esperanto root = one handshape (52, written a-z A-Z) at one of 64 numbered locations, and the grammatical ending is a movement added to the final root's hand. Gloss labels here are therefore Esperanto words (MI, LERNAS, LINGVON), and the lexicon entry's full_form carries the code (e.g. lingv = l@00, -on = $).",
+        "Manual alphabet letters involve NO motion and are signed upright with a straight wrist, palm outward -- the opposite convention from most natural alphabets, codified here so a synthesiser does not import ASL habits.",
+        "Pointing gloss IX is a SignScore writing-system convention in this pack, not a Signuno sign: Signuno pronouns are ordinary roots (mi/vi/li...). Loci/agreement machinery is available but Esperanto grammar rarely needs it.",
+        "Scope semantics are Esperanto-shaped and schematic: questions are marked by the root ĈU or intonation in Esperanto, so [? is a writing-system scope for the nonmanual a signer adds, not a documented Signuno nonmanual. Marked schematic-unvalidated like every pack."
+      ]
+    },
+    {
+      "code": "und",
+      "acronym": "UND",
+      "name": "Undetermined / generic elevated gloss",
+      "gloss_language": "en",
+      "mouthing": [
+        "en"
+      ],
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "notes": [
+        "Generic engine: shared surface syntax only, no language claimed."
+      ]
+    }
+  ],
+  "note": "Codified per-language gloss engines for SignScore. Scope semantics are schematic-unvalidated defaults until signer/researcher codification per language; structural facts (codes, gloss/mouthing language, fingerspelling handedness/charset, notation) are per engine with sources. No lexical forms."
+}

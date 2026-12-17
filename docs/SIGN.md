@@ -1,0 +1,297 @@
+# SignScore in akvarelo (prototype)
+
+`akvarelo sign` renders an elevated-gloss line as deterministic signed
+video: one flowing gloss sentence (no block/newline-per-sign), sparse
+markers for what gloss drops, loci as checked variables, and a lexicon
+supplying each gloss's schematic pose keyframes. Detail budget: a
+marker is written only if it changes meaning or a synthesis choice;
+defaults stay silent, full form lives in the lexicon entry.
+
+```sh
+akvarelo sign examples/sign-demo.sgn out.mp4 --sheet=out.svg \
+  --captions=out.vtt --timeline=out.json
+akvarelo sign utterance.sgn out.mp4 --lexicon=bsl-lexicon.json
+akvarelo sign utterance.sgn --check
+akvarelo sign --languages          # codified per-language engines
+akvarelo sign --languages=json     # registry as data (examples/sign-languages.json)
+akvarelo sign utterance.sgn --lang=ngt --engine=my-pack.json --check
+```
+
+```text
+# lang: bsl
+rh:HELLO IX(b) [? IX(a) GIVE(a>b)^arc BOOK~ ] | THANK-YOU
+```
+
+## Surface syntax
+
+- `GLOSS` ID-gloss (stable label per sign type, lexicon-backed; not a
+  translation). Classifier glosses work: `CL:VEHICLE(a>b)`.
+- `IX(a)` binds locus `a`; `GIVE(a>b)` is rejected if either locus is
+  unbound. `s` is the signer. Loci are spatial: IX points at its locus,
+  agreeing verbs travel between loci, swapping loci reverses the sign.
+- Scopes: `[? …]` yes/no question, `[wh …]` wh-question,
+  `[topic …]`, `[neg …]` (headshake over the span), `[cond …]`,
+  `[rs:a …]` role shift, `[mouth:pt …]` mouthing. Unknown scopes are
+  errors. Marker semantics are per-language in reality; the schematic
+  defaults here must be overridden by a language pack/signer testing.
+- `lh:` / `rh:` one-hand control; the other hand rests (buoy base).
+- Movement markers: `^arc ^circle ^straight ^fast ^slow ^big ^small
+  ^toward ^away`. Toward/away is pure depth movement (below).
+- `WALK++` repetition, `BOOK~` hold, `|` / `||` pauses.
+- Unknown glosses are errors. The renderer refuses to invent a form.
+
+## Signing space is 3-D, camera tilted
+
+Poses carry depth (`left_depth`/`right_depth`, -1 body plane to +1
+fully toward the viewer) and loci sit at depths (`s` signer at the
+body plane, `a`/`b` forward in neutral space, `e`/`f` further
+forward). The camera is recessed-avatar: the signer sits back
+against the body-plane back wall, smaller and higher in frame, and
+the signing space -- floor trapezoid, side walls, loci, hands --
+occupies the foreground, with the near floor drawn translucently in
+front of the waist. Still a tilt, not a three-quarter turn, so
+face/non-manuals stay frontal and legible: a hand coming toward the
+viewer grows markedly, expands from centre, drops in frame over the
+plane, casts a lower shadow, and occludes the farther hand. That makes depth grammar readable: `GIVE(s>b)` travels toward
+the viewer, `GIVE(b>s)` away, `^toward`/`^away` move in depth with
+x/y unchanged, body contact is negative depth. `# dominant: left`
+mirrors the whole rig (hands, loci, gaze) for a left-dominant signer;
+depth is unchanged.
+
+## Visual hints (presentation only)
+
+`--hints` (default) / `--no-hints` / `--hints=false` controls a
+subtitle-style learning aid drawn over the frame, top-left, clear
+of the signer, the loci and the caption bar. While a fingerspelled
+letter is on screen, a dark tile shows that letter large, with the
+spelled word building up beneath it letter by letter (`J O A _`) —
+fingerspelling is hard to read by necessity, and the hint lets a
+learner follow and pick up TTV output quicker. For a gloss carrying
+a handshape (`^hs:` annotation, or a `NAME-SIGN` whose handshape
+lives in its lexicon entry) the hint line names it: `NAME-SIGN-A ·
+handshape: thumb`.
+
+Hints are presentation, like captions — **not** encoding. They
+change nothing in the `.sgn` line, the lexicon, the timeline or the
+VTT track, and they never enter those outputs. Turn them off for
+clean output, and always off for comprehension testing: a viewer
+who can read the hint is not demonstrating comprehension of the
+sign.
+
+## Per-language gloss engines
+
+Elevated gloss is one surface syntax, not one language. Each
+language has a codified engine (`signlang.go`, registry in
+`examples/sign-languages.json`): ISO 639-3 code + aliases, gloss-label
+language, mouthing languages, fingerspelling handedness/charset/rate,
+notation conventions, marker set, and scope (non-manual) semantics.
+
+| code | language | gloss/mouthing | fingerspelling | notation |
+|---|---|---|---|---|
+| `bfi` (bsl) | BSL | English | **two-handed** | `FS-...` rejects `lh:`/`rh:` |
+| `sfb` (lsfb) | LSFB | French | one-handed | |
+| `dse` (ngt) | NGT | Dutch | one-handed | `#j-o-a-o` corpus notation accepted |
+| `ase` (asl) | ASL | English | one-handed | `#BACK` loan sign = `LOAN-BACK` |
+| `psr` (lgp) | LGP | Portuguese | one-handed, Ç+accents | |
+| `bzs` (libras) | Libras | Portuguese | one-handed, Ç+accents | Unicode gloss labels (`ENTENDER-NÃO`) |
+| `lpsl` (luka-pona) | luka pona | Toki Pona | one-handed, 14 letters | pointing gloss `NI`, not `IX`; `[?` overridden (furrow + head tilt) |
+| `sgnu` (signuno) | Signuno | Esperanto | one-handed, no-motion alphabet | gloss = Esperanto word; form lives in the code (`l@00` + ending movement) |
+| `ils` (international-sign) | International Sign | English | one-handed (pragmatic default) | contact variety, no standard; registration/annotation only |
+
+The last three rows are the adaptation proof for the writing-system
+core: `lpsl` and `sgnu` are constructed/auxiliary systems documented
+openly by their communities, codified in full as exemplar packs (see
+the signscore repo's showcase lexica), and `ils` is deliberately
+minimal -- a contact variety gets a registry entry, not invented
+conventions.
+
+Rules the engines enforce: unknown language is an error (codify it
+with `--engine=pack.json`, template in
+`examples/sign-language-engine-template.json`); lexicon language must
+match utterance language, alias-aware (`bsl` == `bfi`), because gloss
+labels are per-language; `FS-Ç` is LGP/Libras and a charset error in
+ASL; fingerspelling duration scales with letters at the engine rate;
+role shift `[rs:a ...]` requires `a` bound; unexpected mouthing
+language warns. Aliases (`INDEX` -> `IX`) are notation variants only,
+never translations -- an NGT gloss label is Dutch, not an English
+label in disguise, and LGP/Libras share gloss language Portuguese
+while remaining different sign languages with different lexicons.
+
+Honesty: built-in scope semantics are schematic defaults shared
+across engines, status `schematic-unvalidated`, warned on every run.
+Structural facts (codes, gloss/mouthing language, fingerspelling
+handedness/charset, notation) are codified per engine with sources in
+the registry. A pack merges over the built-in engine and only states
+what it codifies differently -- that is where signer/grammar-checked
+per-language non-manual semantics go, flipping status to
+`signer-validated` only when actually checked.
+
+## Lexicon
+
+JSON (see `examples/sign-lexicon-template.json`): language plus entries
+keyed by ID-gloss. Each entry has duration, pose keyframes in a
+640×640 signing space (hand targets + depth, handshape as a category
+preset or a per-finger spec — iteration 16, finger
+orientation degrees, contact `touch tap brush hold rub`, brow, eyelids,
+mouth, gaze, head tilt/pitch/yaw), an optional entry-level `handshape`,
+and provenance: `full_form`
+(FSW SignWriting / SLIPA, stored once), `source`, `signer`,
+`validated`, `placeholder`, `variants`. Validation rejects unknown
+shapes/contacts/enums, impossible handshape specs and hands outside signing space; `--check`
+warns on placeholder, unvalidated, or provenance-free entries instead
+of letting them pass silently. Interpolation is smoothstep, angles
+along the shortest arc, with 140 ms coarticulation crossfades between
+signs.
+
+The built-in demo lexicon is explicitly placeholder movement, labelled
+in every frame. It is **not BSL, LSFB or LGP**, and no lexical form is
+claimed. A real lexicon needs Deaf-signer authorship/validation,
+per-language marker semantics, consent/provenance, and comprehension
+testing (signer comprehension, not gloss BLEU).
+
+## Sources for a real lexicon
+
+Machine-readable registry: `examples/sign-sources.json`. Headlines,
+with licences checked at the source:
+
+- **BSL dictionary:** BSL SignBank (UCL DCAL),
+  <https://bslsignbank.ucl.ac.uk/about/dictionary/> — ID-glosses,
+  variants, handshape/location search. Non-commercial only, **not**
+  available for licensing or bulk redistribution: link to entries,
+  validate signer-authored entries against it, do not scrape it into
+  a shipped lexicon.
+- **BSL corpus:** BSL Corpus Project, <https://bslcorpusproject.org/projects/>
+  — naturalistic usage/variation; mixed open/registered access.
+- **BSL grammar:** Sutton-Spence & Woll, *The Linguistics of British
+  Sign Language* (1999).
+- **LSFB dictionary/corpus:** Corpus LSFB / Lex-LSFB (UNamur),
+  CC BY-NC-SA 4.0; bilingual contextual dictionary at UNamur.
+  (Spelling: LSFB, langue des signes de Belgique francophone.)
+- **LSFB grammar:** Meurant, *Le regard en langue des signes* (2008)
+  on anaphora/loci/gaze; LSFB asbl, *Grammaire de LSFB* (2014).
+- **Annotation standard:** *Digging into Signs* (2015) — ID-gloss
+  discipline, LH/RH tiers, buoys, pointing, classifiers.
+- **Notation:** Formal SignWriting FSW (ASCII, stable since 2012) for
+  `full_form`; SWU is experimental, not part of the Unicode standard.
+  Glyph-marker display must use official Sutton SignWriting block
+  symbols (U+1D800–U+1DAAF), composited, never SWU codepoints.
+
+BSL is the natural first lexicon here (the intended tester's strongest
+sign language, English gloss labels his to confirm/rename/reject);
+LSFB second. Neither is started: entries must be signer-authored or
+signer-validated, ~20–50 signs first, chosen to test agreement,
+question, negation, topic and role shift.
+
+## Iterations (2026-12-17)
+
+Each round test-pinned (`sign_test.go`), local only, not pushed:
+
+1. Finger/palm orientation, shortest-arc interpolation.
+2. Contact (`touch/tap/brush/hold/rub`), rendered + validated.
+3. Handshape inventory beyond open/point/pinch/fist.
+4. Legible non-manuals: stronger brows, eyelids, mouth shapes,
+   gaze up/down, nod/shake as functions of scope phase.
+5. Spatial loci: IX points, agreement travels, bound loci drawn.
+6. Timing: pauses, holds, coarticulation transitions.
+7. One-hand/buoy control (`lh:`/`rh:`).
+8. Sparse movement markers (`^arc` etc.), classifier glosses.
+9. Lexicon provenance/schema validation + warnings, scope vocabulary.
+10. Outputs/QA: WebVTT gloss captions, timeline JSON, wrapped
+    contact sheet, source registry, richer demo.
+11. Finger visuals: outlined capsule fingers with knuckle joints and
+    differing lengths, thumb always drawn (inner side, mirrored for
+    the left hand), folded fingers as bumps in front of the palm
+    (point/v/thumb/fist), pinch tips meeting. Test-pinned: every
+    shape draws exactly five named digits.
+12. Slightly 3-D rig: depth axis on poses/loci, elevated-camera tilt
+    projection, signing-space plane, hand shadows, far-to-near draw
+    order, `^toward`/`^away`, agreement along z, `# dominant: left`
+    mirroring. Test-pinned: projection monotonic in depth, toward/
+    away and `s>b` vs `b>s` depth direction.
+13. Per-language gloss engines (`signlang.go`): BSL/LSFB/NGT/ASL/
+    LGP/Libras codified (ISO codes, gloss/mouthing language,
+    fingerspelling handedness/charset/rate, notation conventions,
+    scope semantics), JSON packs, `--languages[=json]`, lexicon/
+    utterance language match. Test-pinned: registry facts, BSL
+    two-handed FS rejection, ASL loan vs NGT #a-b, charset split,
+    pack merge, registry file in sync with code.
+
+14. Avatar in the 3-D space: the body itself now adjusts, not just
+    the hands. Lean/yaw/pitch are derived continuously from the
+    pose (hands weighted by distance from rest, so one-handed signs
+    turn the body toward the signing hand): forward signing leans
+    chest/head/shoulders toward the viewer, body contact settles
+    back, signing to one side twists the torso (far shoulder
+    forward, near shoulder back, chest foreshortened, seam shifted,
+    head turned and narrowed). Shoulders are projected 3-D points
+    pulled by their own hand's reach, and arms attach to them --
+    no fixed shoulder pixels. The signing-space grid stays behind
+    the torso with only its front edge and the hand shadows in
+    front of the waist. Test-pinned: rest body neutral, forward
+    lean monotonic in shoulder depth/screen-drop/head scale, yaw
+    sign and shoulder-depth asymmetry flip with the signing side.
+
+15. Recessed avatar, foreground space: stronger perspective
+    (scale 1+0.30z, +68px drop per unit depth), head/torso smaller
+    and higher against a body-plane back wall, signing-space floor
+    and loci in the foreground, near floor translucent over the
+    waist. The avatar no longer fills the front plane; hands sign
+    in front of it. Test-pinned: recessed head/shoulder projection,
+    foreground-vs-body scale/drop separation, forward loci.
+
+16. Full handshape support (`signhand.go`). Per-finger model:
+    index/middle/ring/pinky states (extended, bent, curved, folded,
+    touching, crossed), thumb states (out, up, side, across, between,
+    touching, bent, tucked, under-two, under-three) and spread; the
+    ten old categories survive as presets over the model. Specs are
+    validated on load — impossible combinations (crossed ring finger,
+    thumb under-two over unfolded fingers, spread with nothing
+    raised) are errors, never silently rendered. One spec-driven
+    renderer replaces the per-category hand drawing; every hand
+    emits its spec signature (`data-hand-spec`). Lexicon entries
+    carry a `handshape` field; poses carry `left_handshape` /
+    `right_handshape`; the gloss line gains `^hs:<preset|letter>`
+    (unknown value = parse error). ASL manual alphabet codified as
+    data over the model — all 26 letters, minimal pairs pinned by
+    test (A/S/T thumb position, U/V spread, M/N under-three/
+    under-two, G/Q and K/P orientation pairs, J/Z motion letters) —
+    and `FS-…` now renders letter by letter in engines that have an
+    alphabet. The ASL pack alone declares
+    `name_sign_convention: gloss+handshape` (an ASL particularity;
+    core format and other engines stay neutral), and the validator
+    warns on an ASL `NAME-SIGN…` without a handshape. Sheets:
+    `--alphabet` and `--handsheet`. Test-pinned (`signhand_test.go`):
+    preset distinctness, spec validation, 26 unique letter
+    signatures, `^hs:` parse/apply, FS letter rendering + timing,
+    name-sign warning scope (ASL only).
+
+17. Visual hints (presentation layer, `signhint_test.go`):
+    subtitle-style learning aids in the rendered frames only —
+    current fingerspelled letter on a dark tile plus the spelled
+    word building up (`J O A _`), and a `GLOSS · handshape: name`
+    pill for `^hs:` signs and name signs with an entry handshape.
+    `--hints` on by default, `--no-hints` for clean output (and
+    required for comprehension testing). Test-pinned: per-letter
+    hint state and progressive build-up over `FS-JOAO`, hints-off
+    frames carry no hint elements, name-sign hint text, and hints
+    never leak into VTT/timeline.
+
+Known rig gaps before lexicon work: orientation is finger direction
+only (no true palm facing — and it interacts with handshape: a spec
+says nothing about palm facing, so the same spec at a different palm
+orientation is a different sign the rig cannot yet distinguish),
+contact is marked not felt, handshape specs are schematic (M/N
+differ only in thumb-bump position on the sheet; D's touching
+cluster is approximate), only the ASL alphabet is codified (BSL's
+two-handed alphabet slot is deliberately empty), depth is a
+normalized schematic axis, scope semantics are schematic-unvalidated
+per language, no ELAN/MediaPipe import yet.
+
+## Why akvarelo
+
+Akvarelo already owns deterministic SVG frames, rasterisation and MP4
+assembly. SignScore adds the missing signer rig (two-segment arms,
+hands, face/non-manuals, loci) as another exact render tree, rather
+than a video-generation model. A future TTV model can target the same
+gloss+marker tokens; a future pose importer can target the lexicon pose
+format. Neither is claimed here.

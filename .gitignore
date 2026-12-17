@@ -13,3 +13,4 @@ tools/tts/piper-voices/*.onnx
 tools/tts/piper-voices/*.onnx.json
 *.mp4
 *.wav
+_site-sign/

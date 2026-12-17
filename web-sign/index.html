@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignScore playground — elevated gloss, per-language engines</title>
+<style>
+  :root { --ink:#263238; --paper:#f7f3ea; --accent:#9b7b4f; --bad:#a33b32; --ok:#2e6b34; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--paper); color:var(--ink); }
+  header { padding: 18px 22px 6px; }
+  header h1 { margin:0 0 4px; font-size: 26px; }
+  header p { margin: 2px 0; max-width: 75ch; }
+  main { display:grid; grid-template-columns: minmax(320px, 460px) minmax(320px, 640px); gap:18px; padding: 14px 22px; align-items:start; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  section { background:#fff; border:1px solid #ddd3bd; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
+  section h2 { margin:0 0 8px; font-size:18px; }
+  select, textarea, input[type=search] { width:100%; padding:8px; font-size:15px; border:1px solid #bbb; border-radius:8px; }
+  textarea { min-height: 96px; font-family: ui-monospace, monospace; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+  button { padding:8px 14px; font-size:15px; border-radius:8px; border:1px solid var(--accent); background:#fff; cursor:pointer; }
+  button.primary { background:var(--accent); color:#fff; }
+  .status { font-size:14px; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:20px; font-size:12px; font-weight:700; border:1px solid; }
+  .badge.warn { color:var(--bad); border-color:var(--bad); }
+  .badge.info { color:var(--accent); border-color:var(--accent); }
+  .badge.ok { color:var(--ok); border-color:var(--ok); }
+  #messages { font-size:14px; }
+  #messages .error { background:#fbeae8; border:1px solid var(--bad); color:var(--bad); border-radius:8px; padding:8px 10px; white-space:pre-wrap; }
+  #messages .warning { background:#fdf6e0; border:1px solid #d8b84a; border-radius:8px; padding:6px 10px; margin-top:6px; }
+  #stage { background:var(--paper); border-radius:8px; }
+  #stage svg { width:100%; height:auto; display:block; }
+  #caption { text-align:center; font-weight:600; min-height:1.4em; }
+  #dictlist { max-height: 300px; overflow:auto; border:1px solid #e2dac6; border-radius:8px; }
+  #dictlist button { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid #eee; border-radius:0; padding:7px 10px; font-family: ui-monospace, monospace; }
+  #dictdetail { font-size:14px; margin-top:10px; }
+  #dictdetail dt { font-weight:700; margin-top:6px; }
+  #dictdetail dd { margin:0 0 2px; }
+  .gaps li { margin-bottom:6px; }
+  .counters { display:flex; gap:14px; flex-wrap:wrap; font-size:15px; }
+  .counters b { font-size:20px; }
+  footer { padding: 0 22px 22px; font-size:14px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>SignScore playground</h1>
+  <p><strong>SignScore is a writing system</strong> — elevated gloss as orthography, the stable
+  text intermediate a video-to-text / text-to-video pipeline passes through. Pick a language
+  engine, edit the gloss line, watch the schematic signer. Every form here is a
+  <em>placeholder</em> until a signer validates it; the engine refuses unknown glosses rather
+  than inventing a sign.</p>
+  <p>Format, data and gaps: <a href="https://github.com/LaPingvino/signscore">github.com/LaPingvino/signscore</a> ·
+  Engine and renderer: <a href="https://github.com/LaPingvino/akvarelo">github.com/LaPingvino/akvarelo</a></p>
+</header>
+<main>
+  <div>
+    <section>
+      <h2>Language engine</h2>
+      <select id="engine"></select>
+      <p class="status" id="enginestatus"></p>
+      <h2>Gloss line</h2>
+      <textarea id="text" spellcheck="false"></textarea>
+      <div class="row">
+        <button id="play" class="primary">▶ Play</button>
+        <button id="back">⏮ −1 frame</button>
+        <button id="fwd">+1 frame ⏭</button>
+        <label><input type="checkbox" id="hints" checked> learning hints</label>
+      </div>
+      <p class="status" id="transport"></p>
+      <div id="messages"></div>
+    </section>
+    <section id="gaps">
+      <h2>Missing things — signer baiting 🎣</h2>
+      <p><em>Signer baiting</em> (after WikiTree's “cousin baiting” in genealogy: leaving a
+      profile visibly incomplete so the cousins who can complete it trip over it): the gaps
+      below are shown on purpose. Each one is an entry a signer can author or validate.</p>
+      <div class="counters" id="counters"></div>
+      <ul class="gaps" id="gaplist"></ul>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>Signer</h2>
+      <div id="stage"></div>
+      <p id="caption"></p>
+    </section>
+    <section>
+      <h2>Dictionary</h2>
+      <input type="search" id="dictsearch" placeholder="Search gloss…">
+      <p class="status" id="dictstatus"></p>
+      <div id="dictlist"></div>
+      <dl id="dictdetail"></dl>
+    </section>
+  </div>
+</main>
+<footer>
+  <p>Everything runs in your browser (the akvarelo sign core, compiled to WebAssembly).
+  Schematic avatar: movements are placeholders, <strong>not</strong> the named language's real
+  forms, unless an entry says otherwise. Licences per dataset are recorded in the
+  <a href="https://github.com/LaPingvino/signscore">signscore repo</a> — training data is
+  carved out of the free licence; dictionaries keep their source terms.</p>
+</footer>
+<script src="wasm_exec.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

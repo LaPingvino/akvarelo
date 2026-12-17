@@ -17,6 +17,7 @@ go build -o akvarelo .
 ./akvarelo render <script.lua> [out.png] [WxH] [style]
 ./akvarelo check <file.lua>            # invariant check (overflow/overlap/empty/contrast)
 ./akvarelo trace <in.png> [out.svg]    # bitmap -> vector paths (potrace equivalent)
+./akvarelo sign examples/sign-demo.sgn out.mp4 --sheet=out.svg  # elevated gloss -> schematic signed video
 ./akvarelo inquire <comic.lua|scene.json> [out.dj] [--slides] [--no-images]
 ./akvarelo from-inquire <file.dj> [out.lua] [--scene]          # InQuire ->
 ```
@@ -38,6 +39,12 @@ risograph chalkboard synthwave storybook swiss waterpaint wiggly smoothy`
 - `docs/STYLES.md` — style library
 - `docs/TESTING.md` — test framework: goldens, invariants, contact sheet
 - `docs/TRACE.md` — bitmap tracer (potrace equivalent)
+- `docs/SIGN.md` — SignScore prototype: elevated gloss, lexicon poses, signed video
+- **SignScore playground (live)**: <https://lapingvino.github.io/akvarelo/> — the sign
+  engines in your browser (WASM, `web-sign/` + `scripts/build-sign-web.sh`): pick a
+  language, edit gloss, look up dictionaries, and see the counted gaps (*signer
+  baiting*). Format, dictionaries and data policy live in
+  [LaPingvino/signscore](https://github.com/LaPingvino/signscore).
 - `docs/INQUIRE.md` — InQuire bridge: comic/scene ↔ .dj document/deck
 
 ## Licence

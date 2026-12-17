@@ -880,6 +880,7 @@ func main() {
 		fmt.Println("  akvarelo from-inquire <file.dj> [out.lua] [--scene] [--style=NAME]  # InQuire slides/doc -> comic DSL or scene JSON")
 		fmt.Println("  akvarelo looks [--preview out.png]           # list or render built-in visual looks")
 		fmt.Println("  akvarelo check <file.lua> [--style=NAME] [--contact-sheet out.html]  # invariant check: overflow, overlap, empty art, contrast (exit 1 on errors)")
+		fmt.Println("  akvarelo sign <file.sgn> [out.mp4] [--lexicon=lexicon.json] [--sheet=out.svg] [--check]  # elevated gloss -> schematic signed video (placeholder lexicon unless supplied)")
 		fmt.Println("  akvarelo trace <in.png|jpg|gif> [out.svg] [--threshold=N|auto] [--invert] [--turdsize=N] [--alphamax=F] [--tolerance=F] [--scale=F] [--fill=C] [--colors=N] [--lua]  # bitmap -> vector paths (potrace equivalent; trace --help)")
 		fmt.Println("  akvarelo render <script|sets/X|props/X> [out.svg|out.png] [WxH] [style]")
 		fmt.Println("  akvarelo [--project=NAME] frame <scene.json> <seconds> [out.png]")
@@ -926,6 +927,11 @@ func main() {
 	os.MkdirAll(outputDir, 0755)
 
 	switch os.Args[1] {
+	case "sign":
+		if err := runSign(os.Args[2:]); err != nil {
+			log.Fatal(err)
+		}
+
 	case "watch":
 		watchProject(projectDir, luaDir, 5*time.Second)
 

@@ -1,0 +1,77 @@
+{
+  "note": "Source registry for building a real SignScore lexicon. Reference/lookup sources, not bulk-import permission: check each licence before copying data or video. Demo movements in akvarelo are placeholders and claim no lexical forms.",
+  "sources": [
+    {
+      "language": "bsl",
+      "kind": "dictionary",
+      "name": "BSL SignBank Dictionary (UCL DCAL)",
+      "url": "https://bslsignbank.ucl.ac.uk/about/dictionary/",
+      "licence": "Non-commercial use only; not available for licensing or bulk redistribution (per site). Link to entries; do not scrape into a shipped lexicon without permission.",
+      "use": "ID-glosses, variants, handshape/location search, citation videos to validate a signer-authored entry against."
+    },
+    {
+      "language": "bsl",
+      "kind": "corpus",
+      "name": "BSL Corpus Project / CAVA",
+      "url": "https://bslcorpusproject.org/projects/",
+      "licence": "Mixed: portions open access, fuller access by registered-researcher request.",
+      "use": "Naturalistic usage, regional variation, frequency; annotation conventions for buoys/pointing/classifiers."
+    },
+    {
+      "language": "bsl",
+      "kind": "grammar",
+      "name": "Sutton-Spence & Woll, The Linguistics of British Sign Language (1999)",
+      "url": "http://assets.cambridge.org/97805216/31426/excerpt/9780521631426_excerpt.pdf",
+      "licence": "Book (Cambridge University Press); excerpt only at this URL.",
+      "use": "BSL phonology, morphology, syntax, non-manuals/mouth patterns; marker semantics must be checked per language, not assumed."
+    },
+    {
+      "language": "lsfb",
+      "kind": "dictionary+corpus",
+      "name": "Corpus LSFB / Lex-LSFB (UNamur LSFB-Lab)",
+      "url": "https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/lexlsfb.html",
+      "licence": "CC BY-NC-SA 4.0 (per compendium entry). Note spelling: LSFB = langue des signes de Belgique francophone.",
+      "use": "ID-gloss, French translations, citation form; corpus search by gloss/keyword/signer/region."
+    },
+    {
+      "language": "lsfb",
+      "kind": "dictionary",
+      "name": "UNamur bilingual LSFB-French contextual dictionary",
+      "url": "https://www.unamur.be/en/newsroom/world-first-french-sign-language-dictionary",
+      "licence": "Free online tool; underlying corpus terms apply.",
+      "use": "Sign-in-context examples, definitions in LSFB, etymology; recognition-side reference."
+    },
+    {
+      "language": "lsfb",
+      "kind": "grammar",
+      "name": "Meurant, Le regard en langue des signes (LSFB, 2008); LSFB asbl, Grammaire de LSFB (DVD, 2014)",
+      "url": "https://uclouvain.be/cours-2026-BMHLS1111",
+      "licence": "Book/DVD; course page lists bibliography and grammar themes.",
+      "use": "Anaphora/loci, gaze, transfers (iconicity), directional verbs; why loci/gaze are grammar, not decoration."
+    },
+    {
+      "language": "general",
+      "kind": "annotation-standard",
+      "name": "Digging into Signs: gloss annotation standard (BSL/NGT, 2015)",
+      "url": "https://www.researchgate.net/publication/293822886_Digging_into_Signs_Towards_a_gloss_annotation_standard_for_sign_language_corpora",
+      "licence": "Research guidelines; cite, do not redistribute text wholesale.",
+      "use": "ID-gloss discipline, LH/RH tiers, buoys, pointing, classifier annotation; the installed base elevated gloss must interoperate with."
+    },
+    {
+      "language": "general",
+      "kind": "notation",
+      "name": "Formal SignWriting (FSW/SWU), IETF Internet-Draft",
+      "url": "https://www.ietf.org/archive/id/draft-slevinski-formal-signwriting-10.html",
+      "licence": "Internet-Draft; FSW ASCII stable since 2012, SWU experimental and not part of the Unicode standard.",
+      "use": "full_form storage in lexicon entries (prefer FSW); glyph-marker display table must use official Sutton SignWriting block symbols only."
+    },
+    {
+      "language": "general",
+      "kind": "dataset-index",
+      "name": "Sign Language Dataset Compendium (University of Hamburg)",
+      "url": "https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/bslsignbank.html",
+      "licence": "Index/metadata; each resource keeps its own licence.",
+      "use": "Find corpora/lexical resources per language with licence/access fields before designing an importer."
+    }
+  ]
+}

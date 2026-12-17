@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "language": "bsl",
+  "entries": {
+    "EXAMPLE-GLOSS": {
+      "duration": 0.8,
+      "placeholder": false,
+      "validated": false,
+      "full_form": "FSW:... or SLIPA:... (record once, from a checked source)",
+      "source": "e.g. BSL SignBank entry URL (link, do not bulk-copy) + date checked",
+      "signer": "who authored/validated this entry, with consent recorded",
+      "variants": ["regional or register variants, named not merged silently"],
+      "note": "schematic pose keyframes only; comprehension-test before claiming usability",
+      "poses": [
+        {"left_hand": [235, 455], "right_hand": [405, 455], "left_shape": "open", "right_shape": "open", "brow": "neutral", "gaze": "centre"},
+        {"left_hand": [235, 455], "right_hand": [430, 330], "left_shape": "open", "right_shape": "flat", "right_orientation": 40, "contact": "brush", "gaze": "right"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,224 @@
+{
+  "entries": {
+    "DANKON": {
+      "duration": 0.9,
+      "full_form": "Signuno code b@08 + ending movement $ (-on): root dank = handshape b (flat hand, thumb does not cross palm) at location 08 (one hand, at the lips, fingers up, palm back).",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.45,
+          "right_hand": [
+            345,
+            275
+          ],
+          "right_shape": "flat"
+        },
+        {
+          "contact": "brush",
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.35,
+          "right_hand": [
+            352,
+            285
+          ],
+          "right_shape": "flat"
+        }
+      ],
+      "source": "reta-lernejo/relo-signuno basic dictionary sgn_vrt: \"dank\": \"b@08\"; location 08 in lokoj.md; Esperanto manual alphabet on b handshape. D-ro Signuno (2016). Checked 2026-12-17.",
+      "validated": false,
+      "handshape": {
+        "index": "extended",
+        "middle": "extended",
+        "ring": "extended",
+        "pinky": "extended",
+        "thumb": "side"
+      }
+    },
+    "LERNAS": {
+      "duration": 0.95,
+      "full_form": "Signuno code C@02 + ending movement -- (-as): root lern = handshape C at location 02 (one hand, fingers slightly back, palm slightly down); present-tense ending -as is the movement code -- applied to the hand.",
+      "placeholder": true,
+      "poses": [
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.15,
+          "right_hand": [
+            375,
+            340
+          ],
+          "right_orientation": 20,
+          "right_shape": "curved"
+        },
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.2,
+          "right_hand": [
+            390,
+            350
+          ],
+          "right_orientation": 20,
+          "right_shape": "curved"
+        }
+      ],
+      "source": "reta-lernejo/relo-signuno basic dictionary sgn_vrt: \"lern\": \"C@02\", \"-as\": \"--\"; location 02 in lokoj.md; D-ro Signuno (2016). Checked 2026-12-17.",
+      "validated": false,
+      "handshape": {
+        "index": "curved",
+        "middle": "curved",
+        "ring": "curved",
+        "pinky": "curved",
+        "thumb": "bent"
+      }
+    },
+    "LINGVON": {
+      "duration": 0.95,
+      "full_form": "Signuno code l@00 + ending movement $ (-on): root lingv = handshape l at location 00 (one hand, high on the chin just under the lips, palm sideways); accusative ending -n is movement code $ (with nominal -o = *).",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.45,
+          "right_hand": [
+            348,
+            288
+          ],
+          "right_shape": "thumb"
+        },
+        {
+          "contact": "hold",
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.4,
+          "right_hand": [
+            352,
+            292
+          ],
+          "right_shape": "thumb"
+        }
+      ],
+      "source": "reta-lernejo/relo-signuno basic dictionary sgn_vrt: \"lingv\": \"l@00\", \"-on\": \"$\"; location 00 in lokoj.md; ReVo lingv/o gives signune l@00*. D-ro Signuno (2016). Checked 2026-12-17.",
+      "validated": false
+    },
+    "MI": {
+      "duration": 0.7,
+      "full_form": "Signuno code g@45: root mi = handshape g at location 45 (one hand, fingers sideways, palm up).",
+      "placeholder": true,
+      "poses": [
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.2,
+          "right_hand": [
+            385,
+            405
+          ],
+          "right_orientation": 90,
+          "right_shape": "point"
+        },
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.2,
+          "right_hand": [
+            390,
+            400
+          ],
+          "right_orientation": 90,
+          "right_shape": "point"
+        }
+      ],
+      "source": "reta-lernejo/relo-signuno basic dictionary sgn_vrt: \"mi\": \"g@45\"; location 45 description in lokoj.md; D-ro Signuno (2016) ch. Bazaj gestoj. Checked 2026-12-17.",
+      "validated": false
+    },
+    "SALUTON": {
+      "duration": 0.9,
+      "full_form": "Signuno code S@10 + ending movement $ (-on): root salut = handshape S at location 10 (one hand, main hand ~20cm in front of the main shoulder, fingers up, palm forward).",
+      "placeholder": true,
+      "poses": [
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.25,
+          "right_hand": [
+            432,
+            322
+          ],
+          "right_shape": "fist"
+        },
+        {
+          "gaze": "centre",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.25,
+          "right_hand": [
+            436,
+            318
+          ],
+          "right_shape": "fist"
+        }
+      ],
+      "source": "reta-lernejo/relo-signuno basic dictionary sgn_vrt: \"salut\": \"S@10\"; location 10 in lokoj.md; D-ro Signuno (2016). Checked 2026-12-17.",
+      "validated": false
+    }
+  },
+  "language": "sgnu",
+  "note": "Signuno test lexicon. Signuno is a manually coded form of Esperanto (D-ro Signuno, anonymous, 2016): one Esperanto root = one handshape (52, written a-z A-Z) at one of 64 numbered locations, with the grammatical ending added as a movement on the final root's hand. Each entry's full_form is that documented code, from the synthesisable basic dictionary on the reta-lernejo learning pages (GPL-2.0; codes read 2026-12-17, data not bulk-copied) cross-checked against the 2016 book (archive.org; no licence stated at source -- link and cite). Pose keyframes are schematic placements of the documented location descriptions (placeholder: true): the rig cannot show the exact handshape letters, palm orientation is approximated, and locations are placed from the textual descriptions in lokoj.md, not from the book's SignWriting graphics. NOT validated by any Signuno user. Credit: D-ro Signuno (2016); reta-lernejo learning pages.",
+  "version": 1
+}

@@ -1,0 +1,23 @@
+{
+    "code": "bfi",
+    "notes": [
+        "A pack only states what it codifies differently; it merges onto the built-in engine for its code (or the generic engine for a new language).",
+        "Only set status signer-validated when scope semantics were actually checked with signers/a grammar source for this language.",
+        "Full registry: akvarelo sign --languages=json (examples/sign-languages.json)"
+    ],
+    "scopes": {
+        "?": {
+            "brow": "raise",
+            "eyelids": "wide",
+            "head_pitch": 4
+        },
+        "neg": {
+            "brow": "furrow",
+            "shake": 14
+        }
+    },
+    "sources": [
+        "who codified these semantics, from what grammar/corpus/signer session, date checked"
+    ],
+    "status": "signer-validated"
+}

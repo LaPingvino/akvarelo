@@ -1,0 +1,42 @@
+#!/bin/sh
+# Build the SignScore playground for GitHub Pages into ${1:-_site-sign},
+# kasboek-style: web-sign/index.html + app.js, the akvarelo sign core
+# compiled to WebAssembly, and the lexica the page ships.
+#
+# The sign core lives in the akvarelo root package (package main), so
+# the WASM module is assembled in a scratch dir: sign.go, signlang.go
+# and signhand.go copied verbatim, plus web-sign/wasm/main.go as the
+# JS bridge. Same code as the CLI -- no second implementation.
+#
+# Dictionary (lookup) lexica come from the signscore repo, expected at
+# ${SIGNSCORE_DIR:-../signscore} (the Pages workflow checks it out
+# beside akvarelo). Render lexica (schematic poses) live in examples/.
+set -eu
+cd "$(dirname "$0")/.."
+root=$(pwd)
+out=${1:-_site-sign}
+signscore=${SIGNSCORE_DIR:-../signscore}
+mkdir -p "$out/lexicon-render" "$out/lexicon"
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cp sign.go signlang.go signhand.go web-sign/wasm/main.go "$tmp/"
+cat > "$tmp/go.mod" <<'EOF'
+module signscorewasm
+
+go 1.25
+EOF
+(cd "$tmp" && GOOS=js GOARCH=wasm CGO_ENABLED=0 go build -trimpath -ldflags='-s -w' -o "$root/$out/sign.wasm" .)
+cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" "$out/" 2>/dev/null ||
+  cp "$(go env GOROOT)/misc/wasm/wasm_exec.js" "$out/"
+cp web-sign/index.html web-sign/app.js "$out/"
+cp examples/sign-languages.json "$out/engines.json"
+# Render lexica: schematic pose sets the signer rig can animate.
+cp examples/sign-lexicon-lukapona.json "$out/lexicon-render/lukapona.json"
+cp examples/sign-lexicon-signuno.json "$out/lexicon-render/signuno.json"
+cp examples/sign-lexicon-asl-schematic.json "$out/lexicon-render/asl-schematic.json"
+# Lookup lexica: the signscore dictionaries, provenance and all.
+for f in "$signscore"/lexicon/*.json; do
+  cp "$f" "$out/lexicon/signscore-$(basename "$f")"
+done
+ls -lh "$out"

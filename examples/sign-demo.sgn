@@ -1,0 +1,4 @@
+# lang: bsl
+# Schematic pipeline demo only. Movements are placeholders, not BSL forms.
+# Exercises: one-hand, loci, question scope, agreement path in depth, arc, toward, hold, pause.
+rh:HELLO IX(b) [? IX(a) GIVE(a>b)^arc^toward BOOK~ ] | THANK-YOU

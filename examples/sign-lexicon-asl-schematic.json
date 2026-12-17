@@ -1,0 +1,886 @@
+{
+    "version": 1,
+    "language": "ase",
+    "entries": {
+        "HELLO": {
+            "duration": 0.8,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic approximation of common ASL HELLO (flat hand forehead outward); NOT signer-validated",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        425,
+                        255
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.2,
+                    "left_shape": "open",
+                    "right_shape": "flat",
+                    "contact": "brush"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        490,
+                        300
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "flat",
+                    "head_tilt": -4
+                }
+            ]
+        },
+        "HOW": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL HOW (fists thumbs-up roll open)",
+            "poses": [
+                {
+                    "left_hand": [
+                        295,
+                        400
+                    ],
+                    "right_hand": [
+                        345,
+                        400
+                    ],
+                    "left_depth": 0.3,
+                    "right_depth": 0.3,
+                    "left_shape": "thumb",
+                    "right_shape": "thumb",
+                    "contact": "touch",
+                    "brow": "raise"
+                },
+                {
+                    "left_hand": [
+                        255,
+                        380
+                    ],
+                    "right_hand": [
+                        385,
+                        380
+                    ],
+                    "left_depth": 0.45,
+                    "right_depth": 0.45,
+                    "left_shape": "open",
+                    "right_shape": "open",
+                    "left_orientation": -40,
+                    "right_orientation": 40,
+                    "brow": "raise"
+                }
+            ]
+        },
+        "IX": {
+            "duration": 0.65,
+            "placeholder": true,
+            "validated": false,
+            "source": "pointing; locus-resolved by renderer",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        405,
+                        455
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.15,
+                    "left_shape": "open",
+                    "right_shape": "point"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        470,
+                        330
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "point",
+                    "gaze": "right"
+                }
+            ]
+        },
+        "FINE": {
+            "duration": 0.8,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL FINE (thumb taps chest)",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        350,
+                        420
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.1,
+                    "left_shape": "open",
+                    "right_shape": "open"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        335,
+                        385
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.35,
+                    "left_shape": "open",
+                    "right_shape": "open",
+                    "contact": "tap"
+                }
+            ]
+        },
+        "THANK-YOU": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL THANK-YOU (fingertips chin forward)",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        365,
+                        290
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.45,
+                    "left_shape": "open",
+                    "right_shape": "flat",
+                    "contact": "brush"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        430,
+                        390
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.6,
+                    "left_shape": "open",
+                    "right_shape": "flat",
+                    "head_tilt": 3
+                }
+            ]
+        },
+        "MY": {
+            "duration": 0.7,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL MY (flat hand chest)",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        400,
+                        400
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.25,
+                    "left_shape": "open",
+                    "right_shape": "flat"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        340,
+                        385
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.3,
+                    "left_shape": "open",
+                    "right_shape": "flat",
+                    "contact": "touch"
+                }
+            ]
+        },
+        "NAME": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL NAME (H/V hands tap twice)",
+            "poses": [
+                {
+                    "left_hand": [
+                        285,
+                        410
+                    ],
+                    "right_hand": [
+                        355,
+                        360
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.4,
+                    "left_shape": "v",
+                    "right_shape": "v",
+                    "left_orientation": 90,
+                    "right_orientation": 90
+                },
+                {
+                    "left_hand": [
+                        285,
+                        410
+                    ],
+                    "right_hand": [
+                        350,
+                        395
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.4,
+                    "left_shape": "v",
+                    "right_shape": "v",
+                    "left_orientation": 90,
+                    "right_orientation": 90,
+                    "contact": "tap"
+                },
+                {
+                    "left_hand": [
+                        285,
+                        410
+                    ],
+                    "right_hand": [
+                        355,
+                        360
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.4,
+                    "left_shape": "v",
+                    "right_shape": "v",
+                    "left_orientation": 90,
+                    "right_orientation": 90
+                },
+                {
+                    "left_hand": [
+                        285,
+                        410
+                    ],
+                    "right_hand": [
+                        350,
+                        395
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.4,
+                    "left_shape": "v",
+                    "right_shape": "v",
+                    "left_orientation": 90,
+                    "right_orientation": 90,
+                    "contact": "tap"
+                }
+            ]
+        },
+        "WHAT": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL WHAT (open palms up, slight shake, brow furrow)",
+            "poses": [
+                {
+                    "left_hand": [
+                        255,
+                        410
+                    ],
+                    "right_hand": [
+                        385,
+                        410
+                    ],
+                    "left_depth": 0.45,
+                    "right_depth": 0.45,
+                    "left_shape": "open",
+                    "right_shape": "open",
+                    "brow": "furrow"
+                },
+                {
+                    "left_hand": [
+                        245,
+                        400
+                    ],
+                    "right_hand": [
+                        395,
+                        400
+                    ],
+                    "left_depth": 0.45,
+                    "right_depth": 0.45,
+                    "left_shape": "open",
+                    "right_shape": "open",
+                    "brow": "furrow"
+                },
+                {
+                    "left_hand": [
+                        255,
+                        410
+                    ],
+                    "right_hand": [
+                        385,
+                        410
+                    ],
+                    "left_depth": 0.45,
+                    "right_depth": 0.45,
+                    "left_shape": "open",
+                    "right_shape": "open",
+                    "brow": "furrow"
+                }
+            ]
+        },
+        "NICE": {
+            "duration": 0.8,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL NICE (flat hand slides across palm)",
+            "poses": [
+                {
+                    "left_hand": [
+                        285,
+                        420
+                    ],
+                    "right_hand": [
+                        300,
+                        400
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.4,
+                    "left_shape": "flat",
+                    "right_shape": "flat",
+                    "contact": "brush"
+                },
+                {
+                    "left_hand": [
+                        285,
+                        420
+                    ],
+                    "right_hand": [
+                        395,
+                        395
+                    ],
+                    "left_depth": 0.35,
+                    "right_depth": 0.45,
+                    "left_shape": "flat",
+                    "right_shape": "flat",
+                    "contact": "brush"
+                }
+            ]
+        },
+        "MEET": {
+            "duration": 0.8,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL MEET (index fingers come together)",
+            "poses": [
+                {
+                    "left_hand": [
+                        250,
+                        360
+                    ],
+                    "right_hand": [
+                        390,
+                        360
+                    ],
+                    "left_depth": 0.4,
+                    "right_depth": 0.4,
+                    "left_shape": "point",
+                    "right_shape": "point"
+                },
+                {
+                    "left_hand": [
+                        300,
+                        360
+                    ],
+                    "right_hand": [
+                        340,
+                        360
+                    ],
+                    "left_depth": 0.45,
+                    "right_depth": 0.45,
+                    "left_shape": "point",
+                    "right_shape": "point",
+                    "contact": "touch"
+                }
+            ]
+        },
+        "GOODBYE": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL GOODBYE (open hand bends fingers)",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        460,
+                        300
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "open"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        460,
+                        300
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "bent"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        460,
+                        300
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "open"
+                }
+            ]
+        },
+        "DEAF": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL DEAF (index cheek/ear to mouth/chin), transcribed sign 18.9-20.1s etc",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        400,
+                        270
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.3,
+                    "left_shape": "open",
+                    "right_shape": "point",
+                    "gaze": "right"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        365,
+                        300
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.45,
+                    "left_shape": "open",
+                    "right_shape": "point",
+                    "contact": "brush"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        350,
+                        340
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.35,
+                    "left_shape": "open",
+                    "right_shape": "point"
+                }
+            ]
+        },
+        "HEARING": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic ASL HEARING (index circling at mouth); reading uncertain 21.3-22.1s",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        365,
+                        305
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.4,
+                    "left_shape": "open",
+                    "right_shape": "point"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        380,
+                        320
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.3,
+                    "left_shape": "open",
+                    "right_shape": "point"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        365,
+                        305
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": -0.4,
+                    "left_shape": "open",
+                    "right_shape": "point"
+                }
+            ]
+        },
+        "YES": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic YES (fist nod)",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        420,
+                        360
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "fist"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        420,
+                        390
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "fist",
+                    "head_tilt": 5
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        420,
+                        360
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.35,
+                    "left_shape": "open",
+                    "right_shape": "fist"
+                }
+            ]
+        },
+        "SAME": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic SAME/ME-TOO (Y-like hand shake) 31.7-32.3s; rig has no Y shape, thumb placeholder",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        450,
+                        330
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "thumb"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        430,
+                        350
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "thumb"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        450,
+                        330
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "thumb"
+                }
+            ]
+        },
+        "GOOD": {
+            "duration": 0.9,
+            "placeholder": true,
+            "validated": false,
+            "source": "schematic GOOD (thumb up) 34.3-35.7s red",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        430,
+                        380
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "thumb"
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        430,
+                        350
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.4,
+                    "left_shape": "open",
+                    "right_shape": "thumb"
+                }
+            ]
+        },
+        "NAME-SIGN-B": {
+            "duration": 1.1,
+            "placeholder": true,
+            "validated": false,
+            "source": "UNRESOLVED held two-finger sign at chest/neck 11.3-12.3s, likely name sign/fingerspelling; form not legible at 640px, do not treat as lexical form. Handshape recorded per the ASL pack's name-sign convention (name sign = gloss + handshape): two extended fingers (index+middle) on the right hand, ring/pinky folded, thumb across -- the V-hand family spec; finger spread is NOT resolvable at this resolution and the spec's spread:true follows the earlier 'v' schematic, not an observation. Whose name it is remains unresolved.",
+            "poses": [
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        380,
+                        330
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.1,
+                    "left_shape": "open",
+                    "right_shape": "v",
+                    "right_orientation": 90,
+                    "right_handshape": {
+                        "index": "extended",
+                        "middle": "extended",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "across",
+                        "spread": true
+                    }
+                },
+                {
+                    "left_hand": [
+                        235,
+                        455
+                    ],
+                    "right_hand": [
+                        380,
+                        330
+                    ],
+                    "left_depth": 0.15,
+                    "right_depth": 0.1,
+                    "left_shape": "open",
+                    "right_shape": "v",
+                    "right_orientation": 90,
+                    "right_handshape": {
+                        "index": "extended",
+                        "middle": "extended",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "across",
+                        "spread": true
+                    }
+                }
+            ],
+            "handshape": {
+                "index": "extended",
+                "middle": "extended",
+                "ring": "folded",
+                "pinky": "folded",
+                "thumb": "across",
+                "spread": true
+            }
+        },
+        "NAME-SIGN-A": {
+            "duration": 1.2,
+            "placeholder": true,
+            "validated": false,
+            "source": "UNRESOLVED both-thumbs-up held sign 15.3-17.3s in name-answer slot, likely name sign; not legible as fingerspelling. Handshape recorded per the ASL pack's name-sign convention (name sign = gloss + handshape): both hands thumbs-up = per-finger spec fingers folded, thumb up (the 'thumb' preset). Whose name it is remains unresolved.",
+            "poses": [
+                {
+                    "left_hand": [
+                        260,
+                        380
+                    ],
+                    "right_hand": [
+                        410,
+                        380
+                    ],
+                    "left_depth": 0.4,
+                    "right_depth": 0.4,
+                    "left_shape": "thumb",
+                    "right_shape": "thumb",
+                    "left_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    },
+                    "right_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    }
+                },
+                {
+                    "left_hand": [
+                        260,
+                        360
+                    ],
+                    "right_hand": [
+                        410,
+                        360
+                    ],
+                    "left_depth": 0.4,
+                    "right_depth": 0.4,
+                    "left_shape": "thumb",
+                    "right_shape": "thumb",
+                    "left_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    },
+                    "right_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    }
+                },
+                {
+                    "left_hand": [
+                        260,
+                        380
+                    ],
+                    "right_hand": [
+                        410,
+                        380
+                    ],
+                    "left_depth": 0.4,
+                    "right_depth": 0.4,
+                    "left_shape": "thumb",
+                    "right_shape": "thumb",
+                    "left_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    },
+                    "right_handshape": {
+                        "index": "folded",
+                        "middle": "folded",
+                        "ring": "folded",
+                        "pinky": "folded",
+                        "thumb": "up"
+                    }
+                }
+            ],
+            "handshape": {
+                "index": "folded",
+                "middle": "folded",
+                "ring": "folded",
+                "pinky": "folded",
+                "thumb": "up"
+            }
+        }
+    }
+}
