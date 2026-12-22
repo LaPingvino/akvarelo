@@ -92,12 +92,19 @@ type signLanguageEngine struct {
 	// (INDEX -> IX). Never translations: an alias must be the same
 	// sign type under another label convention, not another language's
 	// word for it.
-	GlossAliases map[string]string             `json:"gloss_aliases,omitempty"`
-	Markers      []string                      `json:"markers,omitempty"`
-	Scopes       map[string]signScopeSemantics `json:"scopes,omitempty"`
-	Status       string                        `json:"status"` // schematic-unvalidated | signer-validated
-	Sources      []string                      `json:"sources,omitempty"`
-	Notes        []string                      `json:"notes,omitempty"`
+	GlossAliases map[string]string `json:"gloss_aliases,omitempty"`
+	// PointingShorthands maps a written person gloss to a reserved
+	// person locus (NGT IK -> 1, JIJ -> 2): shorthand for pointing
+	// at that locus, not a separate lemma. The written gloss is kept
+	// -- it carries person context bare pointing drops -- while the
+	// locus drives agreement and the form resolves to the pointing
+	// gloss's lexicon entry.
+	PointingShorthands map[string]string             `json:"pointing_shorthands,omitempty"`
+	Markers            []string                      `json:"markers,omitempty"`
+	Scopes             map[string]signScopeSemantics `json:"scopes,omitempty"`
+	Status             string                        `json:"status"` // schematic-unvalidated | signer-validated
+	Sources            []string                      `json:"sources,omitempty"`
+	Notes              []string                      `json:"notes,omitempty"`
 }
 
 var signDefaultMarkers = []string{"arc", "circle", "straight", "fast", "slow", "big", "small", "toward", "away"}
@@ -214,6 +221,7 @@ func builtinSignEngines() []signLanguageEngine {
 			GlossLanguage: "nl", Mouthing: []string{"nl"},
 			FingerspellingHands: 1, FingerspellingCharset: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 			FingerspellingAltPrefix: "#",
+			PointingShorthands:      map[string]string{"IK": "1", "JIJ": "2"},
 			Sources: []string{
 				"NGT SignBank (Radboud CLS) https://signbank.cls.ru.nl/ -- Dutch ID-gloss + English annotation gloss",
 				"Corpus NGT; Digging into Signs gloss annotation standard (BSL/NGT, 2015)",
@@ -222,6 +230,7 @@ func builtinSignEngines() []signLanguageEngine {
 			Notes: []string{
 				"One-handed fingerspelling (French tradition). Corpus notation #a-b is accepted as fingerspelling alongside FS-AB.",
 				"ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here).",
+				"Person reference is pointing (Signbank lemma PT: chest point = ik/mij/mijn, variable-direction point = jij/hij/zij/...; no separate IK/JIJ lemmas, learner check 2026-12-22). Written IK/JIJ are SignScore shorthand for pointing at the reserved first/second-person loci 1/2 -- person context the bare point drops, kept in the written form, not claimed as Signbank lemmas.",
 			},
 		}),
 		mk(signLanguageEngine{
@@ -395,7 +404,7 @@ func (e signLanguageEngine) validScope(scope string) bool {
 	if _, ok := e.Scopes[scope]; ok {
 		return true
 	}
-	if strings.HasPrefix(scope, "rs:") && len(scope) == 4 {
+	if strings.HasPrefix(scope, "rs:") && validLocus(scope[3:]) && scope[3:] != "" {
 		return true
 	}
 	if strings.HasPrefix(scope, "mouth:") && len(scope) > 6 {
@@ -420,6 +429,16 @@ func (e signLanguageEngine) canonicalGloss(gloss string) string {
 		return c
 	}
 	return gloss
+}
+
+// lexiconGloss is the lexicon entry a token's form comes from: a
+// pointing shorthand (IK/JIJ) resolves to the pointing gloss entry,
+// everything else is its own gloss.
+func (e signLanguageEngine) lexiconGloss(tok signToken) string {
+	if _, ok := e.PointingShorthands[tok.Gloss]; ok {
+		return e.PointingGloss
+	}
+	return tok.Gloss
 }
 
 // validateFingerspelling checks FS- letters against the engine
@@ -585,6 +604,15 @@ func mergeSignEngine(base, pack signLanguageEngine) signLanguageEngine {
 			out.GlossAliases[k] = v
 		}
 	}
+	if len(pack.PointingShorthands) > 0 {
+		out.PointingShorthands = map[string]string{}
+		for k, v := range base.PointingShorthands {
+			out.PointingShorthands[k] = v
+		}
+		for k, v := range pack.PointingShorthands {
+			out.PointingShorthands[k] = v
+		}
+	}
 	if pack.Status != "" {
 		out.Status = pack.Status
 	}
@@ -598,6 +626,14 @@ func mergeSignEngine(base, pack signLanguageEngine) signLanguageEngine {
 }
 
 func (e signLanguageEngine) validate() error {
+	for gloss, locus := range e.PointingShorthands {
+		if gloss == "" || gloss != strings.ToUpper(gloss) {
+			return fmt.Errorf("pointing shorthand %q: gloss must be uppercase", gloss)
+		}
+		if locus != "1" && locus != "2" {
+			return fmt.Errorf("pointing shorthand %s -> %q: only the reserved person loci 1 (first) and 2 (second) may be shorthand targets", gloss, locus)
+		}
+	}
 	if e.FingerspellingHands < 0 || e.FingerspellingHands > 2 {
 		return fmt.Errorf("fingerspelling_hands %d, want 0, 1 or 2", e.FingerspellingHands)
 	}

@@ -27,8 +27,24 @@ rh:HELLO IX(b) [? IX(a) GIVE(a>b)^arc BOOK~ ] | THANK-YOU
 - `GLOSS` ID-gloss (stable label per sign type, lexicon-backed; not a
   translation). Classifier glosses work: `CL:VEHICLE(a>b)`.
 - `IX(a)` binds locus `a`; `GIVE(a>b)` is rejected if either locus is
-  unbound. `s` is the signer. Loci are spatial: IX points at its locus,
-  agreeing verbs travel between loci, swapping loci reverses the sign.
+  unbound. Loci are spatial: IX points at its locus, agreeing verbs
+  travel between loci, swapping loci reverses the sign. `1` and `2` are
+  the reserved person loci (first/second person, always bound):
+  `IX(1)`, `IX(2)`, `GIVE(1>2)`. No `IX(3)` — third person is a bound
+  letter locus, not a fixed place. Legacy `s` canonicalises to `1`.
+  A pack may shorthand written person glosses onto 1/2
+  (`pointing_shorthands`): NGT `IK` = `IX(1)`, `JIJ` = `IX(2)`, gloss
+  kept as written, form resolved from the pointing entry.
+- Locus placement is optional encoding, written at binding time only
+  when location carries meaning: `IX(a)^right-high-far`,
+  `IX(b)^left-low-near`. Axes are `left|centre|right`, `high|low`,
+  `near|far` (near/far relative to the signer — the demonstrative
+  distance contrast); unspecified axes keep the letter's default slot,
+  partial placements merge axis-wise on re-pointing, and a conflicting
+  placement is an error (a locus cannot move mid-utterance). Placement
+  on person loci, shorthand or verbs is rejected. Unwritten location
+  stays predictable and silent — code it when it matters, omit it when
+  it doesn't.
 - Scopes: `[? …]` yes/no question, `[wh …]` wh-question,
   `[topic …]`, `[neg …]` (headshake over the span), `[cond …]`,
   `[rs:a …]` role shift, `[mouth:pt …]` mouthing. Unknown scopes are
@@ -39,21 +55,22 @@ rh:HELLO IX(b) [? IX(a) GIVE(a>b)^arc BOOK~ ] | THANK-YOU
   ^toward ^away`. Toward/away is pure depth movement (below).
 - `WALK++` repetition, `BOOK~` hold, `|` / `||` pauses.
 - Unknown glosses are errors. The renderer refuses to invent a form.
+  Unknown well-formed markers are signer quirks (above), not errors.
 
 ## Signing space is 3-D, camera tilted
 
 Poses carry depth (`left_depth`/`right_depth`, -1 body plane to +1
-fully toward the viewer) and loci sit at depths (`s` signer at the
-body plane, `a`/`b` forward in neutral space, `e`/`f` further
-forward). The camera is recessed-avatar: the signer sits back
+fully toward the viewer) and loci sit at depths (`1` signer at the
+body plane, `2` addressee toward the viewer, `a`/`b` forward in
+neutral space, `e`/`f` further forward). The camera is recessed-avatar: the signer sits back
 against the body-plane back wall, smaller and higher in frame, and
 the signing space -- floor trapezoid, side walls, loci, hands --
 occupies the foreground, with the near floor drawn translucently in
 front of the waist. Still a tilt, not a three-quarter turn, so
 face/non-manuals stay frontal and legible: a hand coming toward the
 viewer grows markedly, expands from centre, drops in frame over the
-plane, casts a lower shadow, and occludes the farther hand. That makes depth grammar readable: `GIVE(s>b)` travels toward
-the viewer, `GIVE(b>s)` away, `^toward`/`^away` move in depth with
+plane, casts a lower shadow, and occludes the farther hand. That makes depth grammar readable: `GIVE(1>b)` travels toward
+the viewer, `GIVE(b>1)` away, `^toward`/`^away` move in depth with
 x/y unchanged, body contact is negative depth. `# dominant: left`
 mirrors the whole rig (hands, loci, gaze) for a left-dominant signer;
 depth is unchanged.

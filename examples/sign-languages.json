@@ -494,6 +494,10 @@
         "INDEX": "IX",
         "POINT": "IX"
       },
+      "pointing_shorthands": {
+        "IK": "1",
+        "JIJ": "2"
+      },
       "markers": [
         "arc",
         "circle",
@@ -542,7 +546,8 @@
       ],
       "notes": [
         "One-handed fingerspelling (French tradition). Corpus notation #a-b is accepted as fingerspelling alongside FS-AB.",
-        "ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here)."
+        "ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here).",
+        "Person reference is pointing (Signbank lemma PT: chest point = ik/mij/mijn, variable-direction point = jij/hij/zij/...; no separate IK/JIJ lemmas, learner check 2026-12-22). Written IK/JIJ are SignScore shorthand for pointing at the reserved first/second-person loci 1/2 -- person context the bare point drops, kept in the written form, not claimed as Signbank lemmas."
       ]
     },
     {

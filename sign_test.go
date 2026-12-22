@@ -132,6 +132,95 @@ func TestLociAreSpatial(t *testing.T) {
 	}
 }
 
+func TestLocusPlacementMarkers(t *testing.T) {
+	// Written placement at binding time: where the index points is
+	// encoding, not just a renderer slot. Unspecified axes keep the
+	// letter's default slot; near/far are relative to the signer.
+	lex := demoSignLexicon()
+	u, err := parseSign("IX(a)^right-high-far IX(b)^left-low-near GIVE(a>b)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Tokens[0].Placement != "right-high-far" {
+		t.Fatalf("placement not recorded: %+v", u.Tokens[0])
+	}
+	a, b := u.locusPoint3("a"), u.locusPoint3("b")
+	if !(a.x > 400 && a.y < 300 && a.z > b.z && b.x < 240 && b.y > 400) {
+		t.Fatalf("placed loci: a %+v b %+v", a, b)
+	}
+	pa := poseForToken(u.Tokens[0], lex.Entries["IX"], 1)
+	pb := poseForToken(u.Tokens[1], lex.Entries["IX"], 1)
+	if !(pa.RightHand[0] > 400 && pa.RightDepth > pb.RightDepth && pa.Gaze == "right" && pb.Gaze == "left") {
+		t.Fatalf("pointing poses: a %+v b %+v", pa, pb)
+	}
+	// Agreement travels to the placed locus, not the default slot.
+	end := poseForToken(u.Tokens[2], lex.Entries["GIVE"], 1)
+	if end.RightHand[0] > 240 {
+		t.Fatalf("GIVE(a>b) should end at placed b (left)... got %v", end.RightHand)
+	}
+	// Partial placements merge axis-wise across re-pointing.
+	u, err = parseSign("IX(a)^left IX(a)^high")
+	if err != nil || u.locusPoint3("a").y >= 300 || u.locusPoint3("a").x >= 240 {
+		t.Fatalf("merged placement: %+v %v", u.locusPoint3("a"), err)
+	}
+	// Conflicts and misplaced placement are errors, never guesses.
+	for _, bad := range []string{
+		"IX(a)^left IX(a)^right",     // locus cannot move mid-utterance
+		"IX(a)^left-right",           // one value per axis
+		"IX(1)^left",                 // person loci are fixed
+		"# lang: ngt\nIK^left",       // shorthand locus is fixed
+		"IX(a) IX(b) GIVE(a>b)^left", // placement binds, verbs travel
+		"IX(a)^left-up",              // not a placement word
+	} {
+		if _, err := parseSign(bad); err == nil {
+			t.Fatalf("%q accepted", bad)
+		}
+	}
+	// Timeline carries the written placement.
+	u, _ = parseSign("IX(a)^right-high")
+	b2, err := signTimelineJSON(u, lex)
+	if err != nil || !strings.Contains(string(b2), `"placement": "right-high"`) {
+		t.Fatalf("timeline placement: %s %v", b2, err)
+	}
+}
+
+func TestSignerQuirksAndNamedLoci(t *testing.T) {
+	// A signer's own way of pointing is encodable even when no pack
+	// codifies it: named loci carry who, quirk markers carry how.
+	// Quirks are recorded as written and warned about, never silently
+	// promoted to official markers or rendered as invented forms.
+	lex := demoSignLexicon()
+	u, err := parseSign("IX(god)^high^pointingup GIVE(1>god) [rs:god BOOK ]")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u.Tokens[0].From != "god" || len(u.Tokens[0].Quirks) != 1 || u.Tokens[0].Quirks[0] != "pointingup" {
+		t.Fatalf("named locus/quirk: %+v", u.Tokens[0])
+	}
+	if u.locusPoint3("god").y >= 300 {
+		t.Fatalf("god locus should sit high: %+v", u.locusPoint3("god"))
+	}
+	warned := false
+	for _, w := range u.Warnings {
+		if strings.Contains(w, "pointingup") && strings.Contains(w, "unofficial") {
+			warned = true
+		}
+	}
+	if !warned {
+		t.Fatalf("quirk must warn as unofficial: %v", u.Warnings)
+	}
+	b, err := signTimelineJSON(u, lex)
+	if err != nil || !strings.Contains(string(b), `"quirks"`) || !strings.Contains(string(b), "pointingup") {
+		t.Fatalf("timeline quirks: %s %v", b, err)
+	}
+	// Unbound named locus and malformed quirk still error.
+	for _, bad := range []string{"GIVE(1>god)", "IX(god)^PointingUp", "IX(3)^pointingup"} {
+		if _, err := parseSign(bad); err == nil {
+			t.Fatalf("%q accepted", bad)
+		}
+	}
+}
+
 func TestTimingPausesHoldsTransitions(t *testing.T) {
 	lex := demoSignLexicon()
 	plain, _ := parseSign("BOOK")
@@ -191,8 +280,14 @@ func TestMovementMarkers(t *testing.T) {
 	if !(arcMid[1] < plainMid[1]-10) {
 		t.Fatalf("arc should lift: %v vs %v", arcMid, plainMid)
 	}
-	if _, err := parseSign("BOOK^wobbly"); err == nil {
-		t.Fatal("unknown marker accepted")
+	// Unknown well-formed marker = signer quirk, encoded + warned;
+	// malformed marker still errors.
+	wq, err := parseSign("BOOK^wobbly")
+	if err != nil || len(wq.Tokens[0].Quirks) != 1 || len(wq.Warnings) == 0 {
+		t.Fatalf("quirk marker: %+v %v", wq.Tokens, err)
+	}
+	if _, err := parseSign("BOOK^Wobbly"); err == nil {
+		t.Fatal("malformed marker accepted")
 	}
 	// Classifier glosses parse as ordinary ID-glosses.
 	if _, err := parseSign("IX(a) IX(b) CL:VEHICLE(a>b)^arc"); err != nil {
@@ -427,13 +522,13 @@ func TestTowardAwayAndAgreementDepth(t *testing.T) {
 	if !(tEnd > tStart+0.5 && aEnd < aStart-0.5) {
 		t.Fatalf("toward/away depth: start %v toward-end %v away-end %v", tStart, tEnd, aEnd)
 	}
-	if _, err := parseSign("BOOK^sideways"); err == nil {
-		t.Fatal("unknown depth marker accepted")
+	if sq, err := parseSign("BOOK^sideways"); err != nil || len(sq.Tokens[0].Quirks) != 1 {
+		t.Fatalf("sideways quirk: %+v %v", sq.Tokens, err)
 	}
-	// Agreement along z: GIVE(s>b) travels toward the viewer,
-	// GIVE(b>s) travels away, even though b is one locus.
-	out, _ := parseSign("IX(b) GIVE(s>b)")
-	in, _ := parseSign("IX(b) GIVE(b>s)")
+	// Agreement along z: GIVE(1>b) travels toward the viewer,
+	// GIVE(b>1) travels away, even though b is one locus.
+	out, _ := parseSign("IX(b) GIVE(1>b)")
+	in, _ := parseSign("IX(b) GIVE(b>1)")
 	outStart := poseForToken(out.Tokens[1], lex.Entries["GIVE"], 0).RightDepth
 	outEnd := poseForToken(out.Tokens[1], lex.Entries["GIVE"], 1).RightDepth
 	inEnd := poseForToken(in.Tokens[1], lex.Entries["GIVE"], 1).RightDepth
@@ -522,6 +617,66 @@ func TestSignEngineConventions(t *testing.T) {
 	fs, _ := parseSign("# lang: asl\nFS-JOAO")
 	if d := segmentDurationEngine(fs.Tokens[0], lex, fs.Engine); d < 1.1 {
 		t.Fatalf("FS-JOAO duration %v, want letter time", d)
+	}
+}
+
+func TestSignNGTPointingShorthands(t *testing.T) {
+	// IK/JIJ are NGT writing shorthand for pointing at the two
+	// reserved person loci, not separate Signbank lemmas:
+	// IK = IX(1) (first person), JIJ = IX(2) (second). Both loci
+	// are always bound, so agreement needs no prior IX. The digit
+	// loci generalise: any pack can shorthand its person glosses
+	// onto 1/2. There is no IX(3): third person is a discourse
+	// locus (IX(a) binds it), not a fixed place.
+	u, err := parseSign("# lang: ngt\nIK JIJ GIVE(1>2) GIVE(2>1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The written gloss stays IK/JIJ -- that person context is the
+	// point of the shorthand -- while From carries the locus.
+	if u.Tokens[0].Gloss != "IK" || u.Tokens[0].From != "1" || !u.Tokens[0].Pointing ||
+		u.Tokens[1].Gloss != "JIJ" || u.Tokens[1].From != "2" || !u.Tokens[1].Pointing {
+		t.Fatalf("shorthand expansion: %+v", u.Tokens[:2])
+	}
+	// No IK/JIJ lexicon entries needed: they resolve to the pointing
+	// entry, and JIJ points further toward the viewer than IK.
+	lex := demoSignLexicon()
+	lex.Language = "dse"
+	if err := validateSignLexicon(u, lex); err != nil {
+		t.Fatal(err)
+	}
+	ik := poseForToken(u.Tokens[0], lex.Entries["IX"], 1)
+	jij := poseForToken(u.Tokens[1], lex.Entries["IX"], 1)
+	if jij.RightDepth <= ik.RightDepth || jij.RightShape != "point" {
+		t.Fatalf("JIJ should point at the addressee: ik %+v jij %+v", ik, jij)
+	}
+	if pt := locusPoint3("2"); pt.x != 320 || pt.z <= locusPoint3("b").z {
+		t.Fatalf("addressee locus should sit centre, in front: %+v", pt)
+	}
+	// The shorthand already fixes its locus; an explicit one is an error.
+	if _, err := parseSign("# lang: ngt\nIK(a)"); err == nil ||
+		!strings.Contains(err.Error(), "shorthand") {
+		t.Fatal(err)
+	}
+	// IX(1)/IX(2) themselves parse in any language; IX(3) does not,
+	// and legacy IX(s) canonicalises to IX(1).
+	u, err = parseSign("# lang: asl\nIX(1) IX(2) IX(s) [rs:2 BOOK ]")
+	if err != nil || u.Tokens[2].From != "1" {
+		t.Fatalf("person loci: %+v %v", u.Tokens, err)
+	}
+	if _, err := parseSign("# lang: ngt\nIX(3)"); err == nil ||
+		!strings.Contains(err.Error(), "third person") {
+		t.Fatal(err)
+	}
+	// Per-language only: IK is not shorthand in ASL.
+	u, err = parseSign("# lang: asl\nIK")
+	if err != nil || u.Tokens[0].Gloss != "IK" || u.Tokens[0].From != "" {
+		t.Fatalf("ASL IK must not expand: %+v %v", u.Tokens, err)
+	}
+	// Registry carries the codified shorthand as data.
+	b, err := signEnginesJSON()
+	if err != nil || !strings.Contains(string(b), `"pointing_shorthands"`) {
+		t.Fatalf("registry missing pointing_shorthands: %v", err)
 	}
 }
 

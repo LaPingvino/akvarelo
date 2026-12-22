@@ -27,10 +27,26 @@ type signToken struct {
 	// Loan marks an ASL-style #BACK loan sign (Gloss "LOAN-BACK").
 	Fingerspelled string
 	Loan          bool
-	From, To      string
-	Repeat        int
-	Hold          bool
-	Hand          string // "" both | "lh" | "rh" (one-hand / buoy control)
+	// Pointing marks a pointing token: the pointing gloss itself
+	// (IX(a), NI(a)) or a written person shorthand (NGT IK/JIJ,
+	// gloss kept, From = reserved person locus 1/2).
+	Pointing bool
+	From, To string
+	// Placement is the written locus placement on a binding pointing
+	// token (IX(a)^right-high-far), normalised horizontal-vertical-
+	// depth; "" when the locus takes its default slot.
+	Placement string
+	// Quirks are unofficial signer-specific markers as written
+	// (IX(god)^pointingup): encoded and carried through captions/
+	// timeline, warned about, never promoted to the official marker
+	// inventory and never rendered as an invented form.
+	Quirks []string
+	// LocusPoints is the utterance's resolved locus geometry, stamped
+	// after parsing so agreement/pointing honour written placement.
+	LocusPoints map[string]signPoint3
+	Repeat      int
+	Hold        bool
+	Hand        string // "" both | "lh" | "rh" (one-hand / buoy control)
 	// Handshape is the ^hs: annotation: a per-finger spec overriding
 	// the lexicon pose's shapes for this token (both hands, or the
 	// lh:/rh: hand). HandshapeName is what was written (preset name
@@ -48,6 +64,116 @@ type signUtterance struct {
 	Dominant string // "right" (default) | "left" -- signer property, mirrors the rig
 	Warnings []string
 	Tokens   []signToken
+	// Loci holds written placements per letter locus (IX(a)^left-high);
+	// unplaced loci take their default renderer slot.
+	Loci map[string]signLocusPlacement
+}
+
+// signLocusPlacement is where a locus sits in signing space, per axis.
+// Empty axis = the letter's default slot. Near/far are relative to the
+// signer: near is close to the body, far is forward toward the
+// addressee -- the demonstrative distance contrast.
+type signLocusPlacement struct {
+	Horizontal string // left | centre | right
+	Vertical   string // high | low
+	Depth      string // near | far
+}
+
+func (p signLocusPlacement) String() string {
+	var parts []string
+	for _, v := range []string{p.Horizontal, p.Vertical, p.Depth} {
+		if v != "" {
+			parts = append(parts, v)
+		}
+	}
+	return strings.Join(parts, "-")
+}
+
+func (p signLocusPlacement) point(l string) signPoint3 {
+	pt := locusPoint3(l)
+	switch p.Horizontal {
+	case "left":
+		pt.x = 105
+	case "centre":
+		pt.x = 320
+	case "right":
+		pt.x = 535
+	}
+	switch p.Vertical {
+	case "high":
+		pt.y = 245
+	case "low":
+		pt.y = 455
+	}
+	switch p.Depth {
+	case "near":
+		pt.z = 0.1
+	case "far":
+		pt.z = 0.8
+	}
+	return pt
+}
+
+// parsePlacementMarker recognises ^left, ^right-high, ^centre-low-far
+// and friends. ok=false means not a placement marker at all (fall
+// through to movement-marker validation); a marker mixing placement
+// words with anything else is likewise not placement, so ^left-up
+// errors as the unknown marker it is.
+func parsePlacementMarker(mk string) (signLocusPlacement, bool, error) {
+	var p signLocusPlacement
+	for _, part := range strings.Split(mk, "-") {
+		switch part {
+		case "left", "centre", "right":
+			if p.Horizontal != "" && p.Horizontal != part {
+				return p, true, fmt.Errorf("placement ^%s: one horizontal value per locus", mk)
+			}
+			p.Horizontal = part
+		case "high", "low":
+			if p.Vertical != "" && p.Vertical != part {
+				return p, true, fmt.Errorf("placement ^%s: one vertical value per locus", mk)
+			}
+			p.Vertical = part
+		case "near", "far":
+			if p.Depth != "" && p.Depth != part {
+				return p, true, fmt.Errorf("placement ^%s: one depth value per locus", mk)
+			}
+			p.Depth = part
+		default:
+			return signLocusPlacement{}, false, nil
+		}
+	}
+	return p, true, nil
+}
+
+// mergePlacement folds src into dst axis-wise; a locus cannot move
+// mid-utterance, so a conflicting axis is an error, not a relocation.
+func mergePlacement(dst *signLocusPlacement, src signLocusPlacement) error {
+	for _, ax := range []struct {
+		name string
+		d, s *string
+	}{
+		{"horizontal", &dst.Horizontal, &src.Horizontal},
+		{"vertical", &dst.Vertical, &src.Vertical},
+		{"depth", &dst.Depth, &src.Depth},
+	} {
+		if *ax.s == "" {
+			continue
+		}
+		if *ax.d != "" && *ax.d != *ax.s {
+			return fmt.Errorf("%s placement %q conflicts with earlier %q: a locus cannot move mid-utterance", ax.name, *ax.s, *ax.d)
+		}
+		*ax.d = *ax.s
+	}
+	return nil
+}
+
+// locusPoint3 resolves a locus in this utterance: written placement
+// wins, otherwise the letter's default slot.
+func (u signUtterance) locusPoint3(l string) signPoint3 {
+	if p, ok := u.Loci[l]; ok {
+		return p.point(l)
+	}
+	return locusPoint3(l)
 }
 
 type signPose struct {
@@ -55,7 +181,7 @@ type signPose struct {
 	// Depth is the third axis: -1 at/behind the body plane, 0 in the
 	// neutral signing space in front of the torso, +1 fully toward
 	// the viewer. Depth is grammar, not decoration: agreement verbs
-	// travel toward/away (GIVE(b>s) vs GIVE(s>b)), loci sit at
+	// travel toward/away (GIVE(b>1) vs GIVE(1>b)), loci sit at
 	// different depths, and contact with the body is negative depth.
 	// The renderer projects with a slightly elevated camera, so a
 	// hand moving purely toward the viewer grows, drops in frame and
@@ -120,7 +246,27 @@ type signLexicon struct {
 // Gloss labels are Unicode uppercase: Libras/LGP labels carry
 // Portuguese diacritics (ENTENDER-NÃO), so ASCII-only would reject
 // codified gloss in exactly the languages that need it.
-var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*)(?:\(([a-z])(?:>([a-z]))?\))?(\+\+)?(~)?$`)
+var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*)(?:\(([a-z0-9][a-z0-9-]*)(?:>([a-z0-9][a-z0-9-]*))?\))?(\+\+)?(~)?$`)
+
+// canonicalLocus: 1 and 2 are the reserved person loci (first and
+// second person, always bound); letter and named loci (a, god,
+// mother) are discourse referents bound by pointing -- a name carries
+// who the locus is, placement carries where. Legacy s (signer)
+// canonicalises to 1. There is deliberately no locus 3: third person
+// has no fixed place, it is whichever locus the discourse bound.
+func canonicalLocus(l string) string {
+	if l == "s" {
+		return "1"
+	}
+	return l
+}
+
+var signLocusNameRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+var signQuirkRe = regexp.MustCompile(`^[a-z][a-z0-9-]*$`)
+
+func validLocus(l string) bool {
+	return l == "" || l == "1" || l == "2" || signLocusNameRe.MatchString(l)
+}
 
 func parseSign(text string) (signUtterance, error) {
 	return parseSignWithEngine(text, nil, "")
@@ -155,9 +301,16 @@ func parseSignWithEngine(text string, pack *signLanguageEngine, langOverride str
 		return signUtterance{}, fmt.Errorf("dominant %q, want left or right", dominant)
 	}
 	u := signUtterance{Language: engine.Code, Engine: engine, Dominant: dominant}
-	bound := map[string]bool{"s": true}
+	bound := map[string]bool{"1": true, "2": true} // person loci, always bound
+	placements := map[string]signLocusPlacement{}
 	var scopes []string
 	openScope := func(scope string) error {
+		if strings.HasPrefix(scope, "rs:") {
+			scope = "rs:" + canonicalLocus(scope[3:])
+			if !validLocus(scope[3:]) {
+				return fmt.Errorf("role shift [%s: no locus %q -- third person is a bound locus, not a fixed place", scope, scope[3:])
+			}
+		}
 		if !engine.validScope(scope) {
 			return fmt.Errorf("unknown scope [%s for %s", scope, engine.Acronym)
 		}
@@ -189,7 +342,7 @@ func parseSignWithEngine(text string, pack *signLanguageEngine, langOverride str
 				}
 				scopes = scopes[:len(scopes)-1]
 			case strings.HasSuffix(field, "]") && len(field) > 1:
-				tok, err := parseSignToken(strings.TrimSuffix(field, "]"), scopes, bound, engine)
+				tok, err := parseSignToken(strings.TrimSuffix(field, "]"), scopes, bound, placements, engine)
 				if err != nil {
 					return u, err
 				}
@@ -205,7 +358,7 @@ func parseSignWithEngine(text string, pack *signLanguageEngine, langOverride str
 				}
 				u.Tokens = append(u.Tokens, signToken{Raw: field, Gloss: "PAUSE", Repeat: 1, PauseDur: d, Scopes: append([]string(nil), scopes...)})
 			default:
-				tok, err := parseSignToken(field, scopes, bound, engine)
+				tok, err := parseSignToken(field, scopes, bound, placements, engine)
 				if err != nil {
 					return u, err
 				}
@@ -219,6 +372,23 @@ func parseSignWithEngine(text string, pack *signLanguageEngine, langOverride str
 	if len(u.Tokens) == 0 {
 		return u, fmt.Errorf("no gloss tokens")
 	}
+	u.Loci = placements
+	points := map[string]signPoint3{}
+	for l := range bound {
+		points[l] = u.locusPoint3(l)
+	}
+	for i := range u.Tokens {
+		u.Tokens[i].LocusPoints = points
+	}
+	seenQuirk := map[string]bool{}
+	for _, tok := range u.Tokens {
+		for _, q := range tok.Quirks {
+			if !seenQuirk[q] {
+				seenQuirk[q] = true
+				u.Warnings = append(u.Warnings, fmt.Sprintf("unofficial quirk marker ^%s on %s: encoded as written, not in the %s marker inventory; no form is invented for it", q, tok.Raw, engine.Acronym))
+			}
+		}
+	}
 	return u, nil
 }
 
@@ -226,7 +396,7 @@ func validSignScope(scope string) bool {
 	return genericSignEngine().validScope(scope)
 }
 
-func parseSignToken(field string, scopes []string, bound map[string]bool, engine signLanguageEngine) (signToken, error) {
+func parseSignToken(field string, scopes []string, bound map[string]bool, placements map[string]signLocusPlacement, engine signLanguageEngine) (signToken, error) {
 	hand := ""
 	rest := field
 	if strings.HasPrefix(rest, "lh:") || strings.HasPrefix(rest, "rh:") {
@@ -236,7 +406,19 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, engine
 	parts := strings.Split(rest, "^")
 	rest, markers := parts[0], parts[1:]
 	tok := signToken{Raw: field, Repeat: 1, Hand: hand, Scopes: append([]string(nil), scopes...)}
+	var placement signLocusPlacement
+	hasPlacement := false
 	for _, mk := range markers {
+		if pl, ok, err := parsePlacementMarker(mk); ok {
+			if err != nil {
+				return signToken{}, fmt.Errorf("%s: %w", field, err)
+			}
+			if err := mergePlacement(&placement, pl); err != nil {
+				return signToken{}, fmt.Errorf("%s: %w", field, err)
+			}
+			hasPlacement = true
+			continue
+		}
 		if strings.HasPrefix(mk, "hs:") {
 			// Handshape annotation: ^hs:<preset> or ^hs:<letter>.
 			// Not a movement marker -- it overrides the handshape
@@ -249,7 +431,23 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, engine
 			continue
 		}
 		if !engine.validMarker(mk) {
-			return signToken{}, fmt.Errorf("unknown marker ^%s in %s for %s", mk, field, engine.Acronym)
+			// Signer quirk escape hatch: a well-formed unofficial
+			// marker is encoded as written (and warned about), so a
+			// signer's own way -- IX(god)^pointingup -- survives in
+			// the text without pretending to be codified. A marker
+			// mixing placement words with other words is likelier a
+			// placement typo, so that still errors.
+			for _, part := range strings.Split(mk, "-") {
+				switch part {
+				case "left", "centre", "right", "high", "low", "near", "far":
+					return signToken{}, fmt.Errorf("unknown marker ^%s in %s for %s (placement axes are left|centre|right, high|low, near|far)", mk, field, engine.Acronym)
+				}
+			}
+			if !signQuirkRe.MatchString(mk) {
+				return signToken{}, fmt.Errorf("unknown marker ^%s in %s for %s", mk, field, engine.Acronym)
+			}
+			tok.Quirks = append(tok.Quirks, mk)
+			continue
 		}
 		tok.Markers = append(tok.Markers, mk)
 	}
@@ -278,11 +476,17 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, engine
 		if engine.FingerspellingHands == 2 && hand != "" {
 			return tok, fmt.Errorf("%s: %s fingerspelling is two-handed, %s: one-hand control does not apply", field, engine.Acronym, hand)
 		}
+		if hasPlacement {
+			return tok, fmt.Errorf("%s: placement ^%s only on pointing that binds a locus", field, placement)
+		}
 		tok.Gloss, tok.Fingerspelled = "FS", letters
 		return tok, nil
 	}
 	// Loan sign: ASL #BACK, a lexicalised fingerspelling, not FS-BACK.
 	if engine.LoanPrefix != "" && strings.HasPrefix(rest, engine.LoanPrefix) {
+		if hasPlacement {
+			return tok, fmt.Errorf("%s: placement ^%s only on pointing that binds a locus", field, placement)
+		}
 		tok.Gloss, tok.Loan = "LOAN-"+strings.TrimPrefix(rest, engine.LoanPrefix), true
 		if signGlossRe.FindStringSubmatch(tok.Gloss) == nil {
 			return tok, fmt.Errorf("invalid loan token %q", field)
@@ -293,13 +497,44 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, engine
 	if m == nil {
 		return signToken{}, fmt.Errorf("invalid gloss token %q", field)
 	}
-	tok.Gloss, tok.From, tok.To = engine.canonicalGloss(m[1]), m[2], m[3]
+	tok.Gloss, tok.From, tok.To = engine.canonicalGloss(m[1]), canonicalLocus(m[2]), canonicalLocus(m[3])
+	for _, l := range []string{tok.From, tok.To} {
+		if !validLocus(l) {
+			return tok, fmt.Errorf("%s: no locus %q -- 1/2 are first/second person; third person is a bound locus (IX(a) binds it), not a fixed place", field, l)
+		}
+	}
+	if locus, ok := engine.PointingShorthands[tok.Gloss]; ok {
+		// Written person shorthand: IK = pointing at 1, JIJ at 2.
+		// The gloss stays as written (person context); the locus is
+		// fixed by the shorthand, so an explicit one is an error.
+		if tok.From != "" || tok.To != "" {
+			return tok, fmt.Errorf("%s is shorthand for %s(%s) in %s; write %s or %s(%s), not %s(...)", tok.Gloss, engine.PointingGloss, locus, engine.Acronym, tok.Gloss, engine.PointingGloss, locus, tok.Gloss)
+		}
+		tok.From, tok.Pointing = locus, true
+	}
+	if tok.Gloss == engine.PointingGloss {
+		tok.Pointing = true
+	}
+	if hasPlacement {
+		// Placement is written where the locus is bound, and only
+		// there: person loci are fixed, verbs travel between loci
+		// rather than placing them.
+		if tok.Gloss != engine.PointingGloss || tok.To != "" || !signLocusNameRe.MatchString(tok.From) {
+			return tok, fmt.Errorf("%s: placement ^%s only on pointing that binds a locus (e.g. %s(a)^%s); person loci 1/2 are fixed", field, placement, engine.PointingGloss, placement)
+		}
+		cur := placements[tok.From]
+		if err := mergePlacement(&cur, placement); err != nil {
+			return tok, fmt.Errorf("%s: locus %s: %w", field, tok.From, err)
+		}
+		placements[tok.From] = cur
+		tok.Placement = placement.String()
+	}
 	if m[4] != "" {
 		tok.Repeat = 2
 	}
 	tok.Hold = tok.Hold || m[5] != ""
 	// IX(a) introduces/binds a locus; other (a>b) paths require both
-	// bound (s, the signer, is always bound).
+	// bound (person loci 1 and 2 are always bound).
 	if tok.Gloss == engine.PointingGloss && tok.From != "" && tok.To == "" {
 		bound[tok.From] = true
 	} else {
@@ -433,7 +668,7 @@ func validateSignLexicon(u signUtterance, lex signLexicon) error {
 			}
 			continue
 		}
-		e, ok := lex.Entries[t.Gloss]
+		e, ok := lex.Entries[u.Engine.lexiconGloss(t)]
 		if !ok && !seen[t.Gloss] {
 			missing = append(missing, t.Gloss)
 			seen[t.Gloss] = true
@@ -546,7 +781,7 @@ func signLexiconWarnings(u signUtterance, lex signLexicon) []string {
 	}
 	seen := map[string]bool{}
 	for _, t := range u.Tokens {
-		e, ok := lex.Entries[t.Gloss]
+		e, ok := lex.Entries[u.Engine.lexiconGloss(t)]
 		if !ok || seen[t.Gloss] {
 			continue
 		}
@@ -766,17 +1001,20 @@ func avatarTorsoSVG(body signAvatarBody) string {
 		seamTopX, (lsy+rsy)/2+24, (seamTopX+seamBotX)/2, (lsy+lwy)/2, seamBotX, rwy)
 }
 
-// locusPoint3 places discourse loci in signing space. s is the signer
-// (body plane, negative depth); a/b are the classic left/right
+// locusPoint3 places discourse loci in signing space. 1 is the
+// signer (body plane, negative depth), 2 the addressee (centre, well
+// toward the viewer); a/b are the classic left/right
 // referent spots in neutral space; c/d higher and nearer the body,
 // e/f lower and further forward. These are discourse variables, not
 // geography: the same letter must stay put for the whole utterance,
 // which the renderer now guarantees -- in depth as well as x/y, so
-// GIVE(s>b) travels toward the viewer and GIVE(b>s) away from them.
+// GIVE(1>b) travels toward the viewer and GIVE(b>1) away from them.
 func locusPoint3(l string) signPoint3 {
 	switch l {
-	case "s":
+	case "1":
 		return signPoint3{320, 390, -0.45}
+	case "2":
+		return signPoint3{320, 355, 0.85}
 	case "a":
 		return signPoint3{105, 355, 0.35}
 	case "b":
@@ -803,7 +1041,7 @@ func boundLoci(u signUtterance) []string {
 	var out []string
 	for _, t := range u.Tokens {
 		for _, l := range []string{t.From, t.To} {
-			if l != "" && l != "s" && !seen[l] {
+			if l != "" && l != "1" && l != "2" && !seen[l] {
 				seen[l] = true
 				out = append(out, l)
 			}
@@ -819,22 +1057,28 @@ func boundLoci(u signUtterance) []string {
 func poseForToken(tok signToken, entry signEntry, f float64) signPose {
 	p := poseAt(entry, f)
 	near := func(l string) signPoint3 {
-		pt := locusPoint3(l)
+		pt, ok := tok.LocusPoints[l]
+		if !ok {
+			pt = locusPoint3(l)
+		}
 		// Stop short of the locus marker, toward the signer, with the
 		// hand slightly toward the viewer from the locus itself.
 		return signPoint3{pt.x + (320-pt.x)*0.22, pt.y + 35, pt.z + 0.1}
 	}
 	switch {
-	case tok.Gloss == "IX" && tok.From != "":
+	case tok.Pointing && tok.From != "":
 		target := near(tok.From)
 		k := smooth(math.Min(1, f*1.6))
 		p.RightHand = [2]float64{lerp(p.RightHand[0], target.x, k), lerp(p.RightHand[1], target.y, k)}
 		p.RightDepth = lerp(p.RightDepth, target.z, k)
 		p.RightShape = "point"
-		if tok.From == "a" || tok.From == "c" || tok.From == "e" {
+		switch {
+		case target.x < 260:
 			p.Gaze = "left"
-		} else if tok.From != "s" {
+		case target.x > 380:
 			p.Gaze = "right"
+		default:
+			p.Gaze = "centre"
 		}
 	case tok.From != "" && tok.To != "":
 		from, to := near(tok.From), near(tok.To)
@@ -1114,7 +1358,7 @@ func segmentDurationEngine(tok signToken, lex signLexicon, engine signLanguageEn
 	if tok.PauseDur > 0 {
 		return tok.PauseDur
 	}
-	d := lex.Entries[tok.Gloss].Duration
+	d := lex.Entries[engine.lexiconGloss(tok)].Duration
 	if d <= 0 {
 		d = .8
 	}
@@ -1163,7 +1407,7 @@ func signSegments(u signUtterance, lex signLexicon) []signSegment {
 				for _, ch := range letters {
 					letter := string(ch)
 					segs = append(segs, signSegment{
-						tok: tok, entry: lex.Entries[tok.Gloss], start: t, dur: per,
+						tok: tok, entry: lex.Entries[u.Engine.lexiconGloss(tok)], start: t, dur: per,
 						letter: letter, letterDef: u.Engine.ManualAlphabet[letter],
 					})
 					t += per
@@ -1172,7 +1416,7 @@ func signSegments(u signUtterance, lex signLexicon) []signSegment {
 			continue
 		}
 		for r := 0; r < tok.Repeat; r++ {
-			segs = append(segs, signSegment{tok: tok, entry: lex.Entries[tok.Gloss], start: t, dur: d})
+			segs = append(segs, signSegment{tok: tok, entry: lex.Entries[u.Engine.lexiconGloss(tok)], start: t, dur: d})
 			t += d
 		}
 	}
@@ -1480,7 +1724,7 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 	headDY := pose.HeadPitch*1.1 + (body.HeadCentre.y - 245)
 	var loci strings.Builder
 	for _, l := range boundLoci(u) {
-		pt := locusPoint3(l)
+		pt := u.locusPoint3(l)
 		if u.Dominant == "left" {
 			pt.x = 640 - pt.x
 		}
@@ -1488,7 +1732,7 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 		fmt.Fprintf(&loci, `<g data-locus="%s" data-depth="%.2f"><circle cx="%.0f" cy="%.0f" r="%.0f" fill="#ffffff" fill-opacity="0.55" stroke="#9b7b4f" stroke-width="3"/><text x="%.0f" y="%.0f" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700" fill="#6d5838">%s</text></g>`, l, pt.z, sx, sy, 11*scale, sx, sy-20*scale, l)
 	}
 	if cur.tok.From != "" && cur.tok.To != "" {
-		a, b := locusPoint3(cur.tok.From), locusPoint3(cur.tok.To)
+		a, b := u.locusPoint3(cur.tok.From), u.locusPoint3(cur.tok.To)
 		if u.Dominant == "left" {
 			a.x, b.x = 640-a.x, 640-b.x
 		}
@@ -1637,6 +1881,8 @@ type signTimelineEntry struct {
 	Letter        string   `json:"letter,omitempty"`
 	Handshape     string   `json:"handshape,omitempty"`
 	Loan          bool     `json:"loan,omitempty"`
+	Placement     string   `json:"placement,omitempty"`
+	Quirks        []string `json:"quirks,omitempty"`
 	Markers       []string `json:"markers,omitempty"`
 	Scopes        []string `json:"scopes,omitempty"`
 }
@@ -1650,6 +1896,7 @@ func signTimelineJSON(u signUtterance, lex signLexicon) ([]byte, error) {
 			From: seg.tok.From, To: seg.tok.To, Hand: seg.tok.Hand,
 			Fingerspelled: seg.tok.Fingerspelled, Letter: seg.letter,
 			Handshape: seg.tok.HandshapeName, Loan: seg.tok.Loan,
+			Placement: seg.tok.Placement, Quirks: seg.tok.Quirks,
 			Markers: seg.tok.Markers, Scopes: seg.tok.Scopes,
 		})
 	}
