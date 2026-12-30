@@ -205,6 +205,11 @@ type signLetter struct {
 	Spec        signHandSpec `json:"spec"`
 	Orientation float64      `json:"orientation,omitempty"` // degrees, 0 = fingers up
 	Motion      string       `json:"motion,omitempty"`      // "" | hook | trace
+	// Fallback marks a borrowed letter form: codified so fingerspelling
+	// can render, but NOT documented for this language. Using one must
+	// warn (signLexiconWarnings); it never counts as documented.
+	Fallback     bool   `json:"fallback,omitempty"`
+	FallbackNote string `json:"fallback_note,omitempty"`
 }
 
 func (l signLetter) signature() string {
@@ -214,6 +219,9 @@ func (l signLetter) signature() string {
 	}
 	if l.Motion != "" {
 		sig += " motion:" + l.Motion
+	}
+	if l.Fallback {
+		sig += " fallback"
 	}
 	return sig
 }
@@ -244,6 +252,9 @@ func (l signLetter) shortSignature() string {
 	}
 	if l.Motion != "" {
 		sig += " " + l.Motion
+	}
+	if l.Fallback {
+		sig += " fallback"
 	}
 	return sig
 }
@@ -291,12 +302,16 @@ func aslManualAlphabet() map[string]signLetter {
 	}
 }
 
-// ngtManualAlphabet codifies ONLY the letters documented in
-// signscore lexicon/ngt.json (learner runs 2026-12-23..26, Global
-// Signbank phonology tables, CC BY 4.0): 24 of 26. #L's page is not
-// public and the #R gloss does not exist in the dataset, so L and R
-// are absent -- FS- words containing them error rather than render
-// an invented letter. Specs are the schematic class-label-to-rig
+// ngtManualAlphabet codifies the letters documented in signscore
+// lexicon/ngt.json (learner runs 2026-12-23..26, Global Signbank
+// phonology tables, CC BY 4.0): 24 of 26 documented. #L's page is
+// not public and the #R gloss does not exist in the dataset, so L
+// and R are codified only as explicit FALLBACKS (Joop, 2026-12-30):
+// the common French-tradition/ASL shapes (L = index up + thumb out,
+// R = index+middle crossed; NGT's alphabet is French-tradition
+// one-handed, so these likely fit), marked Fallback so every use
+// warns and nothing counts them as documented NGT until evidence
+// confirms. Specs are the schematic class-label-to-rig
 // approximation shared with tools/gen-ngt-render-lexicon.py (the
 // Signbank class name is a label, not a per-finger spec): most
 // letters carry their own class name, but #H/#N/#U are all class N
@@ -325,13 +340,15 @@ func ngtManualAlphabet() map[string]signLetter {
 		"I": mk(f, f, f, e, "across", false),
 		"J": {Spec: signHandSpec{Index: f, Middle: f, Ring: f, Pinky: e, Thumb: "across"}, Motion: "hook"},
 		"K": mk(e, e, f, f, "between", true),
-		// L: not documented (page not public) -- absent on purpose.
+		"L": {Spec: signHandSpec{Index: e, Middle: f, Ring: f, Pinky: f, Thumb: "out"},
+			Fallback: true, FallbackNote: "borrowed fallback (common French-tradition/ASL L: index up + thumb out); NGT #L page not public, not documented NGT"},
 		"M": mk(f, f, f, f, "under-three", false),
 		"N": {Spec: two.Spec, Orientation: 180}, // fingers down (observed)
 		"O": mk("touching", "touching", "touching", "touching", "touching", false),
 		"P": mk(e, e, f, f, "between", true),
 		"Q": mk("touching", "curved", "curved", f, "touching", false), // Baby_beak_open
-		// R: not documented (gloss does not exist) -- absent on purpose.
+		"R": {Spec: signHandSpec{Index: e, Middle: "crossed", Ring: f, Pinky: f, Thumb: "across"},
+			Fallback: true, FallbackNote: "borrowed fallback (common French-tradition/ASL R: index+middle crossed); NGT #R gloss does not exist in Signbank, not documented NGT"},
 		"S": mk(f, f, f, f, "across", false),
 		"T": mk(f, f, f, f, "between", false),
 		"U": two, // class N + palm/supination (rig approximates)
@@ -538,8 +555,12 @@ func signAlphabetSheetSVG(e signLanguageEngine) (string, error) {
 	cells := make([]handSheetCell, 0, len(letters))
 	for _, l := range letters {
 		def := e.ManualAlphabet[l]
+		label := l
+		if def.Fallback {
+			label = l + "*"
+		}
 		cells = append(cells, handSheetCell{
-			Label: l, Sub: def.shortSignature(), Spec: def.Spec,
+			Label: label, Sub: def.shortSignature(), Spec: def.Spec,
 			Name: "letter-" + l, Orientation: def.Orientation, Motion: def.Motion,
 		})
 	}

@@ -229,12 +229,16 @@ type signEntry struct {
 	// Provenance: a real lexicon entry records where the form came
 	// from. FullForm is the escape hatch (FSW SignWriting / SLIPA)
 	// stored once in the dictionary, not in every sentence.
-	FullForm    string   `json:"full_form,omitempty"`
-	Source      string   `json:"source,omitempty"`
-	Signer      string   `json:"signer,omitempty"`
-	Validated   bool     `json:"validated,omitempty"`
-	Placeholder bool     `json:"placeholder,omitempty"`
-	Variants    []string `json:"variants,omitempty"`
+	FullForm    string `json:"full_form,omitempty"`
+	Source      string `json:"source,omitempty"`
+	Signer      string `json:"signer,omitempty"`
+	Validated   bool   `json:"validated,omitempty"`
+	Placeholder bool   `json:"placeholder,omitempty"`
+	// Fallback marks a borrowed form (e.g. NGT #L/#R): renderable so
+	// the signer does not stall, but not a documented entry of this
+	// language; using it warns. Never validated, always placeholder.
+	Fallback bool     `json:"fallback,omitempty"`
+	Variants []string `json:"variants,omitempty"`
 }
 
 type signLexicon struct {
@@ -791,6 +795,32 @@ func signLexiconWarnings(u signUtterance, lex signLexicon) []string {
 			}
 			if ok && !hasSpec {
 				out = append(out, fmt.Sprintf("%s: %s name sign without a handshape (convention: gloss+handshape -- add the entry handshape field or a ^hs: annotation)", t.Gloss, u.Engine.Acronym))
+			}
+		}
+	}
+	// Borrowed fallback letters/forms warn by name: renderable is not
+	// documented, and the warning is what keeps that visible.
+	fallbackSeen := map[string]bool{}
+	for _, t := range u.Tokens {
+		warnFallback := func(what string) {
+			if fallbackSeen[what] {
+				return
+			}
+			fallbackSeen[what] = true
+			out = append(out, fmt.Sprintf("%s: borrowed fallback letter -- not documented %s; common French-tradition/ASL shape used until %s evidence confirms", what, u.Engine.Acronym, u.Engine.Acronym))
+		}
+		if e, ok := u.Engine.entryFor(lex, t); ok && e.Fallback {
+			warnFallback(t.Gloss)
+		}
+		for _, ch := range t.Fingerspelled {
+			if def, ok := u.Engine.ManualAlphabet[string(ch)]; ok && def.Fallback {
+				warnFallback("FS-" + t.Fingerspelled + " letter " + string(ch))
+			}
+		}
+		if strings.HasPrefix(t.HandshapeName, "letter-") {
+			letter := strings.TrimPrefix(t.HandshapeName, "letter-")
+			if def, ok := u.Engine.ManualAlphabet[letter]; ok && def.Fallback {
+				warnFallback("^hs:" + letter)
 			}
 		}
 	}

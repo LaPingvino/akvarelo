@@ -12,7 +12,7 @@ import (
 // dictionary (tools/gen-ngt-render-lexicon.py). These tests pin the
 // contract Joop asked for: every documented entry renders in the
 // signer, the playground sample uses only documented glosses, and
-// the undocumented letters #L/#R stay missing instead of invented.
+// #L/#R exist only as marked borrowed fallbacks, never documented.
 
 func loadNGTRenderLexicon(t *testing.T) signLexicon {
 	t.Helper()
@@ -60,13 +60,19 @@ func TestNGTEveryDocumentedEntryRenders(t *testing.T) {
 			}
 		}
 		for gloss := range lex.Entries {
-			if !documented[gloss] && gloss != "IX" && gloss != "IK" && gloss != "JIJ" {
-				t.Errorf("render entry %s is not a documented NGT entry or pointing gloss", gloss)
+			if !documented[gloss] && gloss != "IX" && gloss != "IK" && gloss != "JIJ" &&
+				gloss != "#L" && gloss != "#R" {
+				t.Errorf("render entry %s is not a documented NGT entry, pointing gloss, or #L/#R fallback", gloss)
+			}
+		}
+		for _, gloss := range []string{"#L", "#R"} {
+			if documented[gloss] {
+				t.Errorf("%s snuck into the documented dictionary; it is a borrowed fallback until evidenced", gloss)
 			}
 		}
 	}
-	if len(lex.Entries) < 75 {
-		t.Fatalf("render lexicon has %d entries, want at least 72 documented + IX/IK/JIJ", len(lex.Entries))
+	if len(lex.Entries) < 77 {
+		t.Fatalf("render lexicon has %d entries, want at least 72 documented + IX/IK/JIJ + #L/#R fallback", len(lex.Entries))
 	}
 	for gloss, entry := range lex.Entries {
 		if !entry.Placeholder || entry.Validated {
@@ -106,42 +112,104 @@ func TestNGTEveryDocumentedEntryRenders(t *testing.T) {
 	}
 }
 
-func TestNGTMissingLettersStayMissing(t *testing.T) {
+func TestNGTFallbackLettersWarnAndStayUndocumented(t *testing.T) {
 	lex := loadNGTRenderLexicon(t)
-	for _, gloss := range []string{"#L", "#R"} {
-		if _, ok := lex.Entries[gloss]; ok {
-			t.Errorf("%s must stay absent until documented", gloss)
-		}
-	}
 	engine, err := signEngineFor("ngt")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(engine.ManualAlphabet) != 24 {
-		t.Fatalf("NGT manual alphabet has %d letters, want 24 documented", len(engine.ManualAlphabet))
+	if len(engine.ManualAlphabet) != 26 {
+		t.Fatalf("NGT manual alphabet has %d letters, want 24 documented + 2 fallback", len(engine.ManualAlphabet))
 	}
-	for _, letter := range []string{"L", "R"} {
-		if _, ok := engine.ManualAlphabet[letter]; ok {
-			t.Errorf("letter %s codified without documentation", letter)
+	fallbackCount := 0
+	for letter, def := range engine.ManualAlphabet {
+		if def.Fallback {
+			fallbackCount++
+			if letter != "L" && letter != "R" {
+				t.Errorf("letter %s marked fallback; only L/R are borrowed", letter)
+			}
+			if !strings.Contains(def.FallbackNote, "not documented NGT") {
+				t.Errorf("letter %s fallback note %q must say not documented NGT", letter, def.FallbackNote)
+			}
 		}
 	}
-	// FS- over documented letters renders; L/R error clearly.
-	u, err := parseSign("# lang: ngt\nFS-JOOP")
+	if fallbackCount != 2 {
+		t.Fatalf("fallback letters = %d, want exactly L and R", fallbackCount)
+	}
+	// Borrowed shapes are the common French-tradition/ASL ones.
+	asl := aslManualAlphabet()
+	for _, letter := range []string{"L", "R"} {
+		if engine.ManualAlphabet[letter].Spec != asl[letter].Spec {
+			t.Errorf("NGT fallback %s spec %+v, want ASL/French-tradition %+v",
+				letter, engine.ManualAlphabet[letter].Spec, asl[letter].Spec)
+		}
+		entry, ok := lex.Entries["#"+letter]
+		if !ok || !entry.Fallback || !entry.Placeholder || entry.Validated {
+			t.Errorf("#%s render entry %+v ok=%v, want fallback placeholder unvalidated", letter, entry, ok)
+		}
+		if !strings.Contains(entry.FullForm, "FALLBACK") ||
+			!strings.Contains(entry.Source, "not documented NGT") ||
+			!strings.Contains(entry.Note, "not documented NGT") {
+			t.Errorf("#%s must be marked fallback in full_form/source/note: %+v", letter, entry)
+		}
+	}
+	// Documented letters are not fallback.
+	for _, gloss := range []string{"#H", "#N", "HALLO"} {
+		if lex.Entries[gloss].Fallback {
+			t.Errorf("%s is documented and must not be marked fallback", gloss)
+		}
+	}
+	warningsFor := func(line string) []string {
+		u, err := parseSign("# lang: ngt\n" + line)
+		if err != nil {
+			t.Fatalf("%s parse: %v", line, err)
+		}
+		if err := validateSignLexicon(u, lex); err != nil {
+			t.Fatalf("%s validate: %v", line, err)
+		}
+		if svg := signFrameSVG(u, lex, 0.2); !strings.Contains(svg, "<svg") {
+			t.Fatalf("%s frame did not render", line)
+		}
+		return signLexiconWarnings(u, lex)
+	}
+	hasFallbackWarning := func(ws []string, what string) bool {
+		for _, w := range ws {
+			if strings.Contains(w, what) &&
+				strings.Contains(w, "borrowed fallback letter -- not documented NGT") {
+				return true
+			}
+		}
+		return false
+	}
+	if ws := warningsFor("FS-LEREN"); !hasFallbackWarning(ws, "FS-LEREN letter L") {
+		t.Errorf("FS-LEREN warnings %v, want borrowed-fallback warning for L", ws)
+	}
+	if ws := warningsFor("FS-ROOD"); !hasFallbackWarning(ws, "FS-ROOD letter R") {
+		t.Errorf("FS-ROOD warnings %v, want borrowed-fallback warning for R", ws)
+	}
+	for _, gloss := range []string{"#L", "#R"} {
+		if ws := warningsFor(gloss); !hasFallbackWarning(ws, gloss+":") {
+			t.Errorf("%s warnings %v, want borrowed-fallback warning", gloss, ws)
+		}
+	}
+	if ws := warningsFor("HALLO^hs:L"); !hasFallbackWarning(ws, "^hs:L") {
+		t.Errorf("^hs:L warnings %v, want borrowed-fallback warning", ws)
+	}
+	// Documented-only lines carry no fallback warning.
+	for _, w := range warningsFor("FS-JOOP #H #N HALLO") {
+		if strings.Contains(w, "borrowed fallback") {
+			t.Errorf("documented-only line warned fallback: %v", w)
+		}
+	}
+	// Other undocumented glosses still error.
+	u, err := parseSign("# lang: ngt\nONBEKEND")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := validateSignLexicon(u, lex); err != nil {
-		t.Fatal(err)
+	if err := validateSignLexicon(u, lex); err == nil {
+		t.Fatal("undocumented gloss ONBEKEND must still error")
 	}
-	u, err = parseSign("# lang: ngt\nFS-LEREN")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := validateSignLexicon(u, lex); err == nil ||
-		!strings.Contains(err.Error(), "letter L has no form") {
-		t.Fatalf("FS-LEREN must error on undocumented L, got %v", err)
-	}
-	// #H up vs #N down: the observed orientation contrast.
+	// #H up vs #N down: the observed orientation contrast, unchanged.
 	if got := lex.Entries["#H"].Poses[0].RightOrientation; got != 0 {
 		t.Errorf("#H orientation %v, want 0 (fingers up)", got)
 	}

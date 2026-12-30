@@ -59,7 +59,7 @@ const CONFIG = {
     gaps: (ctx) => [
       ctx.documented + " documented entries, " + ctx.validated +
         " signer-validated — every documented entry renders schematically; none is a validated form",
-      "Fingerspelling #L (page not public) and #R (gloss does not exist) are missing — FS- words with L or R error instead of inventing a letter",
+      "Fingerspelling #L (page not public) and #R (gloss does not exist) are not documented — L/R render only as borrowed French-tradition/ASL fallbacks, with a warning, until NGT evidence confirms",
       "VANDAAG and NACHT have no public production page yet; self-introduction pattern unattested",
       "Variant/citation forms are open for most entries — the signer shows one documented candidate, the dictionary keeps all of them",
       "Palm orientation is not encoded — #H/#N/#U differ by orientation the rig only partly shows",
@@ -258,10 +258,17 @@ function renderDict() {
     return;
   }
   const renderable = keys.filter((k) => renderEntryFor(k)).length;
+  const fallbackRender = renderLex && renderLex.entries
+    ? Object.keys(renderLex.entries).filter((k) =>
+        renderLex.entries[k].fallback && !entries[k]).sort() : [];
   $("dictstatus").textContent = keys.length + " documented entries · " +
     keys.filter((k) => entries[k].validated).length + " signer-validated · " +
     keys.filter((k) => entries[k].placeholder).length + " placeholder forms · " +
-    renderable + " renderable in the signer";
+    renderable + " renderable in the signer" +
+    (fallbackRender.length
+      ? " · " + fallbackRender.length + " borrowed fallback letters (" +
+        fallbackRender.join("/") + ", not documented, not in this dictionary)"
+      : "");
   const q = $("dictsearch").value.trim().toUpperCase();
   let shown = 0;
   for (const k of keys) {
@@ -378,6 +385,17 @@ function showEntry(gloss, e) {
   }
 }
 
+// alphabetCounts: documented vs borrowed-fallback letters. Fallback
+// letters render (with an engine warning) but are never documented.
+function alphabetCounts() {
+  const alpha = engine.manual_alphabet || {};
+  const letters = Object.keys(alpha);
+  const fallback = letters.filter((l) => alpha[l].fallback);
+  return { total: letters.length, fallback,
+           documented: letters.length - fallback.length,
+           charset: (engine.fingerspelling_charset || "").length };
+}
+
 // ---- gaps panel ---------------------------------------------------
 
 function renderGaps() {
@@ -391,12 +409,17 @@ function renderGaps() {
     validated = es.filter((e) => e.validated).length;
     if (documented === 0) empty = 1;
   }
-  const alpha = engine.manual_alphabet ? Object.keys(engine.manual_alphabet).length : 0;
-  const charset = (engine.fingerspelling_charset || "").length;
+  const ac = alphabetCounts();
+  const alphaText = ac.fallback.length
+    ? ac.documented + " documented + " + ac.fallback.length + " fallback / " +
+      ac.total + " codified"
+    : ac.total + "/" + (ac.charset || "–");
   $("counters").innerHTML =
     "<span><b>" + documented + "</b><br>documented entries (" + engine.acronym + ")</span>" +
     "<span><b>" + validated + "</b><br>signer-validated</span>" +
-    "<span><b>" + alpha + "/" + (charset || "–") + "</b><br>alphabet letters codified</span>" +
+    "<span><b>" + alphaText + "</b><br>alphabet letters" +
+      (ac.fallback.length ? " (fallback: " + ac.fallback.sort().join("/") +
+        ", not documented)" : " codified") + "</span>" +
     "<span><b>" + (engine.fingerspelling_hands || "?") + "</b><br>fingerspelling hand(s)</span>";
   const gaps = typeof cfg.gaps === "function"
     ? cfg.gaps({ documented, validated, engine }) : cfg.gaps;
@@ -416,9 +439,14 @@ async function selectEngine(code) {
     (engine.name_sign_convention ? " · name signs: " + engine.name_sign_convention : "") +
     "<br><span class='badge warn'>engine status: " + esc(engine.status) + "</span>" +
     (engine.manual_alphabet && Object.keys(engine.manual_alphabet).length
-      ? " <span class='badge info'>manual alphabet codified (" +
-        Object.keys(engine.manual_alphabet).length + "/" +
-        (engine.fingerspelling_charset || "").length + " letters)</span>"
+      ? " <span class='badge info'>manual alphabet: " +
+        (alphabetCounts().fallback.length
+          ? alphabetCounts().documented + " documented + " +
+            alphabetCounts().fallback.length + " fallback / " +
+            alphabetCounts().total + " codified letters"
+          : alphabetCounts().total + "/" +
+            (engine.fingerspelling_charset || "").length + " letters codified") +
+        "</span>"
       : " <span class='badge warn'>no manual alphabet codified</span>");
   $("text").value = cfg.demo;
   renderLexText = cfg.render ? await fetchText(cfg.render) : "";

@@ -19,9 +19,12 @@ SCHEMATIC DERIVATION for display, never a claim of the real form:
   encoded by the rig, and letter orientation is mostly unrecorded in
   the tables (only #H up / #N down is observed, #J arc, #U
   supination, #X flexion, #Z motivated-shape path);
-- #L (not public) and #R (gloss does not exist) are absent and stay
-  absent: nothing here invents them, and FS- with L/R errors in the
-  engine because the codified alphabet has no form for them.
+- #L (not public) and #R (gloss does not exist) are NOT documented
+  entries and never enter the dictionary. They are generated here
+  only as explicit borrowed FALLBACKS (common French-tradition/ASL
+  shapes; NGT's alphabet is French-tradition one-handed), marked
+  fallback:true so the engine warns on every use, until NGT evidence
+  confirms or replaces them.
 
 Regenerate after learner runs add NGT entries:
   python3 tools/gen-ngt-render-lexicon.py [path-to-signscore]
@@ -422,6 +425,47 @@ def build(signscore_dir):
         "poses": [pose([425, 370], 0.1, bhand),
                   pose([375, 395], -0.4, bhand, contact="touch")],
     }
+    # Borrowed fallback letters: NOT in the documented dictionary
+    # (asserted), generated so FS-/#L/#R render with a warning.
+    for gloss in ("#L", "#R"):
+        assert gloss not in lex["entries"], (
+            f"{gloss} is now documented; remove the fallback and "
+            "document it properly instead")
+    fb_base = [435, 330]
+    entries["#L"] = {
+        "duration": 0.55, "placeholder": True, "validated": False,
+        "fallback": True,
+        "source": ("Borrowed fallback, not documented NGT: common "
+                   "French-tradition/ASL manual-alphabet L (index up + "
+                   "thumb out). NGT #L Signbank page is not public; "
+                   "fallback until NGT evidence confirms."),
+        "full_form": ("FALLBACK #L: borrowed common French-tradition/ASL "
+                      "shape (index extended up, thumb out, other fingers "
+                      "folded). Not a documented NGT entry -- the #L "
+                      "Signbank page is not public. Placeholder, not "
+                      "signer-validated; replace when evidence lands."),
+        "note": "fallback: borrowed letter, not documented NGT; confidence: unrecorded",
+        "variants": [],
+        "poses": [pose(fb_base, 0.35, CLASS_SPEC["L"]),
+                  pose(fb_base, 0.38, CLASS_SPEC["L"])],
+    }
+    entries["#R"] = {
+        "duration": 0.55, "placeholder": True, "validated": False,
+        "fallback": True,
+        "source": ("Borrowed fallback, not documented NGT: common "
+                   "French-tradition/ASL manual-alphabet R (index+middle "
+                   "crossed). NGT #R gloss does not exist in Signbank; "
+                   "fallback until NGT evidence confirms."),
+        "full_form": ("FALLBACK #R: borrowed common French-tradition/ASL "
+                      "shape (index+middle extended and crossed, other "
+                      "fingers folded). Not a documented NGT entry -- the "
+                      "#R gloss does not exist in Signbank. Placeholder, "
+                      "not signer-validated; replace when evidence lands."),
+        "note": "fallback: borrowed letter, not documented NGT; confidence: unrecorded",
+        "variants": [],
+        "poses": [pose(fb_base, 0.35, CLASS_SPEC["R"]),
+                  pose(fb_base, 0.38, CLASS_SPEC["R"])],
+    }
     entries["JIJ"] = {
         "duration": 0.7, "placeholder": True, "validated": False,
         "source": pt.get("source", ""),
@@ -444,9 +488,10 @@ def build(signscore_dir):
             "schematic display form derived from its documented candidate "
             "description. All entries placeholder:true, validated:false; "
             "handshape class labels are mapped to rig shapes by a documented "
-            "approximation table, not converted. #L (not public) and #R "
-            "(gloss does not exist) are absent on purpose and must stay "
-            "absent until documented."),
+            "approximation table, not converted. #L (page not public) and "
+            "#R (gloss does not exist) are present only as borrowed "
+            "fallback:true entries (common French-tradition/ASL shapes), "
+            "not documented NGT; using them warns."),
         "entries": entries,
     }
 
