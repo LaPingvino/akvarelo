@@ -372,11 +372,14 @@ type fingerGeom struct {
 	fanTogether, fanWide float64
 }
 
+// Bases 9.5 apart, fingers ~5.8 wide: the gap between selected
+// fingers (9.5 - 5.8 - outline) is positive at every style, where
+// the old 8-apart/9.4-stroked capsules overlapped into one mass.
 var signFingers = []fingerGeom{
-	{"index", -12, -8, 30, 6.0, 5.4, -1.5, -6},
-	{"middle", -4, -10, 33, 6.2, 5.6, 0, -2},
-	{"ring", 4, -10, 31, 6.0, 5.4, 0.5, 2},
-	{"pinky", 12, -8, 24, 5.4, 4.9, 2, 6},
+	{"index", -14.25, -8, 31, 5.8, 4.3, -2.5, -7},
+	{"middle", -4.75, -10, 34, 6.0, 4.4, -0.8, -2.5},
+	{"ring", 4.75, -10, 32, 5.8, 4.3, 0.8, 2.5},
+	{"pinky", 14.25, -8, 25, 5.2, 3.9, 2.5, 7},
 }
 
 // thumbTouchPoint is where touching finger tips and the thumb tip
@@ -413,29 +416,50 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 	switch state {
 	case "extended":
 		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, fan*0.55, -g.length*0.45+3, g.width, st))
-	case "bent": // base knuckle flexes, tip segment angles down-in
-		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.58, towardCentre*g.length*0.18, g.length*0.30, g.width, st))
-	case "curved": // every joint flexes: tips curl down, barely inward
-		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.30, -g.length*0.40, towardCentre*g.length*0.16, g.length*0.34, g.width, st))
+	case "bent": // long rise, then a hook down-in: the X
+		// silhouette. Three centreline points so the hook curves
+		// instead of folding the outline back on itself.
+		back.WriteString(fingerPathSVG(g.name, [][2]float64{
+			{g.baseX, g.baseY},
+			{g.baseX + fan*0.30, g.baseY - g.length*0.42},
+			{g.baseX + fan*0.45 + towardCentre*g.length*0.04, g.baseY - g.length*0.62},
+			{g.baseX + fan*0.45 + towardCentre*g.length*0.20, g.baseY - g.length*0.46},
+		}, g.width, st))
+	case "curved": // every joint flexes: a three-point arc, tip
+		// curling in and down past the peak -- the C silhouette,
+		// no single angle anywhere
+		back.WriteString(fingerPathSVG(g.name, [][2]float64{
+			{g.baseX, g.baseY},
+			{g.baseX + fan*0.30, g.baseY - g.length*0.42},
+			{g.baseX + fan*0.55 + towardCentre*g.length*0.08, g.baseY - g.length*0.58},
+			{g.baseX + fan*0.55 + towardCentre*g.length*0.27, g.baseY - g.length*0.42},
+		}, g.width, st))
 	case "crossed": // extended, tip crossed over the neighbour
 		cross := towardCentre
 		if g.name == "index" {
 			cross = 1 // index crosses over middle, against its centre side
 		}
 		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, cross*g.length*0.48, -g.length*0.42, g.width, st))
-	case "touching": // tip arcs down to the thumb tip point, bowed
+	case "touching": // tip arcs down toward the thumb tip, bowed
 		// outward so finger + thumb + palm enclose a visible hole
 		// (the ring of D / F / O) instead of two sticks meeting.
-		dx, dy := thumbTouchPoint[0]-g.baseX, thumbTouchPoint[1]-g.baseY
+		// Tips land spread along the arc -- all four on one point
+		// collapsed O into a blob.
+		tip := touchTipFor(g.name)
+		dx, dy := tip[0]-g.baseX, tip[1]-g.baseY
 		_, _, px, py := segPerp(dx, dy)
 		mx, my := g.baseX+dx*0.5, g.baseY+dy*0.5
 		if px*mx+py*my < 0 { // bow away from the palm centre
 			px, py = -px, -py
 		}
 		bow := math.Hypot(dx, dy) * 0.16
-		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, dx*0.5+px*bow, dy*0.5+py*bow, dx*0.5-px*bow, dy*0.5-py*bow, g.width, st))
+		front.WriteString(fingerPathSVG(g.name, [][2]float64{
+			{g.baseX, g.baseY},
+			{mx + px*bow, my + py*bow},
+			{tip[0], tip[1]},
+		}, g.width, st))
 	case "folded":
-		front.WriteString(foldedSVGStyled(g.name, g.baseX, g.baseY+3, g.foldR, st))
+		front.WriteString(foldedSVGStyled(g.name, g.baseX, g.baseY-1, g.foldR, st))
 	}
 }
 
@@ -450,32 +474,52 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 // anatomically read gap (middle|ring for two, ring|pinky for
 // three) — that wedge position is the whole M/N distinction, so it
 // must not collapse back into a bump in the folded row.
-func drawThumb(state string, back, front *strings.Builder) {
-	drawThumbStyled(state, back, front, styleOrDefault(""))
+// touchTipFor is where a touching finger's tip lands: spread
+// along the ring arc, index nearest the thumb tip.
+func touchTipFor(name string) [2]float64 {
+	switch name {
+	case "index":
+		return [2]float64{-11, -19}
+	case "middle":
+		return [2]float64{-6, -22}
+	case "ring":
+		return [2]float64{-1, -21}
+	}
+	return [2]float64{3, -18} // pinky
 }
 
-func drawThumbStyled(state string, back, front *strings.Builder, st signStyle) {
+func drawThumb(state string, back, front *strings.Builder) {
+	drawThumbStyled(state, signHandSpec{}, back, front, styleOrDefault(""))
+}
+
+func drawThumbStyled(state string, spec signHandSpec, back, front *strings.Builder, st signStyle) {
 	switch state {
 	case "out":
-		back.WriteString(fingerSVGStyled("thumb", -11, 13, -11, -10, -4, -8, 7.0, st))
+		back.WriteString(fingerSVGStyled("thumb", -12, 13, -11, -10, -4, -8, 6.2, st))
 	case "up":
-		front.WriteString(fingerSVGStyled("thumb", -12, 10, -2, -24, 1, -6, 7.4, st))
+		front.WriteString(fingerSVGStyled("thumb", -13.5, 10, -2, -24, 1, -6, 6.4, st))
 	case "side": // A: hugs the palm's front-left edge, tip at the index base
-		front.WriteString(fingerSVGStyled("thumb", -12.5, 12, -1.5, -21, 0.5, -5, 7.0, st))
-	case "bent":
-		front.WriteString(fingerSVGStyled("thumb", -11, 12, -6, -6, 7, -8, 6.8, st))
+		front.WriteString(fingerSVGStyled("thumb", -14, 12, -1.5, -21, 0.5, -5, 6.0, st))
+	case "bent": // hooked arc opposing the fingers (C/claw thumb)
+		front.WriteString(fingerPathSVG("thumb", [][2]float64{{-11, 12}, {-15, -2}, {-9, -11}}, 6.4, st))
 	case "across": // S: from the heel across the lower palm, under the bump row
-		front.WriteString(fingerSVGStyled("thumb", -12, 11, 11, -6, 12, -3, 7.2, st))
-	case "touching": // tip lands exactly on thumbTouchPoint, bowed across the palm
-		front.WriteString(fingerSVGStyled("thumb", -11, 13, 4, -14, -2, -19, 7.2, st))
+		front.WriteString(fingerSVGStyled("thumb", -13.5, 11, 10, -5, 11, -3, 6.8, st))
+	case "touching":
+		if spec.Pinky == "folded" && spec.Index == "extended" {
+			// W: thumb meets the folded pinky across the palm front,
+			// not a fourth vertical finger on the index side.
+			front.WriteString(fingerSVGStyled("thumb", -12, 12, 12, -8, 11, -5, 6.2, st))
+		} else { // tip lands at the index touch point, bowed across the palm
+			front.WriteString(fingerSVGStyled("thumb", -12, 13, 4, -14, -2, -19, 6.2, st))
+		}
 	case "between": // T: tapered tip between the index and middle bumps
-		front.WriteString(fingerSVGStyled("thumb", -7, -2, 0, -8, 0.5, -4, 6.4, st))
+		front.WriteString(fingerSVGStyled("thumb", -9.5, -2, 0, -8, 0.5, -4, 5.4, st))
 	case "tucked": // B/E: a short low capsule lying on the palm front
-		front.WriteString(fingerSVGStyled("thumb", -11, 14, 8, -1, 7, -2, 6.2, st))
+		front.WriteString(fingerSVGStyled("thumb", -12, 14, 7, -1, 6, -2, 6.0, st))
 	case "under-two": // N: tip pokes up between middle and ring
-		front.WriteString(fingerSVGStyled("thumb", 0, 1, 0.5, -11, 0, -4.5, 5.6, st))
+		front.WriteString(fingerSVGStyled("thumb", 0, 1, 0.5, -11, 0, -4.5, 5.0, st))
 	case "under-three": // M: tip pokes up between ring and pinky
-		front.WriteString(fingerSVGStyled("thumb", 7, 1, 0.5, -11, 0, -4.5, 5.6, st))
+		front.WriteString(fingerSVGStyled("thumb", 9.5, 1, 0.5, -11, 0, -4.5, 5.0, st))
 	}
 }
 
@@ -494,23 +538,18 @@ func handSpecSVGStyled(x, y, depth float64, spec signHandSpec, name string, mirr
 	for _, g := range signFingers {
 		drawFingerStyled(g, fingerStateOf(spec, g.name), spec.Spread, &back, &front, st)
 	}
-	drawThumbStyled(spec.Thumb, &back, &front, st)
+	drawThumbStyled(spec.Thumb, spec, &back, &front, st)
 	var b strings.Builder
 	fmt.Fprintf(&b, `<g data-hand-shape="%s" data-hand-spec="%s" data-orientation="%.0f" data-depth="%.2f" transform="translate(%.1f %.1f) rotate(%.1f) scale(%.2f %.2f)" stroke="%s" stroke-width="%.1f" stroke-linecap="round" fill="%s">`,
-		xmlEscape(name), xmlEscape(spec.signature()), orientation, depth, x, y, orientation, mirror*1.22*pscale*st.HandScale, 1.22*pscale*st.HandScale, st.Ink, 3*st.OutlineScale, st.Skin)
+		xmlEscape(name), xmlEscape(spec.signature()), orientation, depth, x, y, orientation, mirror*1.22*pscale*st.HandScale, 1.22*pscale*st.HandScale, st.Ink, 2.1*st.OutlineScale, st.Skin)
 	b.WriteString(back.String())
-	// Palm over the finger bases, then its volume cues: a soft
-	// thenar (thumb-heel) mound on the thumb side and two crease
-	// lines, then the front layer (folded domes and the thumb
-	// states that live on the palm).
-	fmt.Fprintf(&b, `<path d="M-17 -5 Q-18 9 -11 21 Q0 27 11 21 Q18 9 17 -5 Q8 -12 0 -12 Q-8 -12 -17 -5 Z" stroke-width="%.1f"/>`, 3*st.OutlineScale)
-	fmt.Fprintf(&b, `<path d="M-14.5 -1 Q-15.5 11 -8.5 17.5 Q-1.5 12.5 -2.5 1.5 Q-6 -4 -14.5 -1 Z" fill="%s" stroke="none" opacity="0.6"/>`, st.SkinShade)
-	fmt.Fprintf(&b, `<path data-palm-crease="1" d="M-11 0 Q0 6 11 -1" fill="none" stroke="%s" stroke-width="2.4"/>`, st.Crease)
-	fmt.Fprintf(&b, `<path d="M-10 10 Q0.5 15 10.5 9" fill="none" stroke="%s" stroke-width="2" opacity="0.8"/>`, st.Crease)
-	// Wrist shading: the palm heel darkens toward the forearm, the
-	// one palm-facing cue the schematic honestly has (no palm
-	// orientation in the data; thumb side + creases + wrist do it).
-	fmt.Fprintf(&b, `<path data-wrist-shade="1" d="M-11 17 Q0 23 11 17 Q8 25 0 26 Q-8 25 -11 17 Z" fill="%s" stroke="none" opacity="0.55"/>`, st.SkinShade)
+	// Palm over the finger bases, then the front layer (folded
+	// domes and the thumb states that live on the palm). The palm
+	// is a clean filled shape: thenar mound, crease lines and wrist
+	// shading were removed 2026-12-30 -- internal line work at
+	// signing size reads as clutter, not volume (Joop). Thumb side
+	// alone carries the palm-facing cue the schematic honestly has.
+	fmt.Fprintf(&b, `<path d="M-19.5 -5 Q-20.5 9 -12 21 Q0 27 12 21 Q20.5 9 19.5 -5 Q9 -12 0 -12 Q-9 -12 -19.5 -5 Z" stroke-width="%.1f"/>`, 2.1*st.OutlineScale)
 	b.WriteString(front.String())
 	b.WriteString(`</g>`)
 	return b.String()
@@ -531,16 +570,24 @@ type handSheetCell struct {
 // alphabet sheet is eyeballed letter by letter, and the signature
 // printed under each hand is the state the test pinned.
 func handSheetSVG(title string, cells []handSheetCell, cols int) string {
-	const cw, ch = 150, 185
+	return handSheetSVGStyled(title, cells, cols, styleOrDefault(""))
+}
+
+// handSheetSVGStyled is the sheet in one signer style, on that
+// style's frame background, so hand legibility is checked where it
+// will actually be read. Cell scale keeps the whole hand (fingers
+// up, thumb out) inside its cell with the label clear below.
+func handSheetSVGStyled(title string, cells []handSheetCell, cols int, st signStyle) string {
+	const cw, ch = 160, 190
 	rows := (len(cells) + cols - 1) / cols
 	var b strings.Builder
-	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="%d" height="%d" fill="#f7f3ea"/><text x="16" y="30" font-family="sans-serif" font-size="19" font-weight="700" fill="#263238">%s</text>`,
-		cols*cw, rows*ch+44, cols*cw, rows*ch+44, cols*cw, rows*ch+44, xmlEscape(title))
+	fmt.Fprintf(&b, `<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="%d" height="%d" fill="%s"/><text x="16" y="30" font-family="sans-serif" font-size="19" font-weight="700" fill="%s">%s</text>`,
+		cols*cw, rows*ch+44, cols*cw, rows*ch+44, cols*cw, rows*ch+44, st.BG, st.Ink, xmlEscape(title))
 	for i, c := range cells {
 		cx := float64((i%cols)*cw) + cw/2
-		cy := float64((i/cols)*ch) + 44 + 78
-		fmt.Fprintf(&b, `<g transform="translate(%.0f %.0f) scale(1.65)">%s</g>`, cx, cy,
-			handSpecSVG(0, 0, 0, c.Spec, c.Name, 1, c.Orientation))
+		cy := float64((i/cols)*ch) + 44 + 84
+		fmt.Fprintf(&b, `<g transform="translate(%.0f %.0f) scale(0.95)">%s</g>`, cx, cy,
+			handSpecSVGStyled(0, 0, 0, c.Spec, c.Name, 1, c.Orientation, st))
 		if c.Motion != "" {
 			// A dashed hook/trace glyph beside the hand: the letter
 			// is shape + this motion, and the sheet must say so.
@@ -550,8 +597,8 @@ func handSheetSVG(title string, cells []handSheetCell, cols int) string {
 		if sub == "" {
 			sub = c.Spec.shortSignature()
 		}
-		fmt.Fprintf(&b, `<text x="%.0f" y="%.0f" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="#263238">%s</text><text x="%.0f" y="%.0f" text-anchor="middle" font-family="monospace" font-size="8.5" fill="#7a6a55">%s</text>`,
-			cx, cy+62, xmlEscape(c.Label), cx, cy+76, xmlEscape(sub))
+		fmt.Fprintf(&b, `<text x="%.0f" y="%.0f" text-anchor="middle" font-family="sans-serif" font-size="17" font-weight="700" fill="%s">%s</text><text x="%.0f" y="%.0f" text-anchor="middle" font-family="monospace" font-size="8.5" fill="%s">%s</text>`,
+			cx, cy+68, st.Ink, xmlEscape(c.Label), cx, cy+82, st.SubInk, xmlEscape(sub))
 	}
 	b.WriteString(`</svg>`)
 	return b.String()
@@ -560,6 +607,10 @@ func handSheetSVG(title string, cells []handSheetCell, cols int) string {
 // signAlphabetSheetSVG renders an engine's whole manual alphabet,
 // one cell per letter, in A-Z order.
 func signAlphabetSheetSVG(e signLanguageEngine) (string, error) {
+	return signAlphabetSheetSVGStyled(e, styleOrDefault(""))
+}
+
+func signAlphabetSheetSVGStyled(e signLanguageEngine, st signStyle) (string, error) {
 	if len(e.ManualAlphabet) == 0 {
 		return "", fmt.Errorf("%s: no manual alphabet codified for %s", e.Acronym, e.Name)
 	}
@@ -580,13 +631,35 @@ func signAlphabetSheetSVG(e signLanguageEngine) (string, error) {
 			Name: "letter-" + l, Orientation: def.Orientation, Motion: def.Motion,
 		})
 	}
-	return handSheetSVG(e.Acronym+" manual alphabet (schematic specs, unvalidated)", cells, 7), nil
+	return handSheetSVGStyled(e.Acronym+" manual alphabet (schematic specs, unvalidated)", cells, 7, st), nil
 }
 
 // signHandshapeSheetSVG renders the preset inventory plus the
 // composite minimal pairs the per-finger model exists for: the
 // A/S/T thumb triple on one fist, U vs V (spread), M vs N (thumb
 // depth), F and O (touching), R (crossed).
+// signHandInventorySheetSVG is the legibility test sheet: the
+// handshape contrasts that must read at signing size, in one
+// style. Flat vs fist variants (thumb alone), selected-finger
+// counts (V/W/Y/I/L), C vs O vs claw vs bent (silhouette alone),
+// point, pinch, spread-5.
+func signHandInventorySheetSVG(st signStyle) string {
+	alpha := aslManualAlphabet()
+	presets := signShapePresets()
+	var cells []handSheetCell
+	for _, l := range []string{"B", "A", "S", "T", "V", "W", "Y", "I", "L", "C", "O", "X", "G", "F"} {
+		def := alpha[l]
+		cells = append(cells, handSheetCell{
+			Label: l + "-hand", Sub: def.shortSignature(), Spec: def.Spec,
+			Name: "letter-" + l, Orientation: def.Orientation, Motion: def.Motion,
+		})
+	}
+	for _, n := range []string{"claw", "open"} {
+		cells = append(cells, handSheetCell{Label: n, Spec: presets[n], Name: n})
+	}
+	return handSheetSVGStyled("Handshape inventory ("+st.Name+")", cells, 4, st)
+}
+
 func signHandshapeSheetSVG() string {
 	var cells []handSheetCell
 	presets := signShapePresets()

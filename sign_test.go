@@ -356,12 +356,33 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 			}
 		}
 	}
-	// Folded fingers are bumps, not absent; extended fingers have knuckles.
+	// Folded fingers are bumps, not absent.
 	if svg := handSVG(100, 100, "point", 1, 0); strings.Count(svg, `data-folded="1"`) != 3 {
 		t.Fatalf("point should fold middle/ring/pinky: %s", svg)
 	}
-	if svg := handSVG(100, 100, "open", 1, 0); strings.Count(svg, `data-knuckle="`) != 5 {
-		t.Fatalf("open should show five knuckles")
+	// No internal line work: fingers are clean silhouettes, palm a
+	// clean shape. Knuckle creases, nails, palm creases and wrist
+	// shading made fingers unreadable at signing size (Joop,
+	// 2026-12-30) and must not creep back.
+	for _, shape := range []string{"open", "flat", "claw", "fist", "pinch"} {
+		svg := handSVG(100, 100, shape, 1, 0)
+		for _, banned := range []string{"data-knuckle", "data-palm-crease", "data-wrist-shade", "<ellipse"} {
+			if strings.Contains(svg, banned) {
+				t.Fatalf("%s hand contains internal line work %q", shape, banned)
+			}
+		}
+		// Element budget: 5 digits (folded = fill+arc) + palm.
+		if got := strings.Count(svg, "<path"); got > 11 {
+			t.Fatalf("%s hand has %d paths, want <= 11 (silhouette budget)", shape, got)
+		}
+	}
+	// Finger gap geometry: adjacent bases further apart than a
+	// finger plus its outline, so selected fingers never merge.
+	for i := 0; i+1 < len(signFingers); i++ {
+		gap := signFingers[i+1].baseX - signFingers[i].baseX
+		if gap <= signFingers[i].width+1.7 {
+			t.Fatalf("finger gap %.1f <= width+outline %.1f: fingers merge", gap, signFingers[i].width+1.7)
+		}
 	}
 	// Left hand mirrors, keeping the thumb on the inner side.
 	// scale = 1.22 rig x 1.28 default hand scale, mirrored negative

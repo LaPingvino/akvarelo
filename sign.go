@@ -1349,55 +1349,75 @@ func segPerp(dx, dy float64) (ux, uy, px, py float64) {
 	return dx / l, dy / l, -dy / l, dx / l
 }
 
-// fingerSVG draws one finger as two tapered capsule segments
-// (base -> knuckle -> tip): each segment is a dark under-stroke
-// with a skin stroke on top, the tip segment narrower than the
-// base segment, and a skin disc covers the joint so sharp flexes
-// (bent/curved) stay smooth instead of spiking the way a single
-// outline through both segments does. A crease arc marks the
-// knuckle and, when the tip segment points clearly up, a
-// fingernail sits inset before the tip. Coordinates are in
-// hand-local space: palm centre near origin, fingers point up
-// (-y) before orientation is applied.
+// fingerSVG draws one finger as a single filled silhouette:
+// tapered outline through base -> knuckle -> tip, rounded tip,
+// outer contour only. No knuckle crease, no fingernail, no joint
+// disc: at signing size internal line work is what made fingers
+// unreadable (Joop, 2026-12-30) -- selected-vs-folded and the gaps
+// between fingers are the signal, so the silhouette carries it
+// alone. Coordinates are hand-local: palm centre near origin,
+// fingers point up (-y) before orientation is applied.
 func fingerSVG(name string, x, y, dx, dy, curlX, curlY, width float64) string {
 	return fingerSVGStyled(name, x, y, dx, dy, curlX, curlY, width, styleOrDefault(""))
 }
 
 func fingerSVGStyled(name string, x, y, dx, dy, curlX, curlY, width float64, st signStyle) string {
-	kx, ky := x+dx, y+dy
-	tx, ty := kx+curlX, ky+curlY
-	seg := func(x1, y1, x2, y2, w float64, attrs string) string {
-		d := fmt.Sprintf("M%.1f %.1f L%.1f %.1f", x1, y1, x2, y2)
-		return fmt.Sprintf(`<path %s d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/><path d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
-			attrs, d, st.Ink, w+3.4*st.OutlineScale, d, st.Skin, w)
-	}
-	out := seg(x, y, kx, ky, width, `data-finger="`+name+`"`)
-	out += seg(kx, ky, tx, ty, width*0.76, "")
-	// Joint cover disc, then the knuckle crease bowed toward the tip.
-	out += fmt.Sprintf(`<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="none"/>`,
-		kx, ky, width*0.60+1.7, st.Skin)
-	u1x, u1y, p1x, p1y := segPerp(dx, dy)
-	wk := width * 0.50
-	out += fmt.Sprintf(`<path data-knuckle="%s" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round"/>`,
-		name, kx-p1x*wk*0.78, ky-p1y*wk*0.78, kx+u1x*1.6, ky+u1y*1.6, kx+p1x*wk*0.78, ky+p1y*wk*0.78, st.Crease)
-	// Fingernail on tip segments long enough to show one and
-	// pointing clearly up: on down-flexed (bent/curved) or sideways
-	// (across) tips the nail faces away and only adds noise.
-	u2x, u2y, _, _ := segPerp(curlX, curlY)
-	wt := width * 0.33
-	if l2 := math.Hypot(curlX, curlY); l2 > width*1.1 && curlY < -0.35*l2 {
-		ncx, ncy := tx-u2x*wt*1.35, ty-u2y*wt*1.35
-		rot := math.Atan2(curlY, curlX) * 180 / math.Pi
-		out += fmt.Sprintf(`<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" transform="rotate(%.0f %.1f %.1f)" fill="%s" stroke="%s" stroke-width="0.9"/>`,
-			ncx, ncy, wt*1.02, wt*0.60, rot, ncx, ncy, st.Nail, st.NailStroke)
-	}
-	return out
+	return fingerPathSVG(name, [][2]float64{{x, y}, {x + dx, y + dy}, {x + dx + curlX, y + dy + curlY}}, width, st)
 }
 
-// foldedSVG draws a folded finger as a knuckle dome merged into the
-// palm: the fill is a closed dome whose flat bottom carries no
-// stroke (so it sits IN the hand, not on it), the outline arc runs
-// over the top only, and a crease arc marks the fold.
+// fingerPathSVG is the silhouette builder: pts is the finger's
+// centreline (base first, tip last), width the base width. Each
+// centreline point gets a perpendicular half-width tapering toward
+// the tip; the outline runs up one side, rounds the tip, and comes
+// back down the other. One path, one fill, one outline stroke --
+// the element count per finger is the readability budget.
+func fingerPathSVG(name string, pts [][2]float64, width float64, st signStyle) string {
+	n := len(pts)
+	left := make([][2]float64, n)
+	right := make([][2]float64, n)
+	for i, p := range pts {
+		// Direction at p: segment ahead, or behind for the tip.
+		var dx, dy float64
+		if i < n-1 {
+			dx, dy = pts[i+1][0]-p[0], pts[i+1][1]-p[1]
+		} else {
+			dx, dy = p[0]-pts[i-1][0], p[1]-pts[i-1][1]
+		}
+		_, _, px, py := segPerp(dx, dy)
+		// Taper: full width at the base, ~72% at the tip point
+		// (the rounded cap beyond it narrows further).
+		frac := float64(i) / float64(n-1)
+		hw := width / 2 * (1 - 0.18*frac)
+		left[i] = [2]float64{p[0] + px*hw, p[1] + py*hw}
+		right[i] = [2]float64{p[0] - px*hw, p[1] - py*hw}
+	}
+	tip := pts[n-1]
+	ux, uy, _, _ := segPerp(tip[0]-pts[n-2][0], tip[1]-pts[n-2][1])
+	cap := width * 0.30 // tip cap reach beyond the centreline end
+	// Outline points up one side, over the tip, down the other,
+	// smoothed with quadratics through edge midpoints so knuckle
+	// and curl points round instead of kinking.
+	outline := append(append([][2]float64{}, left...), [2]float64{tip[0] + ux*cap, tip[1] + uy*cap})
+	for i := n - 1; i >= 0; i-- {
+		outline = append(outline, right[i])
+	}
+	mid := func(a, b [2]float64) [2]float64 { return [2]float64{(a[0] + b[0]) / 2, (a[1] + b[1]) / 2} }
+	var b strings.Builder
+	m0 := mid(outline[len(outline)-1], outline[0])
+	fmt.Fprintf(&b, `<path data-finger="%s" d="M%.1f %.1f`, name, m0[0], m0[1])
+	for i, p := range outline {
+		m := mid(p, outline[(i+1)%len(outline)])
+		fmt.Fprintf(&b, ` Q%.1f %.1f %.1f %.1f`, p[0], p[1], m[0], m[1])
+	}
+	fmt.Fprintf(&b, ` Z" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linejoin="round"/>`,
+		st.Skin, st.Ink, 1.7*st.OutlineScale)
+	return b.String()
+}
+
+// foldedSVG draws a folded finger as a knuckle dome merged into
+// the palm: fill plus the top outline arc only. No fold crease, no
+// inner shade arc -- the dome's height against its neighbours is
+// the whole signal (tucked = visibly shorter than selected).
 func foldedSVG(name string, x, y, r float64) string {
 	return foldedSVGStyled(name, x, y, r, styleOrDefault(""))
 }
@@ -1406,11 +1426,9 @@ func foldedSVGStyled(name string, x, y, r float64, st signStyle) string {
 	top := y - r*0.92
 	bot := y + r*0.62
 	cy := 2*top - bot // quadratic control y that puts the apex at top
-	return fmt.Sprintf(`<path data-finger="%s" data-folded="1" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" stroke="none"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" opacity="0.65"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.7" stroke-linecap="round"/>`,
+	return fmt.Sprintf(`<path data-finger="%s" data-folded="1" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" stroke="none"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
 		name, x-r, bot, x, cy, x+r, bot, st.Skin,
-		x-r, bot, x, cy, x+r, bot, st.Ink, 2.6*st.OutlineScale,
-		x-r*0.72, bot-1, x, cy+r*0.55, x+r*0.72, bot-1, st.FoldShade,
-		x-r*0.55, y+r*0.02, x, y-r*0.30, x+r*0.55, y+r*0.02, st.Crease)
+		x-r, bot, x, cy, x+r, bot, st.Ink, 1.7*st.OutlineScale)
 }
 
 func handSVG(x, y float64, shape string, mirror, orientation float64) string {
@@ -2247,7 +2265,7 @@ func runSign(args []string) error {
 		if lang == "" {
 			engine, _ = signEngineFor("asl")
 		}
-		sheetSVG, err := signAlphabetSheetSVG(engine)
+		sheetSVG, err := signAlphabetSheetSVGStyled(engine, styleOrDefault(renderOpts.Style))
 		if err != nil {
 			return err
 		}
@@ -2258,7 +2276,7 @@ func runSign(args []string) error {
 		return nil
 	}
 	if handshapeSheet != "" {
-		if err := os.WriteFile(handshapeSheet, []byte(signHandshapeSheetSVG()), 0644); err != nil {
+		if err := os.WriteFile(handshapeSheet, []byte(signHandInventorySheetSVG(styleOrDefault(renderOpts.Style))), 0644); err != nil {
 			return err
 		}
 		fmt.Println("handshape sheet:", handshapeSheet)

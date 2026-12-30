@@ -42,14 +42,8 @@ type signStyle struct {
 	SpaceFront string // foreground floor fill
 	Shadow     string // hand shadow on the plane
 
-	Ink        string // outlines
-	Skin       string // hands
-	SkinShade  string // thenar mound
-	Crease     string // knuckle/palm creases
-	Crease2    string // palm crease lines
-	FoldShade  string // folded-finger inner shade
-	Nail       string
-	NailStroke string
+	Ink  string // outlines
+	Skin string // hands
 
 	Face      string
 	Hair      string
@@ -94,9 +88,7 @@ func signStyles() []signStyle {
 	def := signStyle{
 		Name: "default", Label: "Default",
 		BG: "#f7f3ea", Space: "#9b7b4f", SpaceFront: "#e9dcc3", Shadow: "#263238",
-		Ink: "#263238", Skin: "#f2c9a0", SkinShade: "#e9ba8c",
-		Crease: "#c98f5f", Crease2: "#d9a06b", FoldShade: "#e0aa76",
-		Nail: "#f8e0c2", NailStroke: "#d9a06b",
+		Ink: "#263238", Skin: "#f2c9a0",
 		Face: "#f2c9a0", Hair: "#263238", Feature: "#263238",
 		MouthFill: "#7a3b35", Teeth: "#ffffff", Neck: "#e8b98d",
 		Torso: "#31556f", TorsoShade: "#24445e", Chest: "#3d6a8a",
@@ -113,9 +105,7 @@ func signStyles() []signStyle {
 	highContrast.Name, highContrast.Label = "high-contrast", "High contrast"
 	highContrast.BG, highContrast.Space, highContrast.SpaceFront = "#ffffff", "#000000", "#ffffff"
 	highContrast.Ink = "#000000"
-	highContrast.Skin, highContrast.SkinShade = "#ffd400", "#f2b705"
-	highContrast.Crease, highContrast.Crease2, highContrast.FoldShade = "#000000", "#000000", "#f2b705"
-	highContrast.Nail, highContrast.NailStroke = "#ffffff", "#000000"
+	highContrast.Skin = "#ffd400"
 	highContrast.Face, highContrast.Hair, highContrast.Feature = "#ffffff", "#000000", "#000000"
 	highContrast.MouthFill, highContrast.Neck = "#000000", "#ffffff"
 	highContrast.Torso, highContrast.TorsoShade, highContrast.Chest = "#000000", "#333333", "#1a1a1a"
@@ -139,9 +129,7 @@ func signStyles() []signStyle {
 	silhouette.Name, silhouette.Label, silhouette.Mode = "silhouette", "Silhouette", "silhouette"
 	silhouette.BG, silhouette.Space, silhouette.SpaceFront = "#f4f1e8", "#8a7a63", "#e9e2d0"
 	silhouette.Ink = "#14181c"
-	silhouette.Skin, silhouette.SkinShade = "#f7f3ea", "#e3dac6"
-	silhouette.Crease, silhouette.Crease2, silhouette.FoldShade = "#8a7a63", "#a08b6d", "#e3dac6"
-	silhouette.Nail, silhouette.NailStroke = "#ffffff", "#8a7a63"
+	silhouette.Skin = "#f7f3ea"
 	silhouette.Face, silhouette.Hair, silhouette.Feature = "#14181c", "#14181c", "#f7f3ea"
 	silhouette.MouthFill, silhouette.Teeth, silhouette.Neck = "#f7f3ea", "#f7f3ea", "#14181c"
 	silhouette.Torso, silhouette.TorsoShade, silhouette.Chest = "#14181c", "#000000", "#232a30"
@@ -155,9 +143,7 @@ func signStyles() []signStyle {
 	line.Name, line.Label, line.Mode = "line", "Line figure", "line"
 	line.BG, line.Space, line.SpaceFront = "#ffffff", "#c9c9c9", "#ffffff"
 	line.Ink = "#1a1a1a"
-	line.Skin, line.SkinShade = "#ffffff", "#ffffff"
-	line.Crease, line.Crease2, line.FoldShade = "#9e9e9e", "#bdbdbd", "#ffffff"
-	line.Nail, line.NailStroke = "#ffffff", "#9e9e9e"
+	line.Skin = "#ffffff"
 	line.Face, line.Hair, line.Feature = "#ffffff", "#ffffff", "#1a1a1a"
 	line.MouthFill, line.Neck = "#1a1a1a", "#ffffff"
 	line.Torso, line.TorsoShade, line.Chest = "#ffffff", "#ffffff", "#ffffff"
@@ -171,7 +157,7 @@ func signStyles() []signStyle {
 	night.Name, night.Label = "night", "Night"
 	night.BG, night.Space, night.SpaceFront, night.Shadow = "#101418", "#546e7a", "#1c262e", "#000000"
 	night.Ink = "#eceff1"
-	night.Skin, night.SkinShade = "#f2c9a0", "#e0aa76"
+	night.Skin = "#f2c9a0"
 	night.Face, night.Hair, night.Feature, night.Neck = "#f2c9a0", "#37474f", "#263238", "#e8b98d"
 	night.Torso, night.TorsoShade, night.Chest = "#1d5fa8", "#14406e", "#2e7cc4"
 	night.Seam, night.Arm, night.ArmOutline = "#0d2c4d", "#1d5fa8", "#eceff1"
@@ -185,9 +171,7 @@ func signStyles() []signStyle {
 	robot.Name, robot.Label, robot.Mode = "robot", "Robot (fun)", "robot"
 	robot.BG, robot.Space, robot.SpaceFront = "#e8eef2", "#78909c", "#d7e3ea"
 	robot.Ink = "#263238"
-	robot.Skin, robot.SkinShade = "#ffb74d", "#fb8c00"
-	robot.Crease, robot.Crease2, robot.FoldShade = "#6d4c41", "#8d6e63", "#fb8c00"
-	robot.Nail, robot.NailStroke = "#ffe0b2", "#6d4c41"
+	robot.Skin = "#ffb74d"
 	robot.Face, robot.Hair, robot.Feature, robot.Neck = "#cfd8dc", "#455a64", "#80deea", "#90a4ae"
 	robot.MouthFill, robot.Teeth = "#263238", "#ffffff"
 	robot.Torso, robot.TorsoShade, robot.Chest = "#607d8b", "#455a64", "#90a4ae"

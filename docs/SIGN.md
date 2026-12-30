@@ -241,8 +241,9 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
 9. Lexicon provenance/schema validation + warnings, scope vocabulary.
 10. Outputs/QA: WebVTT gloss captions, timeline JSON, wrapped
     contact sheet, source registry, richer demo.
-11. Finger visuals: outlined capsule fingers with knuckle joints and
-    differing lengths, thumb always drawn (inner side, mirrored for
+11. Finger visuals: clean silhouette fingers (outer contour only,
+    no internal line work) with differing lengths, thumb always
+    drawn (inner side, mirrored for
     the left hand), folded fingers as bumps in front of the palm
     (point/v/thumb/fist), pinch tips meeting. Test-pinned: every
     shape draws exactly five named digits.
@@ -337,11 +338,14 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     frames carry no hint elements, name-sign hint text, and hints
     never leak into VTT/timeline.
 18. Hand renderer craft (renderer only — model, presets and `^hs:`
-    unchanged): fingers are two tapered capsule segments (tip
-    segment narrower, skin disc over the joint, knuckle crease,
-    fingernails on up-pointing tips), folded fingers are knuckle
-    domes merged into the palm instead of outlined balls, the palm
-    gained a thenar mound and a second crease, and every thumb
+    unchanged): fingers are single filled silhouettes (tapered
+    outline through the centreline points, rounded tip, outer
+    contour only). Knuckle creases, fingernails, joint discs,
+    thenar mound, palm creases and wrist shading were removed
+    2026-12-30: at signing size the internal line work cluttered
+    the fingers into unreadability (Joop); bases widened to 9.5
+    apart so selected fingers keep a real gap. Folded fingers are
+    knuckle domes merged into the palm, and every thumb
     state is based at the palm heel so the thumb opposes instead
     of sticking out of the palm's side. `under-two` / `under-three`
     now draw the thumb tip as a narrow wedge poking up between the
