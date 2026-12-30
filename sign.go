@@ -2262,7 +2262,7 @@ func signSheetSVGWithOptions(u signUtterance, lex signLexicon, opts signRenderOp
 
 func runSign(args []string) error {
 	var input, out, lexPath, sheet, captions, timeline, lang, enginePath string
-	var alphabetSheet, handshapeSheet, contourSheet string
+	var alphabetSheet, handshapeSheet, contourSheet, filledUSheet string
 	fps := 24
 	checkOnly := false
 	renderOpts := signDefaultRenderOptions
@@ -2275,6 +2275,8 @@ func runSign(args []string) error {
 			handshapeSheet = strings.TrimPrefix(a, "--handsheet=")
 		case strings.HasPrefix(a, "--contour-handsheet="):
 			contourSheet = strings.TrimPrefix(a, "--contour-handsheet=")
+		case strings.HasPrefix(a, "--filled-u-handsheet="):
+			filledUSheet = strings.TrimPrefix(a, "--filled-u-handsheet=")
 		case strings.HasPrefix(a, "--lexicon="):
 			lexPath = strings.TrimPrefix(a, "--lexicon=")
 		case strings.HasPrefix(a, "--fps="):
@@ -2359,6 +2361,13 @@ func runSign(args []string) error {
 			return err
 		}
 		fmt.Println("contour handshape sheet:", contourSheet)
+		return nil
+	}
+	if filledUSheet != "" {
+		if err := os.WriteFile(filledUSheet, []byte(signHandInventorySheetRenderer(styleOrDefault(renderOpts.Style), handFilledUSVGStyled, "filled-u")), 0644); err != nil {
+			return err
+		}
+		fmt.Println("filled-u handshape sheet:", filledUSheet)
 		return nil
 	}
 	if handshapeSheet != "" {

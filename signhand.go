@@ -428,6 +428,7 @@ func writeDigit(digits *strings.Builder, d digitSVG) {
 // moves both.
 type digitWire struct {
 	name      string
+	state     string // finger/thumb state this wire was built from
 	pts       [][2]float64
 	width     float64
 	folded    bool
@@ -461,7 +462,7 @@ func fingerWire(g fingerGeom, state string, spread bool) digitWire {
 	if g.baseX > 0 {
 		towardCentre = -1
 	}
-	w := digitWire{name: g.name, width: g.width}
+	w := digitWire{name: g.name, state: state, width: g.width}
 	switch state {
 	case "extended":
 		w.pts = [][2]float64{{g.baseX, g.baseY}, {g.baseX + fan*0.45, g.baseY - g.length*0.55}, {g.baseX + fan, g.baseY - g.length*0.55 - g.length*0.45 + 3}}
@@ -481,7 +482,7 @@ func fingerWire(g fingerGeom, state string, spread bool) digitWire {
 			{g.baseX, g.baseY},
 			{g.baseX + fan*0.30, g.baseY - g.length*0.42},
 			{g.baseX + fan*0.55 + towardCentre*g.length*0.08, g.baseY - g.length*0.58},
-			{g.baseX + fan*0.55 + towardCentre*g.length*0.27, g.baseY - g.length*0.42},
+			{g.baseX + fan*0.55 + towardCentre*g.length*0.34, g.baseY - g.length*0.36},
 		}
 	case "crossed": // extended, tip crossed over the neighbour;
 		// occlusion: the crossing must stay visible over it
@@ -503,7 +504,7 @@ func fingerWire(g fingerGeom, state string, spread bool) digitWire {
 		if px*mx+py*my < 0 { // bow away from the palm centre
 			px, py = -px, -py
 		}
-		bow := math.Hypot(dx, dy) * 0.16
+		bow := math.Hypot(dx, dy) * 0.22
 		w.pts = [][2]float64{
 			{g.baseX, g.baseY},
 			{mx + px*bow, my + py*bow},
@@ -528,7 +529,7 @@ func fingerWire(g fingerGeom, state string, spread bool) digitWire {
 // tucked, touching) are occlusion digits: a silhouette union
 // would swallow them whole.
 func thumbWire(state string, spec signHandSpec) digitWire {
-	w := digitWire{name: "thumb"}
+	w := digitWire{name: "thumb", state: state}
 	seg := func(x, y, dx, dy, curlX, curlY, width float64) digitWire {
 		w.width = width
 		w.pts = [][2]float64{{x, y}, {x + dx, y + dy}, {x + dx + curlX, y + dy + curlY}}
@@ -543,7 +544,7 @@ func thumbWire(state string, spec signHandSpec) digitWire {
 		return seg(-14, 12, -1.5, -21, 0.5, -5, 7.2)
 	case "bent": // hooked arc opposing the fingers (C/claw thumb)
 		w.width = 7.6
-		w.pts = [][2]float64{{-11, 12}, {-15, -2}, {-9, -11}}
+		w.pts = [][2]float64{{-11, 12}, {-16, -2}, {-10, -14}}
 		return w
 	case "across": // S: from the heel across the lower palm, under the bump row
 		w.occlusion = true
@@ -557,14 +558,14 @@ func thumbWire(state string, spec signHandSpec) digitWire {
 		} // tip lands at the index touch point, bowed across the palm
 		return seg(-12, 13, 4, -14, -2, -19, 7.4)
 	case "between": // T: tapered tip between the index and middle bumps
-		return seg(-9.5, -2, 0, -8, 0.5, -4, 6.2)
+		return seg(-9.5, -2, 0, -9, 0.5, -5, 6.8)
 	case "tucked": // B/E: a short low capsule lying on the palm front
 		w.occlusion = true
 		return seg(-12, 14, 7, -1, 6, -2, 7.2)
 	case "under-two": // N: tip pokes up between middle and ring
-		return seg(0, 1, 0.5, -11, 0, -4.5, 5.8)
+		return seg(0, 1, 0.5, -12, 0, -5, 6.4)
 	case "under-three": // M: tip pokes up between ring and pinky
-		return seg(9.5, 1, 0.5, -11, 0, -4.5, 5.8)
+		return seg(9.5, 1, 0.5, -12, 0, -5, 6.4)
 	}
 	return w
 }
@@ -592,14 +593,26 @@ func handSpecSVG(x, y, depth float64, spec signHandSpec, name string, mirror, or
 	return handSpecSVGStyled(x, y, depth, spec, name, mirror, orientation, styleOrDefault(""))
 }
 
+// handSpecSVGStyled is the playground/frame renderer: the hybrid
+// (signcontour.go) -- contour silhouette base carrying palm +
+// extended/folded mass and webbing, filled-U occlusion digits
+// over it where a minimal pair lives. Joop, 2026-12-30: "I think
+// we might need a bit of both..."
 func handSpecSVGStyled(x, y, depth float64, spec signHandSpec, name string, mirror, orientation float64, st signStyle) string {
+	return handHybridSVGStyled(x, y, depth, spec, name, mirror, orientation, st)
+}
+
+// handFilledUSVGStyled is the pure filled-U renderer the hybrid
+// replaced: palm fill + padding + five solid filled-U digits.
+// Kept for the three-way comparison sheet.
+func handFilledUSVGStyled(x, y, depth float64, spec signHandSpec, name string, mirror, orientation float64, st signStyle) string {
 	_, _, pscale := projectSign(signPoint3{x, y, depth})
 	var digits strings.Builder
 	for _, w := range handWires(spec) {
 		writeDigit(&digits, w.svg(st))
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, `<g data-hand-shape="%s" data-hand-spec="%s" data-orientation="%.0f" data-depth="%.2f" transform="translate(%.1f %.1f) rotate(%.1f) scale(%.2f %.2f)" stroke="%s" stroke-width="%.1f" stroke-linecap="round" fill="%s">`,
+	fmt.Fprintf(&b, `<g data-hand-shape="%s" data-hand-spec="%s" data-hand-renderer="filled-u" data-orientation="%.0f" data-depth="%.2f" transform="translate(%.1f %.1f) rotate(%.1f) scale(%.2f %.2f)" stroke="%s" stroke-width="%.1f" stroke-linecap="round" fill="%s">`,
 		xmlEscape(name), xmlEscape(spec.signature()), orientation, depth, x, y, orientation, mirror*1.22*pscale*st.HandScale, 1.22*pscale*st.HandScale, st.Ink, 2.1*st.OutlineScale, st.Skin)
 	// Layering (filled-U round, Joop 2026-12-30: "U shape should
 	// be filled"): palm fill first, then palm padding, then the
@@ -657,7 +670,16 @@ func handSheetSVG(title string, cells []handSheetCell, cols int) string {
 // style's frame background, so hand legibility is checked where it
 // will actually be read. Cell scale keeps the whole hand (fingers
 // up, thumb out) inside its cell with the label clear below.
+// handRenderer draws one hand in a sheet cell / frame: filled-U,
+// contour and hybrid share the signature so sheets compare skins
+// over one skeleton.
+type handRenderer func(x, y, depth float64, spec signHandSpec, name string, mirror, orientation float64, st signStyle) string
+
 func handSheetSVGStyled(title string, cells []handSheetCell, cols int, st signStyle) string {
+	return handSheetSVGRenderer(title, cells, cols, st, handSpecSVGStyled)
+}
+
+func handSheetSVGRenderer(title string, cells []handSheetCell, cols int, st signStyle, render handRenderer) string {
 	const cw, ch = 160, 208
 	rows := (len(cells) + cols - 1) / cols
 	var b strings.Builder
@@ -674,7 +696,7 @@ func handSheetSVGStyled(title string, cells []handSheetCell, cols int, st signSt
 			cellScale = 0.95
 		}
 		fmt.Fprintf(&b, `<g transform="translate(%.0f %.0f) scale(%.2f)">%s</g>`, cx, cy, cellScale,
-			handSpecSVGStyled(0, 0, 0, c.Spec, c.Name, 1, c.Orientation, st))
+			render(0, 0, 0, c.Spec, c.Name, 1, c.Orientation, st))
 		if c.Motion != "" {
 			// A dashed hook/trace glyph beside the hand: the letter
 			// is shape + this motion, and the sheet must say so.
@@ -731,6 +753,16 @@ func signAlphabetSheetSVGStyled(e signLanguageEngine, st signStyle) (string, err
 // counts (V/W/Y/I/L), C vs O vs claw vs bent (silhouette alone),
 // point, pinch, spread-5.
 func signHandInventorySheetSVG(st signStyle) string {
+	return handSheetSVGStyled("Handshape inventory hybrid ("+st.Name+")", handInventoryCells(), 4, st)
+}
+
+// signHandInventorySheetRenderer is the inventory in one named
+// skin, for the filled-U / contour / hybrid comparison.
+func signHandInventorySheetRenderer(st signStyle, render handRenderer, label string) string {
+	return handSheetSVGRenderer("Handshape inventory "+label+" ("+st.Name+")", handInventoryCells(), 4, st, render)
+}
+
+func handInventoryCells() []handSheetCell {
 	alpha := aslManualAlphabet()
 	presets := signShapePresets()
 	var cells []handSheetCell
@@ -744,7 +776,7 @@ func signHandInventorySheetSVG(st signStyle) string {
 	for _, n := range []string{"claw", "open"} {
 		cells = append(cells, handSheetCell{Label: n, Spec: presets[n], Name: n})
 	}
-	return handSheetSVGStyled("Handshape inventory ("+st.Name+")", cells, 4, st)
+	return cells
 }
 
 func signHandshapeSheetSVG() string {

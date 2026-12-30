@@ -23,9 +23,7 @@ func TestHandSpecPresetsDistinctAndComplete(t *testing.T) {
 		}
 		sigs[spec.signature()] = name
 		svg := handSVG(100, 100, name, 1, 0)
-		if got := strings.Count(svg, `data-finger="`); got != 5 {
-			t.Fatalf("preset %s draws %d digits, want 5", name, got)
-		}
+		handDigitAccounting(t, svg) // base + occlusion = all five digits
 		if !strings.Contains(svg, `data-hand-spec="`+spec.signature()+`"`) {
 			t.Fatalf("preset %s frame lacks its spec signature", name)
 		}
@@ -100,9 +98,7 @@ func TestASLAlphabetDistinct(t *testing.T) {
 		}
 		sigs[def.signature()] = letter
 		svg := handSpecSVG(100, 100, 0, def.Spec, "letter-"+letter, 1, def.Orientation)
-		if got := strings.Count(svg, `data-finger="`); got != 5 {
-			t.Fatalf("letter %s draws %d digits, want 5", letter, got)
-		}
+		handDigitAccounting(t, svg)
 		if !strings.Contains(svg, `data-hand-spec="`+def.Spec.signature()+`"`) {
 			t.Fatalf("letter %s frame lacks its signature", letter)
 		}

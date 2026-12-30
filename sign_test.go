@@ -349,27 +349,26 @@ func TestSignOutputs(t *testing.T) {
 }
 
 func TestHandDrawsFiveDigits(t *testing.T) {
-	// Every shape draws all five digits -- extended, folded or
-	// tucked -- so a missing thumb/finger cannot silently return.
+	// Hybrid renderer: every shape accounts for all five digits
+	// -- contour base (extended/folded mass) plus filled-U
+	// occlusion digits -- so a digit vanishing into the union
+	// cannot silently return.
 	for _, shape := range []string{"open", "flat", "bent", "claw", "curved", "v", "thumb", "point", "pinch", "fist"} {
 		svg := handSVG(100, 100, shape, 1, 0)
-		if got := strings.Count(svg, `data-finger="`); got != 5 {
-			t.Fatalf("shape %s draws %d digits, want 5", shape, got)
-		}
-		for _, digit := range []string{"index", "middle", "ring", "pinky", "thumb"} {
-			if !strings.Contains(svg, `data-finger="`+digit+`"`) {
-				t.Fatalf("shape %s missing %s", shape, digit)
-			}
+		handDigitAccounting(t, svg)
+		if !strings.Contains(svg, `data-hand-contour="1"`) {
+			t.Fatalf("shape %s has no contour base", shape)
 		}
 	}
-	// Folded fingers are bumps, not absent.
-	if svg := handSVG(100, 100, "point", 1, 0); strings.Count(svg, `data-folded="1"`) != 3 {
-		t.Fatalf("point should fold middle/ring/pinky: %s", svg)
+	// Folded fingers are base mass, not absent: point folds
+	// middle/ring/pinky into the contour, thumb occludes.
+	base, occ := handDigitAccounting(t, handSVG(100, 100, "point", 1, 0))
+	if strings.Join(base, ",") != "index,middle,ring,pinky" || strings.Join(occ, ",") != "thumb" {
+		t.Fatalf("point base %v occ %v, want extended+folded base, thumb occlusion", base, occ)
 	}
-	// No internal line work: fingers are clean silhouettes, palm a
-	// clean shape. Knuckle creases, nails, palm creases and wrist
-	// shading made fingers unreadable at signing size (Joop,
-	// 2026-12-30) and must not creep back.
+	// No internal line work: silhouette + shade only. Knuckle
+	// creases, nails, palm creases and wrist shading made
+	// fingers unreadable at signing size (Joop, 2026-12-30).
 	for _, shape := range []string{"open", "flat", "claw", "fist", "pinch"} {
 		svg := handSVG(100, 100, shape, 1, 0)
 		for _, banned := range []string{"data-knuckle", "data-palm-crease", "data-wrist-shade", "<ellipse"} {
@@ -377,63 +376,35 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 				t.Fatalf("%s hand contains internal line work %q", shape, banned)
 			}
 		}
-		// Element budget: 5 digits (one filled-U path each) + palm
-		// (fill + side/wrist outline) + 3 padding shapes
-		// (thenar/hypothenar/knuckle volume, shade not lines).
-		if got := strings.Count(svg, "<path"); got > 10 {
-			t.Fatalf("%s hand has %d paths, want <= 10 (silhouette budget)", shape, got)
+		// Element budget: contour base + 3 padding shapes +
+		// occlusion digits (at most 5).
+		if got := strings.Count(svg, "<path"); got > 9 {
+			t.Fatalf("%s hand has %d paths, want <= 9 (silhouette budget)", shape, got)
 		}
 		if got := strings.Count(svg, `data-palm-padding="`); got != 3 {
 			t.Fatalf("%s hand has %d palm padding shapes, want 3", shape, got)
 		}
-		if got := strings.Count(svg, `data-finger-shape="filled-u"`); got != 5 {
-			t.Fatalf("%s hand has %d filled-U digits, want 5", shape, got)
-		}
 	}
-	// Filled U (Joop, 2026-12-30: "U shape should be filled"):
-	// every digit is ONE solid path -- style skin fill, contour
-	// stroke, open U (a Z close is the oval bottom coming back),
-	// never stroke-only -- layered OVER the palm fill, so digits
-	// lying on the palm (thumb across/tucked, between/under
-	// wedges, C/O/claw arcs) are solid instead of hollow loops
-	// where the palm covered their fill layer. Checked across
-	// every style, preset and ASL letter: removing the fill or
-	// sinking digits under the palm must fail here.
-	assertFilledU := func(label, svg string, st signStyle) {
-		t.Helper()
-		palmAt := strings.Index(svg, `data-palm="1"`)
-		if palmAt < 0 {
-			t.Fatalf("%s: no palm", label)
-		}
-		digits := 0
-		for _, seg := range strings.Split(svg, "<path")[1:] {
-			if !strings.Contains(seg, "data-finger=") {
-				continue
-			}
-			digits++
-			if !strings.Contains(seg, `fill="`+st.Skin+`"`) || strings.Contains(seg, `fill="none"`) {
-				t.Fatalf("%s: digit not solid-filled in style skin: <path%s", label, seg)
-			}
-			if !strings.Contains(seg, `stroke="`+st.Ink+`"`) {
-				t.Fatalf("%s: digit lacks contour stroke: <path%s", label, seg)
-			}
-			if strings.Contains(seg, ` Z"`) {
-				t.Fatalf("%s: digit closes into an O: <path%s", label, seg)
-			}
-		}
-		if digits != 5 {
-			t.Fatalf("%s: %d digit paths, want 5", label, digits)
-		}
-		if strings.Index(svg, "data-finger=") < palmAt {
-			t.Fatalf("%s: digits under palm fill (hollow on-palm digits return)", label)
-		}
-	}
+	// Filled-U occlusion (Joop, 2026-12-30: "U shape should be
+	// filled", then "a bit of both"): occlusion digits are ONE
+	// solid path each -- style skin fill, contour stroke, open
+	// U (a Z close is the oval bottom coming back) -- layered
+	// OVER the contour base, so digits lying on the palm read
+	// solid instead of hollow or vanished. Checked across every
+	// style, preset and ASL letter in signhybrid_test.go; the
+	// pure filled-U skin keeps the same digit contract.
 	for _, st := range signStyles() {
 		for name, spec := range signShapePresets() {
-			assertFilledU(st.Name+"/"+name, handSpecSVGStyled(100, 100, 0, spec, name, 1, 0, st), st)
-		}
-		for letter, def := range aslManualAlphabet() {
-			assertFilledU(st.Name+"/letter-"+letter, handSpecSVGStyled(100, 100, 0, def.Spec, "letter-"+letter, 1, def.Orientation, st), st)
+			svg := handFilledUSVGStyled(100, 100, 0, spec, name, 1, 0, st)
+			if got := strings.Count(svg, `data-finger-shape="filled-u"`); got != 5 {
+				t.Fatalf("%s/%s filled-u draws %d digits, want 5", st.Name, name, got)
+			}
+			for _, seg := range strings.Split(svg, "<path")[1:] {
+				if strings.Contains(seg, "data-finger=") &&
+					(!strings.Contains(seg, `fill="`+st.Skin+`"`) || strings.Contains(seg, `fill="none"`) || strings.Contains(seg, ` Z"`)) {
+					t.Fatalf("%s/%s filled-u digit not solid open U: <path%s", st.Name, name, seg)
+				}
+			}
 		}
 	}
 	// U geometry: sides near-parallel (not a tapered oval), base

@@ -370,15 +370,24 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     returning. Tests pin finger width/gap, palm area proxy,
     padding shapes and a distinct shade per style. Digits are
     defined once as a wireframe skeleton (`digitWire` joint
-    points + width); a contour prototype (`signcontour.go`,
-    `--contour-handsheet=out.svg`) unions capsules around the
-    skeleton with the palm in an SDF and traces the silhouette
-    (marching squares), occlusion digits drawn over it. Compared
-    2026-12-30, NOT adopted as renderer: extended/open webbing
-    reads cleaner, but A-thumb, T/M/N wedges vanish into the
-    union, folded valleys pinch into dot holes, C/claw holes go
-    odd, and it costs ~20ms/hand vs ~0.08ms filled-U with ~4x
-    SVG. Filled U stays; contour sheet remains for comparison.
+    points + width). The frame renderer is the hybrid of the
+    two skins tried over that skeleton (Joop, 2026-12-30: "a
+    bit of both"): a contour silhouette base (SDF union of palm
+    + extended/folded finger capsules, marching-squares trace,
+    folded knuckles smooth-min merged so valleys cannot pinch
+    into dot holes, dot-sized enclosed holes filled) carrying
+    webbing and finger mass, with filled-U occlusion digits
+    over it wherever placement is the contrast -- every thumb
+    state, and bent/curved/touching/crossed fingers -- so
+    A/S/T, M/N and C/O/claw survive. Pure contour
+    (`--contour-handsheet=out.svg`) and pure filled-U
+    (`--filled-u-handsheet=out.svg`) sheets remain for
+    comparison; `--handsheet=out.svg` is the hybrid inventory.
+    Base paths cache by handshape signature (style/scale/mirror
+    live outside the path, specs switch rather than
+    interpolate), so animation frames are a map hit (~15us/hand
+    measured) and only a first-sight spec pays the trace
+    (~3ms/hand, vs the contour prototype's ~20ms uncached).
 
 19. Concept-keyed whole-sign fallback (`sign_fallback_test.go`):
     signscore `data/concepts.json` is the concept spine -- per
