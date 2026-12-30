@@ -1349,17 +1349,24 @@ func segPerp(dx, dy float64) (ux, uy, px, py float64) {
 	return dx / l, dy / l, -dy / l, dx / l
 }
 
-// digitSVG is one digit's two layers: fill (under the palm) and
-// the open U outline (over it).
-type digitSVG struct{ fill, line string }
+// digitSVG is one digit as ONE solid filled U path, drawn over
+// the palm (see handSpecSVGStyled): the path itself is open (up
+// one leg, over the tip, down the other), SVG fill implicitly
+// closes it across the leg ends, and the stroke traces only the
+// open U -- so the digit is filled skin unified with the palm,
+// with no O-bottom line across its base. Splitting fill and
+// outline into layers under/over the palm left every digit that
+// lies ON the palm (thumb across/tucked, between/under wedges,
+// C/O/claw arcs) hollow: the palm fill covered the digit fill
+// and only the outline loop showed (Joop, 2026-12-30: "U shape
+// should be filled").
+type digitSVG string
 
-// fingerSVG draws one finger as a long U, not a long O (Joop,
-// 2026-12-30): near-parallel sides, a semicircular tip, and legs
-// that curve outward into the palm like webbing -- no closed oval
-// bottom, no pinch where finger meets palm, no detached sausage.
-// The fill runs down into the palm and flares at the base; the
-// outline stroke is the open U alone, so nothing draws a line
-// across the palm under the finger. No knuckle crease, no
+// fingerSVG draws one finger as a filled long U, not a long O
+// (Joop, 2026-12-30): near-parallel sides, a semicircular tip,
+// and legs that curve outward into the palm like webbing -- no
+// closed oval bottom, no pinch where finger meets palm, no
+// detached sausage. No knuckle crease, no
 // fingernail, no joint disc either: internal line work at signing
 // size is clutter, selected-vs-folded and the gaps between fingers
 // are the signal. Coordinates are hand-local: palm centre near
@@ -1373,27 +1380,28 @@ func fingerSVGStyled(name string, x, y, dx, dy, curlX, curlY, width float64, st 
 }
 
 // U-finger geometry, in units of the finger's width. The sides
-// stay near-parallel (tip 90% of base width, not a tapered oval),
-// the fill embeds into the palm and flares wider than the finger
-// so the join is a curved web, and the outline legs end partway
-// down that flare, already curving outward. The flare stays
+// stay near-parallel (tip 90% of base width, not a tapered oval)
+// and the legs run back into the palm flaring wider than the
+// finger, so the join is a curved web. The flared leg ends stay
 // narrower than the 9.5 base spacing, so neighbouring fingers
 // keep their gap above the webbing.
 const (
 	fingerTipTaper = 0.90 // tip width / base width: near-parallel
-	fingerEmbed    = 0.78 // fill reach into the palm, x width
+	fingerEmbed    = 0.78 // leg reach into the palm, x width
 	// Flare trimmed as fingers thickened (padding round): 7.2-wide
 	// fingers at the old 1.30 flare would web the whole 9.5 gap.
-	fingerFlare    = 1.22 // fill base width / finger width
-	fingerLegFlare = 1.12 // outline leg-end width / finger width
+	fingerFlare    = 1.22 // filled base width budget / finger width
+	fingerLegFlare = 1.12 // leg-end width / finger width
 )
 
-// fingerPathSVG is the U builder: pts is the finger's centreline
-// (base first, tip last), width the base width. It emits two
-// paths: the fill (closed, flared base buried in the palm, no
-// stroke) and the open U outline (up one leg, over the tip, down
-// the other, legs flaring out at the bottom). That pair is the
-// element budget per finger, same as a folded dome's fill+arc.
+// fingerPathSVG is the filled-U builder: pts is the finger's
+// centreline (base first, tip last), width the base width. It
+// emits ONE path -- the open U (up one leg, over the tip, down
+// the other, legs flaring out at the bottom) with solid style
+// fill and contour stroke. Fill implicitly closes across the leg
+// ends inside the palm; the stroke never draws that chord, so
+// no O bottom shows, and a digit lying on the palm is solid skin
+// over it instead of a hollow outline loop.
 func fingerPathSVG(name string, pts [][2]float64, width float64, st signStyle) digitSVG {
 	n := len(pts)
 	left := make([][2]float64, n)
@@ -1421,27 +1429,18 @@ func fingerPathSVG(name string, pts [][2]float64, width float64, st signStyle) d
 	// closed bottom.
 	bux, buy, bpx, bpy := segPerp(pts[1][0]-pts[0][0], pts[1][1]-pts[0][1])
 	base := pts[0]
-	// The thumb's base already sits on the palm heel, so its fill
-	// embeds less: a full embed would poke skin past the palm's
-	// lower-left silhouette, where the palm fill cannot cover it.
-	embed := fingerEmbed
-	if name == "thumb" {
-		embed = 0.42
-	}
-	embedC := [2]float64{base[0] - bux*width*embed, base[1] - buy*width*embed}
-	// Outline legs end just below the base for fingers (at the
-	// webbing level, curving out to meet the palm top edge); the
-	// thumb's legs run the full embed so they reach the palm edge
-	// they grow from instead of ending mid-palm.
+	// Legs end just below the base for fingers (at the webbing
+	// level, curving out to meet the palm top edge); the thumb's
+	// legs run deeper so they reach the palm edge they grow from
+	// instead of ending mid-palm. The fill's implicit closing
+	// chord between the leg ends lies inside the palm, same skin,
+	// unstroked -- invisible, and the digit above it is solid.
 	legFrac := 0.30
 	if name == "thumb" {
 		legFrac = 0.60
 	}
 	legC := [2]float64{base[0] - bux*width*fingerEmbed*legFrac, base[1] - buy*width*fingerEmbed*legFrac}
-	flareHW := width / 2 * fingerFlare
 	legHW := width / 2 * fingerLegFlare
-	embedL := [2]float64{embedC[0] + bpx*flareHW, embedC[1] + bpy*flareHW}
-	embedR := [2]float64{embedC[0] - bpx*flareHW, embedC[1] - bpy*flareHW}
 	legL := [2]float64{legC[0] + bpx*legHW, legC[1] + bpy*legHW}
 	legR := [2]float64{legC[0] - bpx*legHW, legC[1] - bpy*legHW}
 
@@ -1458,24 +1457,10 @@ func fingerPathSVG(name string, pts [][2]float64, width float64, st signStyle) d
 		last := poly[len(poly)-1]
 		fmt.Fprintf(b, ` L%.1f %.1f`, last[0], last[1])
 	}
-	// Fill: flared base, up one side, over the tip, down the
-	// other, closed straight across the buried base -- the close
-	// is inside the palm and carries no stroke, so no O bottom
-	// ever shows.
-	fill := [][2]float64{embedL}
-	fill = append(fill, left...)
-	fill = append(fill, tipCap)
-	for i := n - 1; i >= 0; i-- {
-		fill = append(fill, right[i])
-	}
-	fill = append(fill, embedR)
-	var fb strings.Builder
-	fmt.Fprintf(&fb, `<path data-finger="%s" data-finger-shape="u" d="`, name)
-	smooth(&fb, fill)
-	fmt.Fprintf(&fb, ` Z" fill="%s" stroke="none"/>`, st.Skin)
-	// Outline: the open U. Legs start at the flare, already
-	// curving outward, so the finger grows out of the palm
-	// instead of sitting on it.
+	// One filled U: legs start at the flare, already curving
+	// outward, so the finger grows out of the palm instead of
+	// sitting on it; fill closes across the leg ends (unstroked,
+	// inside the palm), stroke traces the open U only.
 	outline := [][2]float64{legL}
 	outline = append(outline, left...)
 	outline = append(outline, tipCap)
@@ -1483,18 +1468,20 @@ func fingerPathSVG(name string, pts [][2]float64, width float64, st signStyle) d
 		outline = append(outline, right[i])
 	}
 	outline = append(outline, legR)
-	var lb strings.Builder
-	fmt.Fprintf(&lb, `<path data-finger-outline="%s" d="`, name)
-	smooth(&lb, outline)
-	fmt.Fprintf(&lb, `" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round"/>`,
-		st.Ink, 1.7*st.OutlineScale)
-	return digitSVG{fb.String(), lb.String()}
+	var b strings.Builder
+	fmt.Fprintf(&b, `<path data-finger="%s" data-finger-shape="filled-u" d="`, name)
+	smooth(&b, outline)
+	fmt.Fprintf(&b, `" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linecap="round" stroke-linejoin="round"/>`,
+		st.Skin, st.Ink, 1.7*st.OutlineScale)
+	return digitSVG(b.String())
 }
 
-// foldedSVG draws a folded finger as a knuckle dome merged into
-// the palm: fill plus the top outline arc only, the arc's ends
-// flaring outward and down into the palm like the U fingers' legs
-// -- a dome that grows out of the palm, not a bump sitting on it.
+// foldedSVG draws a folded finger as a solid filled knuckle dome
+// merged into the palm: one filled-U path, the arc's ends flaring
+// outward and down into the palm like the U fingers' legs, fill
+// closing unstroked across the buried base -- a dome that grows
+// out of the palm, not a bump sitting on it, and never a hollow
+// arc over the palm fill.
 // No fold crease, no inner shade arc: the dome's height against
 // its neighbours is the whole signal (tucked = visibly shorter
 // than selected).
@@ -1513,11 +1500,8 @@ func foldedSVGStyled(name string, x, y, r float64, st signStyle) digitSVG {
 		x-r*1.08, bot+r*0.18, x-r*0.98, bot-r*0.10, x-r*0.94, top+r*0.58,
 		x, top-r*0.38, x+r*0.94, top+r*0.58,
 		x+r*0.98, bot-r*0.10, x+r*1.08, bot+r*0.18)
-	return digitSVG{
-		fmt.Sprintf(`<path data-finger="%s" data-folded="1" data-finger-shape="u" d="%s L%.1f %.1f Z" fill="%s" stroke="none"/>`,
-			name, arc, x-r*1.08, bot+r*0.18, st.Skin),
-		fmt.Sprintf(`<path data-finger-outline="%s" d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
-			name, arc, st.Ink, 1.7*st.OutlineScale)}
+	return digitSVG(fmt.Sprintf(`<path data-finger="%s" data-folded="1" data-finger-shape="filled-u" d="%s" fill="%s" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
+		name, arc, st.Skin, st.Ink, 1.7*st.OutlineScale))
 }
 
 func handSVG(x, y float64, shape string, mirror, orientation float64) string {
@@ -2278,7 +2262,7 @@ func signSheetSVGWithOptions(u signUtterance, lex signLexicon, opts signRenderOp
 
 func runSign(args []string) error {
 	var input, out, lexPath, sheet, captions, timeline, lang, enginePath string
-	var alphabetSheet, handshapeSheet string
+	var alphabetSheet, handshapeSheet, contourSheet string
 	fps := 24
 	checkOnly := false
 	renderOpts := signDefaultRenderOptions
@@ -2289,6 +2273,8 @@ func runSign(args []string) error {
 			alphabetSheet = strings.TrimPrefix(a, "--alphabet=")
 		case strings.HasPrefix(a, "--handsheet="):
 			handshapeSheet = strings.TrimPrefix(a, "--handsheet=")
+		case strings.HasPrefix(a, "--contour-handsheet="):
+			contourSheet = strings.TrimPrefix(a, "--contour-handsheet=")
 		case strings.HasPrefix(a, "--lexicon="):
 			lexPath = strings.TrimPrefix(a, "--lexicon=")
 		case strings.HasPrefix(a, "--fps="):
@@ -2366,6 +2352,13 @@ func runSign(args []string) error {
 			return err
 		}
 		fmt.Println("alphabet sheet:", alphabetSheet)
+		return nil
+	}
+	if contourSheet != "" {
+		if err := os.WriteFile(contourSheet, []byte(handContourInventorySheetSVG(styleOrDefault(renderOpts.Style))), 0644); err != nil {
+			return err
+		}
+		fmt.Println("contour handshape sheet:", contourSheet)
 		return nil
 	}
 	if handshapeSheet != "" {

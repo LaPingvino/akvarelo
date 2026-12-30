@@ -339,12 +339,15 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     frames carry no hint elements, name-sign hint text, and hints
     never leak into VTT/timeline.
 18. Hand renderer craft (renderer only — model, presets and `^hs:`
-    unchanged): fingers are long U shapes, not long O shapes
-    (Joop, 2026-12-30) — near-parallel sides, semicircular tip,
-    fill flaring down into the palm, outline an open U whose legs
-    curve outward into webbing; digit fills layer under the palm,
-    U outlines over it, and the palm's top edge carries no stroke
-    across the finger bases. Knuckle creases, fingernails, joint discs,
+    unchanged): fingers are filled long U shapes, not long O
+    shapes (Joop, 2026-12-30) — near-parallel sides, semicircular
+    tip, legs curving outward into webbing; each digit is ONE
+    solid path (style skin fill, contour stroke, open U whose
+    fill closes unstroked across the leg ends inside the palm)
+    drawn over the palm, so digits lying on the palm (thumb
+    across/tucked, between/under wedges, C/O/claw arcs) read
+    solid instead of hollow outline loops, and the palm's top
+    edge carries no stroke across the finger bases. Knuckle creases, fingernails, joint discs,
     thenar mound, palm creases and wrist shading were removed
     2026-12-30: at signing size the internal line work cluttered
     the fingers into unreadability (Joop); bases widened to 9.5
@@ -365,7 +368,17 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     thenar/hypothenar/knuckle padding as soft two-tone filled
     shapes per style — silhouette and shade, never crease lines
     returning. Tests pin finger width/gap, palm area proxy,
-    padding shapes and a distinct shade per style.
+    padding shapes and a distinct shade per style. Digits are
+    defined once as a wireframe skeleton (`digitWire` joint
+    points + width); a contour prototype (`signcontour.go`,
+    `--contour-handsheet=out.svg`) unions capsules around the
+    skeleton with the palm in an SDF and traces the silhouette
+    (marching squares), occlusion digits drawn over it. Compared
+    2026-12-30, NOT adopted as renderer: extended/open webbing
+    reads cleaner, but A-thumb, T/M/N wedges vanish into the
+    union, folded valleys pinch into dot holes, C/claw holes go
+    odd, and it costs ~20ms/hand vs ~0.08ms filled-U with ~4x
+    SVG. Filled U stays; contour sheet remains for comparison.
 
 19. Concept-keyed whole-sign fallback (`sign_fallback_test.go`):
     signscore `data/concepts.json` is the concept spine -- per

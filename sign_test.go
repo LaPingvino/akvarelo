@@ -377,28 +377,63 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 				t.Fatalf("%s hand contains internal line work %q", shape, banned)
 			}
 		}
-		// Element budget: 5 digits (fill + U outline each) + palm
+		// Element budget: 5 digits (one filled-U path each) + palm
 		// (fill + side/wrist outline) + 3 padding shapes
 		// (thenar/hypothenar/knuckle volume, shade not lines).
-		if got := strings.Count(svg, "<path"); got > 15 {
-			t.Fatalf("%s hand has %d paths, want <= 15 (silhouette budget)", shape, got)
+		if got := strings.Count(svg, "<path"); got > 10 {
+			t.Fatalf("%s hand has %d paths, want <= 10 (silhouette budget)", shape, got)
 		}
 		if got := strings.Count(svg, `data-palm-padding="`); got != 3 {
 			t.Fatalf("%s hand has %d palm padding shapes, want 3", shape, got)
 		}
-		// Long U, not long O (Joop, 2026-12-30): every digit is a
-		// U fill plus an OPEN outline -- a closed outline path is
-		// the oval bottom coming back.
-		if got := strings.Count(svg, `data-finger-shape="u"`); got != 5 {
-			t.Fatalf("%s hand has %d U digits, want 5", shape, got)
+		if got := strings.Count(svg, `data-finger-shape="filled-u"`); got != 5 {
+			t.Fatalf("%s hand has %d filled-U digits, want 5", shape, got)
 		}
-		if got := strings.Count(svg, `data-finger-outline="`); got != 5 {
-			t.Fatalf("%s hand has %d digit outlines, want 5", shape, got)
+	}
+	// Filled U (Joop, 2026-12-30: "U shape should be filled"):
+	// every digit is ONE solid path -- style skin fill, contour
+	// stroke, open U (a Z close is the oval bottom coming back),
+	// never stroke-only -- layered OVER the palm fill, so digits
+	// lying on the palm (thumb across/tucked, between/under
+	// wedges, C/O/claw arcs) are solid instead of hollow loops
+	// where the palm covered their fill layer. Checked across
+	// every style, preset and ASL letter: removing the fill or
+	// sinking digits under the palm must fail here.
+	assertFilledU := func(label, svg string, st signStyle) {
+		t.Helper()
+		palmAt := strings.Index(svg, `data-palm="1"`)
+		if palmAt < 0 {
+			t.Fatalf("%s: no palm", label)
 		}
+		digits := 0
 		for _, seg := range strings.Split(svg, "<path")[1:] {
-			if strings.Contains(seg, "data-finger-outline=") && strings.Contains(seg, ` Z"`) {
-				t.Fatalf("%s hand outline closes into an O: <path%s", shape, seg)
+			if !strings.Contains(seg, "data-finger=") {
+				continue
 			}
+			digits++
+			if !strings.Contains(seg, `fill="`+st.Skin+`"`) || strings.Contains(seg, `fill="none"`) {
+				t.Fatalf("%s: digit not solid-filled in style skin: <path%s", label, seg)
+			}
+			if !strings.Contains(seg, `stroke="`+st.Ink+`"`) {
+				t.Fatalf("%s: digit lacks contour stroke: <path%s", label, seg)
+			}
+			if strings.Contains(seg, ` Z"`) {
+				t.Fatalf("%s: digit closes into an O: <path%s", label, seg)
+			}
+		}
+		if digits != 5 {
+			t.Fatalf("%s: %d digit paths, want 5", label, digits)
+		}
+		if strings.Index(svg, "data-finger=") < palmAt {
+			t.Fatalf("%s: digits under palm fill (hollow on-palm digits return)", label)
+		}
+	}
+	for _, st := range signStyles() {
+		for name, spec := range signShapePresets() {
+			assertFilledU(st.Name+"/"+name, handSpecSVGStyled(100, 100, 0, spec, name, 1, 0, st), st)
+		}
+		for letter, def := range aslManualAlphabet() {
+			assertFilledU(st.Name+"/letter-"+letter, handSpecSVGStyled(100, 100, 0, def.Spec, "letter-"+letter, 1, def.Orientation, st), st)
 		}
 	}
 	// U geometry: sides near-parallel (not a tapered oval), base

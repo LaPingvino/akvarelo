@@ -20,7 +20,7 @@ mkdir -p "$out/lexicon-render" "$out/lexicon"
 
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-cp sign.go signlang.go signhand.go signstyle.go web-sign/wasm/main.go "$tmp/"
+cp sign.go signlang.go signhand.go signstyle.go signcontour.go web-sign/wasm/main.go "$tmp/"
 cat > "$tmp/go.mod" <<'EOF'
 module signscorewasm
 
