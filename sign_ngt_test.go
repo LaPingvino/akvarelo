@@ -75,7 +75,7 @@ func TestNGTEveryDocumentedEntryRenders(t *testing.T) {
 		}
 	}
 	if len(lex.Entries) < 77 {
-		t.Fatalf("render lexicon has %d entries, want at least 72 documented + IX/IK/JIJ + #L/#R fallback", len(lex.Entries))
+		t.Fatalf("render lexicon has %d entries, want at least 78 documented + IX/IK/JIJ + #L/#R fallback", len(lex.Entries))
 	}
 	for gloss, entry := range lex.Entries {
 		if !entry.Placeholder || entry.Validated {

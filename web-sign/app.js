@@ -73,8 +73,8 @@ const CONFIG = {
       "Fingerspelling #L (page not public) and #R (gloss does not exist) are not documented — L/R render only as borrowed French-tradition/ASL fallback letters, with a warning, until NGT evidence confirms",
       (ctx.fallbackSigns && ctx.fallbackSigns.length
         ? ctx.fallbackSigns.join("/") +
-          " are documented gaps (no public production form yet) — they render only as borrowed ASL whole-sign fallbacks when written with the explicit marker (VANDAAG^fb:ase, NACHT^fb:ase, GAAN^fb:ase, WERKEN^fb:ase), with a warning; not documented NGT, and documenting any of them removes its fallback"
-        : "VANDAAG/NACHT/GAAN/WERKEN are documented gaps — borrowed ASL whole-sign fallbacks via ^fb:ase, not documented NGT"),
+          " are documented gaps (no public production form yet) — they render only as borrowed ASL whole-sign fallbacks when written with the explicit marker (VANDAAG^fb:ase, GAAN^fb:ase, WERKEN^fb:ase), with a warning; not documented NGT, and documenting any of them removes its fallback"
+        : "VANDAAG/GAAN/WERKEN are documented gaps — borrowed ASL whole-sign fallbacks via ^fb:ase, not documented NGT"),
       "Self-introduction pattern unattested",
       "Variant/citation forms are open for most entries — the signer shows one documented candidate, the dictionary keeps all of them",
       "Palm orientation is not encoded — #H/#N/#U differ by orientation the rig only partly shows",

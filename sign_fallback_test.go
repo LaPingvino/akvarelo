@@ -10,16 +10,16 @@ import (
 	"testing"
 )
 
-// Concept-keyed whole-sign fallback: VANDAAG/NACHT/GAAN/WERKEN are
+// Concept-keyed whole-sign fallback: VANDAAG/GAAN/WERKEN are
 // documented NGT gaps (signscore data/concepts.json); the ASL forms
-// TODAY/NIGHT/GO/WORK may stand in ONLY under the explicit written
+// TODAY/GO/WORK may stand in ONLY under the explicit written
 // opt-in ^fb:ase. Bare gloss errors, wrong donor errors, ^fb: on a
 // documented entry errors, and the fallback never counts as
-// documented (dictionary stays 72).
+// documented. (NACHT left this list 2026-12-30 when NACHT-A was
+// documented; its fallback was removed by the generator.)
 
 var ngtFallbackGaps = []struct{ gloss, concept, donorGloss string }{
 	{"VANDAAG", "today", "TODAY"},
-	{"NACHT", "night", "NIGHT"},
 	{"GAAN", "go", "GO"},
 	{"WERKEN", "work", "WORK"},
 }
@@ -42,11 +42,11 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 			letters++
 		}
 	}
-	if wholeSign != 4 || letters != 2 {
-		t.Fatalf("fallback entries: %d whole-sign, %d letters; want 4 + #L/#R", wholeSign, letters)
+	if wholeSign != 3 || letters != 2 {
+		t.Fatalf("fallback entries: %d whole-sign, %d letters; want 3 + #L/#R", wholeSign, letters)
 	}
-	if len(lex.Entries) != 81 {
-		t.Fatalf("NGT render entries = %d, want 72 documented + IX/IK/JIJ + #L/#R + 4 borrowed", len(lex.Entries))
+	if len(lex.Entries) != 86 {
+		t.Fatalf("NGT render entries = %d, want 78 documented + IX/IK/JIJ + #L/#R + 3 borrowed", len(lex.Entries))
 	}
 	for _, gap := range ngtFallbackGaps {
 		entry, ok := lex.Entries[gap.gloss]
@@ -77,10 +77,10 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 			t.Errorf("%s must say borrowed/not documented/documenting-removes in full_form, note, fallback_note: %+v", gap.gloss, entry)
 		}
 	}
-	// Documented dictionary unchanged: 72, gaps absent.
+	// Documented dictionary: 78, gaps absent.
 	if documented := documentedNGTGlosses(t); documented != nil {
-		if len(documented) != 72 {
-			t.Fatalf("documented NGT entries = %d, want 72 (fallbacks never count as documented)", len(documented))
+		if len(documented) != 78 {
+			t.Fatalf("documented NGT entries = %d, want 78 (fallbacks never count as documented)", len(documented))
 		}
 		for _, gap := range ngtFallbackGaps {
 			if documented[gap.gloss] {
@@ -102,8 +102,8 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 				}
 			}
 		}
-		if len(gaps) != 4 {
-			t.Fatalf("concepts.json dse gaps = %v, want the 4 known gaps", gaps)
+		if len(gaps) != 3 {
+			t.Fatalf("concepts.json dse gaps = %v, want the 3 known gaps", gaps)
 		}
 		for _, gap := range ngtFallbackGaps {
 			if gaps[gap.gloss] != gap.concept {
@@ -303,8 +303,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(specs) != 4 {
-		t.Fatalf("fallback specs = %+v, want 4 NGT gaps", specs)
+	if len(specs) != 3 {
+		t.Fatalf("fallback specs = %+v, want 3 NGT gaps", specs)
 	}
 	byGloss := map[string]srFallbackSpec{}
 	for _, spec := range specs {
@@ -337,8 +337,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	// is what surfaces an actually-borrowed sign).
 	beaten := []srCandidate{{Gloss: "HALLO", Score: srFallbackNativeThreshold, Token: "HALLO"}}
 	gotBeaten := srAppendFallbackCandidates(feats, beaten, specs, "dse", 10)
-	if len(gotBeaten) != 5 || gotBeaten[0].Gloss != "HALLO" || gotBeaten[0].Fallback {
-		t.Errorf("beaten native candidates = %+v, want native first then 4 borrowed", gotBeaten)
+	if len(gotBeaten) != 4 || gotBeaten[0].Gloss != "HALLO" || gotBeaten[0].Fallback {
+		t.Errorf("beaten native candidates = %+v, want native first then 3 borrowed", gotBeaten)
 	}
 	for _, c := range gotBeaten[1:] {
 		if !c.Fallback {
@@ -349,8 +349,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	weak := []srCandidate{{Gloss: "HALLO", Score: 1, Token: "HALLO"},
 		{Gloss: "JA", Score: 0.5, Token: "JA"}}
 	got := srAppendFallbackCandidates(feats, weak, specs, "dse", 10)
-	if len(got) != 6 || got[0].Gloss != "HALLO" || got[1].Gloss != "JA" {
-		t.Fatalf("weak native candidates = %+v, want 2 native then 4 borrowed", got)
+	if len(got) != 5 || got[0].Gloss != "HALLO" || got[1].Gloss != "JA" {
+		t.Fatalf("weak native candidates = %+v, want 2 native then 3 borrowed", got)
 	}
 	for _, c := range got[2:] {
 		if !c.Fallback || c.DonorLanguage != "ase" || c.Concept == "" ||
@@ -360,8 +360,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 		}
 	}
 	// No native lexicon: borrowed candidates still surface.
-	if got := srAppendFallbackCandidates(feats, nil, specs, "dse", 10); len(got) != 4 {
-		t.Errorf("no-native candidates = %+v, want 4 borrowed", got)
+	if got := srAppendFallbackCandidates(feats, nil, specs, "dse", 10); len(got) != 3 {
+		t.Errorf("no-native candidates = %+v, want 3 borrowed", got)
 	}
 	// The native scorer never offers a borrowed form as native:
 	// scoring the NGT render lexicon itself yields no gap glosses.
@@ -387,7 +387,7 @@ func TestPlaygroundFallbackWiring(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"VANDAAG^fb:ase", "NACHT^fb:ase", "GAAN^fb:ase", "WERKEN^fb:ase",
+		"VANDAAG^fb:ase", "GAAN^fb:ase", "WERKEN^fb:ase",
 		"not documented NGT", "(fallback)", "concepts.json",
 		"borrowed fallback signs", "borrowed fallback letters",
 		"Gap evidence", "Donor evidence",
