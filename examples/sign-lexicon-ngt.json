@@ -4577,10 +4577,38 @@
             "thumb": "tucked"
           },
           "left_shape": "flat",
+          "right_depth": 0.3,
+          "right_hand": [
+            368,
+            398
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
           "right_depth": 0.35,
           "right_hand": [
-            412,
-            412
+            340,
+            405
           ],
           "right_handshape": {
             "index": "extended",
@@ -4605,38 +4633,10 @@
             "thumb": "tucked"
           },
           "left_shape": "flat",
-          "right_depth": 0.45,
+          "right_depth": 0.4,
           "right_hand": [
-            430,
-            435
-          ],
-          "right_handshape": {
-            "index": "extended",
-            "middle": "extended",
-            "pinky": "extended",
-            "ring": "extended",
-            "thumb": "out"
-          },
-          "right_shape": "flat"
-        },
-        {
-          "left_depth": 0.25,
-          "left_hand": [
-            395,
-            400
-          ],
-          "left_handshape": {
-            "index": "extended",
-            "middle": "extended",
-            "pinky": "extended",
-            "ring": "extended",
-            "thumb": "tucked"
-          },
-          "left_shape": "flat",
-          "right_depth": 0.55,
-          "right_hand": [
-            412,
-            412
+            368,
+            398
           ],
           "right_handshape": {
             "index": "extended",
@@ -4662,10 +4662,10 @@
             "thumb": "tucked"
           },
           "left_shape": "flat",
-          "right_depth": 0.65,
+          "right_depth": 0.45,
           "right_hand": [
-            430,
-            435
+            340,
+            405
           ],
           "right_handshape": {
             "index": "extended",
@@ -5904,10 +5904,38 @@
             "thumb": "across"
           },
           "left_shape": "fist",
+          "right_depth": 0.3,
+          "right_hand": [
+            368,
+            398
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
           "right_depth": 0.35,
           "right_hand": [
-            412,
-            412
+            340,
+            405
           ],
           "right_handshape": {
             "index": "folded",
@@ -5932,38 +5960,10 @@
             "thumb": "across"
           },
           "left_shape": "fist",
-          "right_depth": 0.45,
+          "right_depth": 0.4,
           "right_hand": [
-            430,
-            435
-          ],
-          "right_handshape": {
-            "index": "folded",
-            "middle": "folded",
-            "pinky": "folded",
-            "ring": "folded",
-            "thumb": "touching"
-          },
-          "right_shape": "fist"
-        },
-        {
-          "left_depth": 0.25,
-          "left_hand": [
-            395,
-            400
-          ],
-          "left_handshape": {
-            "index": "folded",
-            "middle": "folded",
-            "pinky": "folded",
-            "ring": "folded",
-            "thumb": "across"
-          },
-          "left_shape": "fist",
-          "right_depth": 0.55,
-          "right_hand": [
-            412,
-            412
+            368,
+            398
           ],
           "right_handshape": {
             "index": "folded",
@@ -5989,10 +5989,10 @@
             "thumb": "across"
           },
           "left_shape": "fist",
-          "right_depth": 0.65,
+          "right_depth": 0.45,
           "right_hand": [
-            430,
-            435
+            340,
+            405
           ],
           "right_handshape": {
             "index": "folded",

@@ -141,3 +141,22 @@ func TestASLSampleAndDigitGlosses(t *testing.T) {
 		}
 	}
 }
+
+// Generic displacement (movement coded, no second location) points
+// toward the midline, calibrated against 3D-LEX + StudioGalt mocap
+// 2026-12-30 (measured side 46%/38% vs down 25%/14% for that
+// subset; see signscore docs/gaps.md). 9-OCLOCK is such an entry:
+// right hand must travel leftward more than downward.
+func TestASLGenericDisplacementTowardMidline(t *testing.T) {
+	lex := loadASLRenderLexicon(t)
+	entry, ok := lex.Entries["9-OCLOCK"]
+	if !ok || len(entry.Poses) < 2 {
+		t.Fatalf("9-OCLOCK render entry missing or single pose")
+	}
+	a, b := entry.Poses[0], entry.Poses[len(entry.Poses)-1]
+	dx := b.RightHand[0] - a.RightHand[0]
+	dy := b.RightHand[1] - a.RightHand[1]
+	if dx >= -40 || dy > -dx {
+		t.Errorf("9-OCLOCK displacement dx=%.0f dy=%.0f, want toward midline (dx<=-40, |dx|>dy)", dx, dy)
+	}
+}

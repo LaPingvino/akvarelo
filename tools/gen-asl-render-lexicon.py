@@ -18,6 +18,11 @@ Mapping tables below are a SCHEMATIC APPROXIMATION for display:
   the label table (several labels collapse onto one rig shape);
 - minor locations map to schematic signing-space anchors;
 - movement type + second minor location give the pose path;
+  where no second location is coded, the generic displacement is
+  toward the midline (calibrated 2026-12-30: measured direction
+  for that subset is side 46% / down 25% in 3D-LEX mocap and
+  side 38% / down 14% in StudioGalt mocap, side movement toward
+  midline 31/35; tools/calibrate-3dlex.py, calibrate-studiogalt.py);
   repetition repeats the path; contact sets contact/depth;
   ulnar rotation / flexion change / spread change animate the
   corresponding channel;
@@ -256,7 +261,7 @@ def derive(gloss, entry):
     if end_loc and end_loc in LOC:
         end, edepth = LOC[end_loc]
     elif phon.get("move") in ("Straight", "Curved", "Other"):
-        end, edepth = [start[0] + 35, start[1] + 45], min(0.9, sdepth + 0.4)
+        end, edepth = [start[0] - 55, start[1] + 15], min(0.9, sdepth + 0.2)
     else:
         end, edepth = start, sdepth
     pts = path_points(start, end, phon.get("move", "None"))
