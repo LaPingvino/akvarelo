@@ -141,7 +141,8 @@ const CONFIG = {
 let engines = [], engine = null, renderLexText = "", renderLex = null, lookupLex = null, selectedGloss = null;
 let concepts = null; // signscore data/concepts.json, shipped as concepts.json
 let evalResult = null, elapsed = 0, playing = false, lastFrame = 0;
-let signerStyle = "default"; // presentation only; see signstyle.go
+let signerStyle = "default";
+let autoplay = false; // hero sample; any manual control turns it off // presentation only; see signstyle.go
 
 async function fetchText(url) {
   const r = await fetch(url);
@@ -167,16 +168,28 @@ function showMessages(res) {
   const placeholder = warnings.filter((w) => w.endsWith(": placeholder movement"))
     .map((w) => w.slice(0, -": placeholder movement".length));
   const rest = warnings.filter((w) => !w.endsWith(": placeholder movement"));
+  // Honesty without the wall: one summary line, details on demand.
+  // A maintainer's first ten seconds should show the signer, not
+  // twelve identical warning boxes -- but nothing is hidden either.
+  const notes = [];
   if (placeholder.length) {
-    const d = document.createElement("div");
-    d.className = "warning";
-    d.textContent = "⚠ placeholder movement (not validated forms): " + placeholder.join(", ");
-    box.appendChild(d);
+    notes.push("Placeholder movement (schematic, not validated forms): " +
+      placeholder.join(", "));
   }
-  for (const w of rest) {
-    const d = document.createElement("div");
-    d.className = "warning";
-    d.textContent = "⚠ " + w;
+  notes.push(...rest);
+  if (notes.length) {
+    const d = document.createElement("details");
+    d.className = "notes";
+    const sum = document.createElement("summary");
+    sum.textContent = "⚠ " + notes.length + " honesty note" +
+      (notes.length === 1 ? "" : "s") + " — placeholder forms, unvalidated scopes";
+    d.appendChild(sum);
+    for (const w of notes) {
+      const item = document.createElement("div");
+      item.className = "warning";
+      item.textContent = "⚠ " + w;
+      d.appendChild(item);
+    }
     box.appendChild(d);
   }
 }
@@ -225,7 +238,10 @@ function tick(ts) {
   if (!playing || !evalResult) return;
   if (lastFrame) {
     elapsed += (ts - lastFrame) / 1000;
-    if (elapsed >= evalResult.duration) { elapsed = evalResult.duration; playing = false; $("play").textContent = "▶ Play"; }
+    if (elapsed >= evalResult.duration) {
+      if (autoplay) { elapsed = 0; } // hero sample loops until the visitor takes over
+      else { elapsed = evalResult.duration; playing = false; $("play").textContent = "▶ Play"; }
+    }
     draw();
   }
   lastFrame = ts;
@@ -382,7 +398,12 @@ function renderDict() {
   for (const k of fallbackSigns) {
     items.push({ gloss: k, entry: renderLex.entries[k], fallback: true });
   }
-  items.sort((a, b) => (a.gloss < b.gloss ? -1 : a.gloss > b.gloss ? 1 : 0));
+  // Exact gloss first, then prefix, then note/candidate matches:
+  // searching HALLO must not lead with DRINKEN because its note
+  // mentions hallo.
+  const rank = (g) => !q ? 0 : g === q ? 0 : g.startsWith(q) ? 1 : 2;
+  items.sort((a, b) => rank(a.gloss) - rank(b.gloss) ||
+    (a.gloss < b.gloss ? -1 : a.gloss > b.gloss ? 1 : 0));
   for (const item of items) {
     const k = item.gloss;
     if (q && !entrySearchText(k, item.entry).includes(q)) continue;
@@ -612,6 +633,9 @@ function renderGaps() {
 
 async function selectEngine(code) {
   engine = engines.find((e) => e.code === code);
+  for (const b of document.querySelectorAll("#langcards button")) {
+    b.setAttribute("aria-pressed", b.dataset.engine === code ? "true" : "false");
+  }
   const cfg = CONFIG[code] || { demo: "", render: "", lookup: "", gaps: [] };
   $("enginestatus").innerHTML =
     "<strong>" + esc(engine.acronym) + "</strong> · " + esc(engine.name) +
@@ -687,11 +711,67 @@ async function boot() {
     history.replaceState(null, "", "#" + base + (signerStyle !== "default" ? "&style=" + signerStyle : ""));
     draw();
   };
-  $("text").addEventListener("input", () => { playing = false; $("play").textContent = "▶ Play"; evaluate(); });
+  // Hero counts + language cards from counts.json (generated at
+  // build time from the shipped lexica, so they cannot drift from
+  // the dictionaries below). Credits name the source per language.
+  const CREDITS = {
+    dse: "Global Signbank NGT, CC BY 4.0",
+    ase: "ASL-LEX 2.0, CC BY-NC adopted",
+    gsg: "SignDict, per-video CC, linked",
+    sgnu: "relo-signuno, GPL-2.0 carve-out",
+    lpsl: "luka pona dictionary, CC BY-SA",
+    swl: "21,690 published; licence unconfirmed — ask-first",
+    ils: "no open IS dictionary — borrowed forms only",
+    bfi: "awaiting signer authorship",
+    sfb: "awaiting signer authorship",
+    psr: "ask-first sources",
+    bzs: "ask-first sources",
+  };
+  let counts = {};
+  try { counts = JSON.parse(await fetchText("counts.json")); } catch (e) { counts = {}; }
+  const fileFor = (code) => ((CONFIG[code] || {}).lookup || "")
+    .replace("lexicon/signscore-", "").replace(".json", "");
+  const total = Object.values(counts).reduce((a, c) => a + (c.documented || 0), 0);
+  const totalVal = Object.values(counts).reduce((a, c) => a + (c.validated || 0), 0);
+  if (total) {
+    $("herocounts").innerHTML =
+      "<span><b>" + total.toLocaleString("en") + "</b>documented entries</span>" +
+      "<span><b>" + totalVal + "</b>signer-validated (honest zero)</span>" +
+      "<span><b>" + engines.length + "</b>language engines</span>" +
+      "<span><b>every entry</b>source + licence + provenance</span>";
+  }
+  const cards = $("langcards");
+  for (const e of engines) {
+    const c = counts[fileFor(e.code)] || {};
+    const b = document.createElement("button");
+    b.dataset.engine = e.code;
+    b.setAttribute("aria-pressed", "false");
+    b.innerHTML = "<span class='n'>" + esc(e.acronym) + " · " +
+      (c.documented ? c.documented.toLocaleString("en") : "0") + "</span> " +
+      esc(e.name) + "<span class='credit'>" + esc(CREDITS[e.code] || "") + "</span>";
+    b.onclick = async () => {
+      autoplay = false; sel.value = e.code;
+      await selectEngine(e.code);
+      document.querySelector("main").scrollIntoView({ behavior: "smooth" });
+    };
+    cards.appendChild(b);
+  }
+  const watch = async (code) => {
+    sel.value = code;
+    await selectEngine(code);
+    autoplay = true; playing = true; elapsed = 0; lastFrame = 0;
+    $("play").textContent = "⏸ Pause";
+    requestAnimationFrame(tick);
+    $("signersection").scrollIntoView({ behavior: "smooth" });
+  };
+  $("sample-ngt").onclick = () => watch("dse");
+  $("sample-asl").onclick = () => watch("ase");
+  $("text").addEventListener("input", () => { autoplay = false; playing = false; $("play").textContent = "▶ Play"; evaluate(); });
   $("hints").addEventListener("change", draw);
   $("dictsearch").addEventListener("input", renderDict);
   $("play").onclick = () => {
     if (!evalResult) return;
+    autoplay = false;
     playing = !playing;
     if (elapsed >= evalResult.duration) elapsed = 0;
     lastFrame = 0;
@@ -704,9 +784,17 @@ async function boot() {
   // engine (and dictionary entry), e.g. #ase:WATER, #dse:GEVEN.
   const hash = decodeURIComponent(location.hash.replace(/^#/, "")).split("&")[0];
   const [hashCode, hashGloss] = hash.split(":");
-  const initial = engines.some((e) => e.code === hashCode) ? hashCode : "lpsl";
+  const initial = engines.some((e) => e.code === hashCode) ? hashCode : "dse";
   sel.value = initial;
   await selectEngine(initial);
+  // Plain landing (no deep link): the NGT sample signs itself, so
+  // the first thing a visitor sees is signing, not a form. Reduced
+  // motion preference is respected; any control stops the loop.
+  if (!hash && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    autoplay = true; playing = true; lastFrame = 0;
+    $("play").textContent = "⏸ Pause";
+    requestAnimationFrame(tick);
+  }
   if (hashGloss && lookupLex && lookupLex.entries[hashGloss]) {
     $("dictsearch").value = hashGloss;
     renderDict();

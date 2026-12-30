@@ -364,7 +364,8 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 		t.Fatalf("open should show five knuckles")
 	}
 	// Left hand mirrors, keeping the thumb on the inner side.
-	if svg := handSVG(100, 100, "open", -1, 0); !strings.Contains(svg, "scale(-1.22 1.22)") {
+	// scale = 1.22 rig x 1.28 default hand scale, mirrored negative
+	if svg := handSVG(100, 100, "open", -1, 0); !strings.Contains(svg, "scale(-1.56 1.56)") {
 		t.Fatalf("left hand not mirrored: %s", svg)
 	}
 }
@@ -470,18 +471,18 @@ func TestAvatarAdjustsToSigningSpace(t *testing.T) {
 	if turnedRight.HeadWidthScale >= 1 || turnedRight.HeadCentre.x <= neutral.HeadCentre.x {
 		t.Fatalf("turned head should foreshorten and move: width %v x %v", turnedRight.HeadWidthScale, turnedRight.HeadCentre.x)
 	}
-	// Recessed composition: the avatar sits back behind the space,
-	// not filling the front plane. Head is smaller than life-size,
-	// shoulders project high/narrow, and a foreground hand at the
-	// same gloss y projects far lower and larger than the body.
-	// Reverting to the flat front avatar fails all of these.
-	if neutral.HeadScale >= 0.9 {
-		t.Fatalf("recessed head scale = %v, want < 0.9", neutral.HeadScale)
+	// Showcase composition (2026-12-30): signer fills the frame --
+	// face near life-size so non-manuals read, shoulders wide --
+	// while depth projection still separates foreground hands from
+	// the body plane. Reverting to the recessed wireframe-box
+	// composition fails the head/shoulder checks.
+	if neutral.HeadScale < 0.9 || neutral.HeadScale > 1.05 {
+		t.Fatalf("head scale = %v, want ~0.97 (face fills frame)", neutral.HeadScale)
 	}
 	lsx, lsy, _ := projectSign(neutral.LeftShoulder)
 	rsx, _, _ := projectSign(neutral.RightShoulder)
-	if lsy > 370 || rsx-lsx > 150 {
-		t.Fatalf("shoulders should project recessed/high/narrow: y=%v width=%v", lsy, rsx-lsx)
+	if lsy > 380 || rsx-lsx < 140 {
+		t.Fatalf("shoulders should project wide: y=%v width=%v", lsy, rsx-lsx)
 	}
 	_, bodyY, bodyScale := projectSign(signPoint3{320, 390, -0.45})
 	_, foreY, foreScale := projectSign(signPoint3{320, 390, 0.65})

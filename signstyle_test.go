@@ -15,7 +15,7 @@ import (
 // palette, fails here.
 func TestSignerStylesEnumerateAndRender(t *testing.T) {
 	want := []string{"default", "high-contrast", "big-hands", "silhouette",
-		"line", "blueprint", "night", "robot"}
+		"line", "night", "robot"} // blueprint pruned: palette swap only
 	got := signStyleNames()
 	if strings.Join(got, ",") != strings.Join(want, ",") {
 		t.Fatalf("styles %v, want %v", got, want)
@@ -170,5 +170,20 @@ func TestSignerStyleNotInTextOutputs(t *testing.T) {
 	}
 	if strings.Contains(string(tl), "robot") || strings.Contains(string(tl), `"style"`) {
 		t.Fatalf("style leaked into timeline:\n%s", tl)
+	}
+}
+
+// Between signs hands travel in an arc, not a straight slide
+// through the torso: the blend midpoint sits above the chord.
+func TestBlendPoseArcs(t *testing.T) {
+	a := signPose{LeftHand: [2]float64{235, 455}, RightHand: [2]float64{405, 455}}
+	b := signPose{LeftHand: [2]float64{235, 455}, RightHand: [2]float64{405, 455}}
+	mid := blendPose(a, b, 0.5)
+	if mid.RightHand[1] >= 455 || mid.LeftHand[1] >= 455 {
+		t.Fatalf("blend midpoint y=%.1f/%.1f, want arc lift above 455",
+			mid.LeftHand[1], mid.RightHand[1])
+	}
+	if end := blendPose(a, b, 1); end.RightHand[1] != 455 {
+		t.Fatalf("blend end y=%.1f, want exact target 455", end.RightHand[1])
 	}
 }

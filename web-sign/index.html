@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SignScore playground — elevated gloss, per-language engines</title>
+<title>SignScore — a writing system for sign languages</title>
 <style>
   :root { --ink:#263238; --paper:#f7f3ea; --accent:#9b7b4f; --bad:#b35c00; --ok:#1d5fa8; }
   * { box-sizing: border-box; }
@@ -11,17 +11,19 @@
   header { padding: 18px 22px 6px; }
   header h1 { margin:0 0 4px; font-size: 26px; }
   header p { margin: 2px 0; max-width: 75ch; }
-  main { display:grid; grid-template-columns: minmax(320px, 460px) minmax(320px, 640px); gap:18px; padding: 14px 22px; align-items:start; }
+  main { display:grid; grid-template-columns: minmax(340px, 660px) minmax(320px, 480px); gap:18px; padding: 14px 22px; align-items:start; }
   @media (max-width: 900px) {
     main { grid-template-columns: 1fr; }
     /* Phone: signer right after the gloss editor, before gaps and
        dictionary -- watching the sign is the point of the page. */
     main > div { display: contents; }
-    #enginesection { order: 1; }
-    #signersection { order: 2; }
+    #signersection { order: 1; }
+    #enginesection { order: 2; }
     #gaps { order: 3; }
     #dictsection { order: 4; }
   }
+  main > div:first-child { order: 2; }
+  main > div:last-child { order: 1; }
   section { background:#fff; border:1px solid #ddd3bd; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
   section h2 { margin:0 0 8px; font-size:18px; }
   select, textarea, input[type=search] { width:100%; padding:8px; font-size:15px; border:1px solid #bbb; border-radius:8px; }
@@ -58,6 +60,26 @@
   .counters { display:flex; gap:14px; flex-wrap:wrap; font-size:15px; }
   .counters b { font-size:20px; }
   footer { padding: 0 22px 22px; font-size:14px; }
+  .hero { padding: 16px 22px 2px; max-width: 1180px; }
+  .hero h1 { font-size: 30px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .hero .lede { font-size: 16.5px; max-width: 68ch; margin: 0 0 10px; }
+  .counts { display:flex; gap:10px; flex-wrap:wrap; margin: 12px 0; }
+  .counts span { background:#fff; border:1px solid #ddd3bd; border-radius:10px; padding:5px 12px; font-size:13px; }
+  .counts b { font-size:20px; display:inline; margin-right:6px; }
+  .langcards { display:flex; gap:8px; flex-wrap:wrap; margin: 10px 0 4px; }
+  .langcards button { text-align:left; line-height:1.3; padding:6px 10px; font-size:13.5px; }
+  .langcards button[aria-pressed=true] { background:var(--accent); color:#fff; }
+  .langcards .n { font-weight:700; font-size:15px; }
+  .langcards .credit { display:block; font-size:11.5px; opacity:0.85; }
+  .maintainer { font-size:14px; margin: 8px 0 0; }
+  details.notes { font-size:14px; margin-top:8px; }
+  @media (max-width: 900px) {
+    .counts { display:grid; grid-template-columns:1fr 1fr; }
+    .langcards { flex-wrap:nowrap; overflow-x:auto; padding-bottom:6px; }
+    .langcards button { flex:0 0 auto; }
+    .hero .lede { font-size:15.5px; }
+  }
+  details.notes summary { cursor:pointer; font-weight:600; }
   a { color: var(--accent); }
   /* Dark page: same layout, dark paper. Signer styles carry their
      own backgrounds, so every style stays legible on either page. */
@@ -74,19 +96,22 @@
     #dictlist button.selected { background:#33302a; }
     .candsource { color:#b0a58c; }
     a { color:#82b1ff; }
+    .counts span { background:#1f222a; border-color:#3a3f4a; }
+    .langcards button[aria-pressed=true] { background:var(--accent); color:#16181d; }
   }
 </style>
 </head>
 <body>
-<header>
-  <h1>SignScore playground</h1>
-  <p><strong>SignScore is a writing system</strong> — elevated gloss as orthography, the stable
-  text intermediate a video-to-text / text-to-video pipeline passes through. Pick a language
-  engine, edit the gloss line, watch the schematic signer. Every form here is a
-  <em>placeholder</em> until a signer validates it; the engine refuses unknown glosses rather
-  than inventing a sign.</p>
-  <p>Format, data and gaps: <a href="https://github.com/LaPingvino/signscore">github.com/LaPingvino/signscore</a> ·
-  Engine and renderer: <a href="https://github.com/LaPingvino/akvarelo">github.com/LaPingvino/akvarelo</a></p>
+<header class="hero">
+  <h1>SignScore</h1>
+  <p class="lede"><strong>A writing system for sign languages</strong> — elevated gloss as
+  orthography: one flowing text line a signer can read, a video-to-text system can write,
+  and a text-to-sign system can sign back. Watch it sign, then edit the line.</p>
+  <div class="counts" id="herocounts" aria-label="Documented entries"></div>
+  <div class="row">
+    <button id="sample-ngt" class="primary">▶ Watch: NGT sample</button>
+    <button id="sample-asl">▶ Watch: ASL sample</button>
+  </div>
 </header>
 <main>
   <div>
@@ -106,7 +131,7 @@
       <div id="messages"></div>
     </section>
     <section id="gaps">
-      <h2>Missing things — signer baiting 🎣</h2>
+      <h2>Gaps, counted — signer baiting 🎣</h2>
       <p><em>Signer baiting</em> (after WikiTree's “cousin baiting” in genealogy: leaving a
       profile visibly incomplete so the cousins who can complete it trip over it): the gaps
       below are shown on purpose. Each one is an entry a signer can author or validate.</p>
@@ -121,8 +146,8 @@
         <label for="signerstyle">Signer style</label>
         <select id="signerstyle" style="width:auto;flex:1"></select>
       </div>
-      <p class="status">Same signs, wildly different signer — pick whatever reads best.
-      Style is presentation only; it never changes the gloss or the form.</p>
+      <p class="status">Styles differ where reading differs: hand size, contrast,
+      silhouette, skeleton. Presentation only — gloss and form never change.</p>
       <div id="stage"></div>
       <p id="caption"></p>
     </section>
@@ -135,6 +160,16 @@
     </section>
   </div>
 </main>
+<section style="margin:0 22px 18px"><h2>Languages — documented, credited, gaps counted</h2>
+  <div class="langcards" id="langcards" aria-label="Languages"></div>
+  <p class="maintainer">For dictionary maintainers: every entry carries its source, licence
+  and provenance — click any dictionary entry to see exactly what is held and what is not.
+  Nothing is marked signer-validated on a machine's say-so; gaps are counted, not hidden.
+  <a href="languages/ngt.html">NGT page</a> · <a href="languages/sts.html">STS page</a> ·
+  <a href="docs/roadmap.html">roadmap</a> · <a href="licensing.html">licensing</a> ·
+  <a href="https://github.com/LaPingvino/signscore">data repo</a> ·
+  <a href="https://github.com/LaPingvino/akvarelo">engine repo</a></p>
+</section>
 <footer>
   <p>Everything runs in your browser (the akvarelo sign core, compiled to WebAssembly).
   Schematic avatar: movements are placeholders, <strong>not</strong> the named language's real

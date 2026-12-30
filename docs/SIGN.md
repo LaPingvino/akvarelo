@@ -101,11 +101,16 @@ sign.
 signer-style picker choose how the schematic signer is drawn, for
 readers who find the default avatar hard to read: `default`,
 `high-contrast` (black/white/yellow, thick outlines), `big-hands`
-(hands 1.6x, body muted), `silhouette` (dark figure, light hands
-and face features), `line` (thin line figure, joint dots),
-`blueprint` (blue/white), `night` (dark frame, light figure) and
-`robot` (squared head, visor, antenna, segmented arms, orange
-hands). Styles parameterise the one renderer (`signstyle.go`:
+(hands ~1.45x the default's already-large hands, body muted),
+`silhouette` (dark figure, light hands and face features), `line`
+(thin line figure, joint dots), `night` (dark frame, light figure)
+and `robot` (squared head, visor, antenna, segmented arms, orange
+hands; last in the picker, as fun). Styles must differ where
+reading differs — hand size, contrast, silhouette, skeleton;
+`blueprint` was pruned 2026-12-30 as a palette swap over the same
+avatar. The default itself carries the showcase proportions: large
+separated fingers, eye whites so gaze reads, no perspective-box
+grid competing with the signer. Styles parameterise the one renderer (`signstyle.go`:
 palette, outline weight, hand/arm scale, head/torso mode); pose
 logic is never forked. Every style keeps brow/eyes/gaze/mouth
 visible against the face, hands contrasting with torso and

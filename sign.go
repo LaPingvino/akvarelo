@@ -1077,7 +1077,7 @@ func avatarBodyForPose(pose signPose) signAvatarBody {
 
 	centreX := 320 + yaw*16 + (cx-320)*0.045
 	shoulderY := 348 + lean*34 + pitch*7
-	halfWidth := 78 * (1 - math.Abs(yaw)*0.11 + lean*0.05)
+	halfWidth := 88 * (1 - math.Abs(yaw)*0.11 + lean*0.05)
 	// Turning toward screen-right (yaw>0): the screen-left shoulder
 	// comes toward the viewer, the screen-right shoulder goes back.
 	// Each shoulder is additionally pulled by its own hand's reach.
@@ -1095,11 +1095,11 @@ func avatarBodyForPose(pose signPose) signAvatarBody {
 	return signAvatarBody{
 		Lean: lean, Yaw: yaw, Pitch: pitch,
 		LeftShoulder: left, RightShoulder: right,
-		LeftWaist:      signPoint3{225 + waistShift, 645, -0.55 + lean*0.10},
-		RightWaist:     signPoint3{415 + waistShift, 645, -0.55 + lean*0.10},
+		LeftWaist:      signPoint3{212 + waistShift, 645, -0.55 + lean*0.10},
+		RightWaist:     signPoint3{428 + waistShift, 645, -0.55 + lean*0.10},
 		NeckBase:       signPoint3{centreX, 355 + lean*22 + pitch*6, -0.32 + lean*0.34},
 		HeadCentre:     signPoint3{320 + yaw*24 + (cx-320)*0.05, 230 + lean*30 + pitch*9, -0.45 + lean*0.38},
-		HeadScale:      0.84 + lean*0.10, // recessed: even leaning in, the head stays behind the hands
+		HeadScale:      0.97 + lean*0.08, // face fills the frame: non-manuals are grammar, not garnish
 		HeadWidthScale: 1 - math.Abs(yaw)*0.09,
 	}
 }
@@ -1517,35 +1517,25 @@ func signingSpaceSVG() string {
 }
 
 func signingSpaceSVGStyled(st signStyle) string {
-	var b strings.Builder
-	b.WriteString(`<g data-signing-space="tilted-plane" data-camera="recessed-avatar">`)
-	// Back wall (body plane) and side walls converging to it.
-	fmt.Fprintf(&b, `<rect x="205" y="100" width="230" height="255" fill="%s" fill-opacity="0.07"/>`, st.Space)
-	fmt.Fprintf(&b, `<path d="M205 100 L35 562 M435 100 L605 562 M205 355 L35 562 M435 355 L605 562" fill="none" stroke="%s" stroke-width="2" opacity="0.20"/>`, st.Space)
-	fmt.Fprintf(&b, `<polygon points="205,355 435,355 605,562 35,562" fill="%s" fill-opacity="0.10"/>`, st.Space)
-	for _, t := range []struct{ y, half, op float64 }{
-		{355, 115, .30}, {405, 155, .20}, {460, 200, .20}, {515, 245, .20}, {562, 285, .34},
-	} {
-		fmt.Fprintf(&b, `<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" stroke="%s" stroke-width="2" opacity="%.2f"/>`, 320-t.half, t.y, 320+t.half, t.y, st.Space, t.op)
-	}
-	for _, x := range []float64{-285, -145, 0, 145, 285} {
-		fmt.Fprintf(&b, `<line x1="%.0f" y1="355" x2="%.0f" y2="562" stroke="%s" stroke-width="2" opacity="0.16"/>`, 320+x*115/285, 320+x, st.Space)
-	}
-	b.WriteString(`</g>`)
-	return b.String()
+	// Showcase polish 2026-12-30: the perspective box (walls, floor
+	// grid) made the signer look small inside a wireframe room and
+	// read as a checkered shirt over the waist. What matters is the
+	// signer, hands and face; depth is carried by hand size, shadow
+	// and locus markers. So: one soft ground ellipse and a faint
+	// horizon arc, nothing else competing with the signing.
+	return fmt.Sprintf(`<g data-signing-space="tilted-plane" data-camera="recessed-avatar"><ellipse cx="320" cy="540" rx="255" ry="46" fill="%s" fill-opacity="0.16"/><path d="M70 540 Q320 492 570 540" fill="none" stroke="%s" stroke-width="2" opacity="0.22"/></g>`,
+		st.SpaceFront, st.Space)
 }
 
-// signingSpaceFrontSVG is the foreground floor drawn *in front of*
-// the waist: translucent fill plus the near grid, so the torso
-// visibly sits behind the signing space and the hands/arms emerge
-// over it. The grid over the chest read as a checkered shirt; the
-// grid over the waist reads as depth, which is the point.
+// signingSpaceFrontSVG kept as a no-op layer: the foreground floor
+// grid over the waist is gone (see above); the function remains so
+// frame composition order is unchanged.
 func signingSpaceFrontSVG() string {
 	return signingSpaceFrontSVGStyled(styleOrDefault(""))
 }
 
 func signingSpaceFrontSVGStyled(st signStyle) string {
-	return fmt.Sprintf(`<g data-signing-space="front-edge" fill="none" stroke="%s" stroke-width="2.5"><polygon points="135,462 505,462 605,562 35,562" fill="%s" fill-opacity="0.22" stroke="none"/><path d="M135 462 L35 562 L605 562 L505 462" opacity="0.45"/><path d="M120 460 L520 460 M75 515 L565 515" stroke-width="2" opacity="0.28"/></g>`, st.Space, st.SpaceFront)
+	return fmt.Sprintf(`<g data-signing-space="front-edge"></g>`)
 }
 
 type signSegment struct {
@@ -1643,8 +1633,11 @@ func signSegments(u signUtterance, lex signLexicon) []signSegment {
 func blendPose(a, b signPose, k float64) signPose {
 	k = smooth(math.Max(0, math.Min(1, k)))
 	p := b
-	p.LeftHand = [2]float64{lerp(a.LeftHand[0], b.LeftHand[0], k), lerp(a.LeftHand[1], b.LeftHand[1], k)}
-	p.RightHand = [2]float64{lerp(a.RightHand[0], b.RightHand[0], k), lerp(a.RightHand[1], b.RightHand[1], k)}
+	// Hands travel in a slight arc between signs, as hands do;
+	// a straight-line slide reads as teleporting through the torso.
+	lift := math.Sin(k*math.Pi) * 14
+	p.LeftHand = [2]float64{lerp(a.LeftHand[0], b.LeftHand[0], k), lerp(a.LeftHand[1], b.LeftHand[1], k) - lift}
+	p.RightHand = [2]float64{lerp(a.RightHand[0], b.RightHand[0], k), lerp(a.RightHand[1], b.RightHand[1], k) - lift}
 	p.LeftDepth = lerp(a.LeftDepth, b.LeftDepth, k)
 	p.RightDepth = lerp(a.RightDepth, b.RightDepth, k)
 	p.HeadTilt = lerp(a.HeadTilt, b.HeadTilt, k)
@@ -1733,7 +1726,7 @@ func poseAtTime(u signUtterance, lex signLexicon, elapsed float64) (signPose, si
 	seg := segs[idx]
 	f := (elapsed - seg.start) / seg.dur
 	pose := segmentPose(u, seg, f)
-	const fade = 0.14
+	const fade = 0.18
 	if idx > 0 && elapsed-seg.start < fade {
 		prev := segmentPose(u, segs[idx-1], 1)
 		pose = blendPose(prev, pose, (elapsed-seg.start)/fade)
@@ -2025,7 +2018,7 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 		hintSVG = signHintSVGStyled(signHintAt(u, lex, elapsed), st)
 	}
 	headSVG := signHeadSVG(st, pose, body, headDX, headDY, browY, browTilt, gazeX, gazeY, eyelidSVG, mouth)
-	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" data-style="%s">
+	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="550" height="570" viewBox="45 70 550 570" data-style="%s">
 <rect width="640" height="640" fill="%s"/>
 %s
 %s

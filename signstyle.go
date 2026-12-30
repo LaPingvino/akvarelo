@@ -107,7 +107,7 @@ func signStyles() []signStyle {
 		HintTileBG: "#263238", HintTileInk: "#ffffff", HintProgress: "#263238",
 		HintPillBG: "#ffffff", HintPillInk: "#263238",
 		HintStroke: "#9b7b4f", HintFallbackStroke: "#b26a00",
-		OutlineScale: 1, HandScale: 1, ArmScale: 1,
+		OutlineScale: 1, HandScale: 1.28, ArmScale: 1.05,
 	}
 	highContrast := def
 	highContrast.Name, highContrast.Label = "high-contrast", "High contrast"
@@ -125,7 +125,7 @@ func signStyles() []signStyle {
 	highContrast.Contact = "#e65100"
 	highContrast.HintTileBG, highContrast.HintTileInk = "#000000", "#ffd400"
 	highContrast.HintPillBG, highContrast.HintPillInk, highContrast.HintStroke = "#ffffff", "#000000", "#000000"
-	highContrast.OutlineScale, highContrast.HandScale = 1.7, 1.12
+	highContrast.OutlineScale, highContrast.HandScale = 1.7, 1.42
 
 	bigHands := def
 	bigHands.Name, bigHands.Label = "big-hands", "Big hands"
@@ -133,7 +133,7 @@ func signStyles() []signStyle {
 	bigHands.Face, bigHands.Hair, bigHands.Neck = "#f6d7b8", "#90a4ae", "#eec39a"
 	bigHands.Torso, bigHands.TorsoShade, bigHands.Chest = "#cfd8dc", "#b0bec5", "#e3e8ea"
 	bigHands.Seam, bigHands.Arm = "#90a4ae", "#b0bec5"
-	bigHands.HandScale, bigHands.ArmScale, bigHands.OutlineScale = 1.6, 0.8, 1.15
+	bigHands.HandScale, bigHands.ArmScale, bigHands.OutlineScale = 1.85, 0.8, 1.15
 
 	silhouette := def
 	silhouette.Name, silhouette.Label, silhouette.Mode = "silhouette", "Silhouette", "silhouette"
@@ -149,7 +149,7 @@ func signStyles() []signStyle {
 	silhouette.CaptionBG, silhouette.CaptionInk, silhouette.SubInk = "#14181c", "#f7f3ea", "#4a4234"
 	silhouette.LocusStroke, silhouette.LocusInk = "#e65100", "#e65100"
 	silhouette.Contact = "#e65100"
-	silhouette.HandScale = 1.08
+	silhouette.HandScale = 1.34
 
 	line := def
 	line.Name, line.Label, line.Mode = "line", "Line figure", "line"
@@ -165,25 +165,7 @@ func signStyles() []signStyle {
 	line.CaptionBG, line.CaptionInk, line.SubInk = "#ffffff", "#1a1a1a", "#616161"
 	line.LocusStroke, line.LocusInk = "#1d5fa8", "#1d5fa8"
 	line.Contact = "#e65100"
-	line.OutlineScale, line.HandScale, line.ArmScale = 0.8, 1.05, 0.42
-
-	blueprint := def
-	blueprint.Name, blueprint.Label = "blueprint", "Blueprint"
-	blueprint.BG, blueprint.Space, blueprint.SpaceFront, blueprint.Shadow = "#0b3d91", "#ffffff", "#1565c0", "#ffffff"
-	blueprint.Ink = "#ffffff"
-	blueprint.Skin, blueprint.SkinShade = "#64b5f6", "#42a5f5"
-	blueprint.Crease, blueprint.Crease2, blueprint.FoldShade = "#ffffff", "#bbdefb", "#1565c0"
-	blueprint.Nail, blueprint.NailStroke = "#e3f2fd", "#ffffff"
-	blueprint.Face, blueprint.Hair, blueprint.Feature = "#1565c0", "#ffffff", "#ffffff"
-	blueprint.MouthFill, blueprint.Teeth, blueprint.Neck = "#ffffff", "#ffffff", "#1565c0"
-	blueprint.Torso, blueprint.TorsoShade, blueprint.Chest = "#0d47a1", "#082f66", "#1565c0"
-	blueprint.Seam, blueprint.Arm, blueprint.ArmOutline = "#ffffff", "#1565c0", "#ffffff"
-	blueprint.CaptionBG, blueprint.CaptionInk, blueprint.SubInk = "#ffffff", "#0b3d91", "#ffffff"
-	blueprint.LocusFill, blueprint.LocusStroke, blueprint.LocusInk = "#0b3d91", "#ffffff", "#ffffff"
-	blueprint.Contact = "#ffb300"
-	blueprint.HintTileBG, blueprint.HintTileInk, blueprint.HintProgress = "#ffffff", "#0b3d91", "#ffffff"
-	blueprint.HintPillBG, blueprint.HintPillInk, blueprint.HintStroke = "#0b3d91", "#ffffff", "#ffffff"
-	blueprint.HintFallbackStroke = "#ffb300"
+	line.OutlineScale, line.HandScale, line.ArmScale = 0.8, 1.32, 0.42
 
 	night := def
 	night.Name, night.Label = "night", "Night"
@@ -200,7 +182,7 @@ func signStyles() []signStyle {
 	night.HintPillBG, night.HintPillInk, night.HintStroke = "#263238", "#ffffff", "#90a4ae"
 
 	robot := def
-	robot.Name, robot.Label, robot.Mode = "robot", "Robot", "robot"
+	robot.Name, robot.Label, robot.Mode = "robot", "Robot (fun)", "robot"
 	robot.BG, robot.Space, robot.SpaceFront = "#e8eef2", "#78909c", "#d7e3ea"
 	robot.Ink = "#263238"
 	robot.Skin, robot.SkinShade = "#ffb74d", "#fb8c00"
@@ -214,9 +196,12 @@ func signStyles() []signStyle {
 	robot.LocusStroke, robot.LocusInk = "#1d5fa8", "#1d5fa8"
 	robot.Contact = "#1d5fa8"
 	robot.HintStroke = "#607d8b"
-	robot.HandScale = 1.08
+	robot.HandScale = 1.3
 
-	return []signStyle{def, highContrast, bigHands, silhouette, line, blueprint, night, robot}
+	// Blueprint pruned 2026-12-30: a palette swap over the same
+	// avatar, differing on nothing that matters for reading a sign.
+	// Night stays (dark-room readability); robot stays last, as fun.
+	return []signStyle{def, highContrast, bigHands, silhouette, line, night, robot}
 }
 
 // signStyleNames is the inventory as names, picker order.
@@ -298,8 +283,19 @@ func signHeadSVG(st signStyle, pose signPose, body signAvatarBody, headDX, headD
 	brow := fmt.Sprintf(`<path d="M268 %.0f L302 %.0f M338 %.0f L372 %.0f" stroke="%s" stroke-width="11" stroke-linecap="round"/><path d="M268 %.0f L302 %.0f M338 %.0f L372 %.0f" stroke="%s" stroke-width="6" stroke-linecap="round"/>`,
 		browY+browTilt, browY-browTilt, browY-browTilt, browY+browTilt, browBase(st),
 		browY+browTilt, browY-browTilt, browY-browTilt, browY+browTilt, st.Feature)
-	eyes := fmt.Sprintf(`<circle cx="%.0f" cy="%.0f" r="6" fill="%s"/><circle cx="%.0f" cy="%.0f" r="6" fill="%s"/>`,
-		285+gazeX, 232+gazeY, st.Feature, 355+gazeX, 232+gazeY, st.Feature)
+	// Eye whites + larger pupils: gaze direction is grammar and
+	// must read at phone size, not as two dots. Robot keeps glowing
+	// pupils on the visor; silhouette inverts (light eyes, dark pupil).
+	eyeWhite, pupil := st.Teeth, st.Feature
+	if st.Mode == "silhouette" {
+		pupil = st.Ink
+	}
+	eyes := fmt.Sprintf(`<ellipse cx="285" cy="232" rx="14" ry="10" fill="%s"/><ellipse cx="355" cy="232" rx="14" ry="10" fill="%s"/><circle cx="%.0f" cy="%.0f" r="6.5" fill="%s"/><circle cx="%.0f" cy="%.0f" r="6.5" fill="%s"/><path data-nose="1" d="M320 240 Q326 254 318 258" fill="none" stroke="%s" stroke-width="3.5" stroke-linecap="round" opacity="0.55"/>`,
+		eyeWhite, eyeWhite, 285+gazeX, 232+gazeY, pupil, 355+gazeX, 232+gazeY, pupil, st.Feature)
+	if st.Mode == "robot" {
+		eyes = fmt.Sprintf(`<circle cx="%.0f" cy="%.0f" r="8" fill="%s"/><circle cx="%.0f" cy="%.0f" r="8" fill="%s"/>`,
+			285+gazeX, 232+gazeY, st.Feature, 355+gazeX, 232+gazeY, st.Feature)
+	}
 	var shape string
 	switch st.Mode {
 	case "robot":
@@ -312,7 +308,10 @@ func signHeadSVG(st signStyle, pose signPose, body signAvatarBody, headDX, headD
 		shape = fmt.Sprintf(`<circle cx="320" cy="245" r="82" fill="%s" stroke="%s" stroke-width="2.5"/><path d="M238 225 Q250 145 320 150 Q395 145 402 225" fill="none" stroke="%s" stroke-width="2.5"/>`,
 			st.Face, st.Ink, st.Ink)
 	default:
-		shape = fmt.Sprintf(`<circle cx="320" cy="245" r="82" fill="%s" stroke="%s" stroke-width="%.1f"/><path d="M238 225 Q250 145 320 150 Q395 145 402 225 Q360 185 320 190 Q275 185 238 225" fill="%s"/>`,
+		// Ears + a hairline, not a helmet: the old cap covered half
+		// the forehead and read as a swimming cap at small size.
+		shape = fmt.Sprintf(`<circle cx="240" cy="252" r="15" fill="%s" stroke="%s" stroke-width="%.1f"/><circle cx="400" cy="252" r="15" fill="%s" stroke="%s" stroke-width="%.1f"/><circle cx="320" cy="245" r="82" fill="%s" stroke="%s" stroke-width="%.1f"/><path d="M240 228 Q252 152 320 152 Q390 152 400 228 Q372 182 320 180 Q268 182 240 228" fill="%s"/>`,
+			st.Face, st.Ink, 4*st.OutlineScale, st.Face, st.Ink, 4*st.OutlineScale,
 			st.Face, st.Ink, 5*st.OutlineScale, st.Hair)
 	}
 	return fmt.Sprintf(`<g data-brow="%s" data-avatar-head="scale:%.2f width:%.2f" transform="translate(%.1f %.1f) rotate(%.1f 320 245) translate(320 245) scale(%.3f %.3f) translate(-320 -245)">%s%s%s%s%s</g>`,

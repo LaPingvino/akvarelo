@@ -61,4 +61,23 @@ fi
 for f in "$signscore"/lexicon/*.json; do
   cp "$f" "$out/lexicon/signscore-$(basename "$f")"
 done
+# Hero counts, generated from the lexica just shipped so the landing
+# numbers cannot drift from the dictionaries on the same page.
+python3 - "$out" <<'PYEOF'
+import json, os, sys
+out = sys.argv[1]
+counts = {}
+for name in sorted(os.listdir(os.path.join(out, "lexicon"))):
+    if not (name.startswith("signscore-") and name.endswith(".json")):
+        continue
+    with open(os.path.join(out, "lexicon", name)) as fh:
+        entries = json.load(fh).get("entries", {})
+    counts[name[len("signscore-"):-len(".json")]] = {
+        "documented": len(entries),
+        "validated": sum(1 for e in entries.values() if e.get("validated")),
+    }
+with open(os.path.join(out, "counts.json"), "w") as fh:
+    json.dump(counts, fh, sort_keys=True)
+print("counts.json:", counts)
+PYEOF
 ls -lh "$out"

@@ -373,10 +373,10 @@ type fingerGeom struct {
 }
 
 var signFingers = []fingerGeom{
-	{"index", -10.5, -8, 27, 6.4, 5.6, -1, -5},
-	{"middle", -3.5, -10, 30, 6.6, 5.8, 0, -1.5},
-	{"ring", 3.5, -10, 28, 6.4, 5.6, 0.5, 1.5},
-	{"pinky", 10.5, -8, 21, 5.6, 5.0, 1.5, 5},
+	{"index", -12, -8, 30, 6.0, 5.4, -1.5, -6},
+	{"middle", -4, -10, 33, 6.2, 5.6, 0, -2},
+	{"ring", 4, -10, 31, 6.0, 5.4, 0.5, 2},
+	{"pinky", 12, -8, 24, 5.4, 4.9, 2, 6},
 }
 
 // thumbTouchPoint is where touching finger tips and the thumb tip
@@ -503,10 +503,14 @@ func handSpecSVGStyled(x, y, depth float64, spec signHandSpec, name string, mirr
 	// thenar (thumb-heel) mound on the thumb side and two crease
 	// lines, then the front layer (folded domes and the thumb
 	// states that live on the palm).
-	fmt.Fprintf(&b, `<path d="M-15 -5 Q-16 8 -10 19 Q0 24 10 19 Q16 8 15 -5 Q7 -11 0 -11 Q-7 -11 -15 -5 Z" stroke-width="%.1f"/>`, 3*st.OutlineScale)
+	fmt.Fprintf(&b, `<path d="M-17 -5 Q-18 9 -11 21 Q0 27 11 21 Q18 9 17 -5 Q8 -12 0 -12 Q-8 -12 -17 -5 Z" stroke-width="%.1f"/>`, 3*st.OutlineScale)
 	fmt.Fprintf(&b, `<path d="M-14.5 -1 Q-15.5 11 -8.5 17.5 Q-1.5 12.5 -2.5 1.5 Q-6 -4 -14.5 -1 Z" fill="%s" stroke="none" opacity="0.6"/>`, st.SkinShade)
-	fmt.Fprintf(&b, `<path d="M-9 1 Q0 6 9 0" fill="none" stroke="%s" stroke-width="2"/>`, st.Crease2)
-	fmt.Fprintf(&b, `<path d="M-8 9.5 Q0.5 13.5 9.5 8.5" fill="none" stroke="%s" stroke-width="1.5" opacity="0.75"/>`, st.Crease2)
+	fmt.Fprintf(&b, `<path data-palm-crease="1" d="M-11 0 Q0 6 11 -1" fill="none" stroke="%s" stroke-width="2.4"/>`, st.Crease)
+	fmt.Fprintf(&b, `<path d="M-10 10 Q0.5 15 10.5 9" fill="none" stroke="%s" stroke-width="2" opacity="0.8"/>`, st.Crease)
+	// Wrist shading: the palm heel darkens toward the forearm, the
+	// one palm-facing cue the schematic honestly has (no palm
+	// orientation in the data; thumb side + creases + wrist do it).
+	fmt.Fprintf(&b, `<path data-wrist-shade="1" d="M-11 17 Q0 23 11 17 Q8 25 0 26 Q-8 25 -11 17 Z" fill="%s" stroke="none" opacity="0.55"/>`, st.SkinShade)
 	b.WriteString(front.String())
 	b.WriteString(`</g>`)
 	return b.String()
