@@ -14,7 +14,9 @@ nothing is redistributed, no frames/media are committed), runs
   phonology, so gloss candidate narrowing from features alone is
   expected to be ~chance; that weakness is the measurement.
 
-Usage: python3 tools/signread-signdict.py [--cache DIR] [--self-test]
+Usage: python3 tools/signread-signdict.py [--cache DIR] [--pose] [--self-test]
+--pose adds the MediaPipe pose layer (tools/signread-pose.py) and
+pose features to same-gloss retrieval; compare against motion-only.
 Requires ffmpeg/ffprobe and a built akvarelo binary (built into cache).
 """
 import json
@@ -78,19 +80,20 @@ def fetch_sample(cache):
     return sample
 
 
-def run_signread(cache, sample):
+def run_signread(cache, sample, pose=False):
     binary = cache / "akvarelo"
     if not binary.exists():
         subprocess.run(["go", "build", "-o", str(binary), "."],
                        cwd=ROOT, check=True)
     results = []
     for s in sample:
-        out = cache / "signread" / f"{s['word'].lower()}-{s['video_id']}"
+        out = cache / ("signread-pose" if pose else "signread") / f"{s['word'].lower()}-{s['video_id']}"
         manifest = out / "manifest.json"
         if not manifest.exists():
             subprocess.run([str(binary), "signread", s["file"], str(out),
                             "--lexicon=" + str(ROOT / "examples" /
-                                               "sign-lexicon-dgs.json")],
+                                               "sign-lexicon-dgs.json")]
+                           + (["--pose"] if pose else []),
                            check=True, capture_output=True, text=True)
         m = json.loads(manifest.read_text(encoding="utf-8"))
         segs = m["segments"]
@@ -107,10 +110,18 @@ def features(r):
     if not m:
         return None
     f = m.get("features") or {}
-    return [r["duration"], m["duration"], m["centroid_x"],
+    base = [r["duration"], m["duration"], m["centroid_x"],
             m["centroid_y"], m["peak_energy"],
             f.get("centroid_travel", 0), f.get("energy_peaks", 0),
             f.get("mean_energy", 0)]
+    if "handshape_pattern" in f:  # pose layer ran: add its channels
+        bits = [{"E": 1.0, "B": 0.5}.get(c, 0.0)
+                for c in f["handshape_pattern"].ljust(5, "F")[:5]]
+        majors = ["Head", "Body", "Hand", "Neutral"]
+        base += bits + [1.0 if f.get("observed_major_location") == x
+                        else 0.0 for x in majors] + \
+            [f.get("wrist_x", 0.5), f.get("wrist_y", 0.5)]
+    return base
 
 
 def retrieval(results):
@@ -158,7 +169,7 @@ def main():
     if "--cache" in sys.argv:
         cache = pathlib.Path(sys.argv[sys.argv.index("--cache") + 1])
     sample = fetch_sample(cache)
-    results = run_signread(cache, sample)
+    results = run_signread(cache, sample, pose="--pose" in sys.argv)
     seg_counts = [r["segments"] for r in results]
     ranks = retrieval(results)
     summary = {

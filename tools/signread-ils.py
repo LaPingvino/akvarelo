@@ -15,7 +15,7 @@ borrowed ASL form marked ^fb:ase, never a documented IS sign. The
 measurement is segmentation behaviour on real interpreted IS plus how
 often borrowed candidates are even proposed.
 
-Usage: python3 tools/signread-ils.py [--cache DIR] [--seconds N]
+Usage: python3 tools/signread-ils.py [--cache DIR] [--seconds N] [--pose]
 Requires ffmpeg/ffprobe and Go (builds akvarelo into cache).
 """
 import json
@@ -40,7 +40,8 @@ def fetch_json(url):
 def main():
     cache = pathlib.Path.home() / ".cache/signscore/ils"
     seconds = 120
-    args = sys.argv[1:]
+    pose = "--pose" in sys.argv
+    args = [a for a in sys.argv[1:] if a != "--pose"]
     while args:
         a = args.pop(0)
         if a == "--cache":
@@ -92,11 +93,12 @@ def main():
     subprocess.run([str(go), "build", "-o", str(binary), "."],
                    cwd=ROOT, check=True)
     signscore = ROOT.parent / "signscore"
-    out = cache / "signread-out"
+    out = cache / ("signread-out-pose" if pose else "signread-out")
     subprocess.run([str(binary), "signread", str(clip), str(out),
                     f"--concepts={signscore}/data/concepts.json",
                     "--target-lang=ils",
-                    f"--donor-lexicon={ROOT}/examples/sign-lexicon-asl.json"],
+                    f"--donor-lexicon={ROOT}/examples/sign-lexicon-asl.json"]
+                   + (["--pose"] if pose else []),
                    check=True, capture_output=True, text=True)
     manifest = json.load(open(out / "manifest.json"))
     segs = manifest["segments"]

@@ -420,8 +420,8 @@ lexical signs + 2 interaction moves in the transcript; 25/26 sign
 onsets fall inside a segment. The grain is between turn and sign —
 some turns merge (one segment covers ~6 signs), some split — and
 still-picking can land on the wrong side of a hard cut. That is the
-honest first slice; the pose layer (MediaPipe keypoints per segment,
-slotted in the manifest as `keypoints`) is the next one. Full
+honest first slice; the pose layer below now fills the manifest
+`keypoints` slot. Full
 pipeline and roadmap: signscore `docs/roadmap.md`, "The mechanical
 reader".
 
@@ -454,6 +454,41 @@ mocap cached outside the repo) they lift candidate recall@10 from
 401/982, so handshape stays the bottleneck. Measured agreement
 with documented phonology: location 61%, handedness 91%, contact
 73%, repetition 56%, render movement direction 26%.
+
+Pose layer (2026-12-30): `akvarelo signread --pose` shells out to
+`tools/signread-pose.py` -- MediaPipe 0.10.21 Hands+Pose
+(Apache-2.0, models bundled in the wheel, pinned in its own venv
+at `~/.cache/signscore/pose-venv`, protobuf<5; setup in that
+file's header). Strictly optional: without `--pose` signread never
+looks for Python/MediaPipe, and a segment with no detected
+landmarks falls back to motion-only features. Per segment it
+writes `keypoints-NNN.json` (21 landmarks/hand + 33 pose, per
+sampled frame) and derives observed features for the scorer:
+selected-finger extension pattern -> handshape FAMILY (coarse by
+design -- landmarks do not separate a/s/t or v/h/r, so the scorer
+matches the family against a set of lexicon handshapes at +2.5,
+below exact verifier-observed +3), major/minor location from the
+dominant wrist against face/torso anchors, two-handedness,
+contact proximity, wrist movement direction/repetition.
+Handshape/movement unknowns resolve only at the measured level
+(family / direction) and only with confidence; gloss, form,
+non-manuals, signer and locus stay open.
+
+Measured (`tools/signread-pose-eval.py`, motion-only vs pose):
+SignDict DGS 42 videos same-gloss retrieval LOO improves
+@1 3->5, @5 4->8, @10 8->14 of 36 (hand detection mean 61% of
+segment frames; candidate top-10 stays 0/42 -- DGS render poses
+are neutral placeholders, so ranking there is a tie by
+construction). Conversation-1 unknowns 113 -> 82 (hand detection
+92%); STIL IS slice 218 -> 156 (99%). Synthetic avatar is the
+honest failure: MediaPipe was trained on real hands and mostly
+does not see the schematic signer (hand detection 0-14% per style,
+46% on night with spurious landmarks that hurt recall); ASL
+synthetic candidate recall@10 1/24 motion, 0/24 pose. Pose helps
+on real video, is a no-op or noise on our own renders -- the
+round-trip stays a pipeline proof, not a pose benchmark. Runtime:
+~2-4 s per short dictionary video, ~37 s for 36.7 s Conversation-1,
+on this VM.
 
 Borrowed fallback candidates: with
 `--concepts=<signscore>/data/concepts.json --target-lang=dse

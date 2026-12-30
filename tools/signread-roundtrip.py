@@ -17,7 +17,7 @@ Usage:
       [--lexicon=examples/sign-lexicon-lukapona.json]
       [--signs=SOWELI,PAN,...] [--bin=/tmp/akvarelo] [--oracle=1]
       [--style=default|high-contrast|big-hands|silhouette|line|
-               blueprint|night|robot]
+               blueprint|night|robot] [--pose=1]
 
 --oracle=1 passes each sign's handshape_letter/location from the
 lexicon as verifier-observed features: an upper bound showing what
@@ -69,6 +69,8 @@ def main():
                 if entry.get("location"):
                     extra.append("--observed-location="
                                  + entry["location"])
+            if opts.get("pose"):
+                extra = extra + ["--pose"]
             r = subprocess.run([opts["bin"], "signread", str(mp4), str(out),
                                 f"--lexicon={lexicon}"] + extra,
                                capture_output=True, text=True)
@@ -93,6 +95,7 @@ def main():
         return sum(1 for r in ok if r["rank"] and r["rank"] <= k)
     summary = {
         "style": opts.get("style", "default"),
+        "pose": bool(opts.get("pose")),
         "signs": len(signs), "rendered": n,
         "one_segment": sum(1 for r in ok if r["segments"] == 1),
         "recall_at_1": recall(1), "recall_at_5": recall(5),

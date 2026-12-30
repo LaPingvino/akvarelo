@@ -56,6 +56,13 @@ type signReadOptions struct {
 	// location code, e.g. Signuno g / @45. Never measured here.
 	ObservedHandshape string
 	ObservedLocation  string
+	// Optional pose/keypoint layer (tools/signread-pose.py,
+	// MediaPipe in its own venv): measured handshape family,
+	// location anchors, two-handedness, contact, direction.
+	// Off by default; signread never requires it.
+	Pose       bool
+	PosePython string
+	PoseTool   string
 }
 
 func defaultSignReadOptions() signReadOptions {
@@ -605,6 +612,14 @@ func runSignRead(args []string) error {
 			opt.ObservedHandshape = strings.TrimPrefix(a, "--observed-handshape=")
 		case strings.HasPrefix(a, "--observed-location="):
 			opt.ObservedLocation = strings.TrimPrefix(a, "--observed-location=")
+		case a == "--pose":
+			opt.Pose = true
+		case strings.HasPrefix(a, "--pose-python="):
+			opt.PosePython = strings.TrimPrefix(a, "--pose-python=")
+			opt.Pose = true
+		case strings.HasPrefix(a, "--pose-tool="):
+			opt.PoseTool = strings.TrimPrefix(a, "--pose-tool=")
+			opt.Pose = true
 		case strings.HasPrefix(a, "--valley-min="):
 			v, err := strconv.ParseFloat(strings.TrimPrefix(a, "--valley-min="), 64)
 			if err != nil {
@@ -618,7 +633,7 @@ func runSignRead(args []string) error {
 		}
 	}
 	if len(positional) != 2 {
-		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6] [--lexicon=path] [--concepts=path --target-lang=dse --donor-lexicon=path]")
+		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6] [--lexicon=path] [--concepts=path --target-lang=dse --donor-lexicon=path] [--pose [--pose-python=path] [--pose-tool=path]]")
 	}
 	video, outdir := positional[0], positional[1]
 	var candLex map[string]srLexEntry
@@ -675,6 +690,15 @@ func runSignRead(args []string) error {
 		}
 	}
 
+	var poseResult *srPoseResult
+	if opt.Pose {
+		var err error
+		poseResult, err = srRunPose(video, spans, opt.SampleFPS, opt)
+		if err != nil {
+			return err
+		}
+	}
+
 	sharp := make([]float64, len(frames))
 	for i, f := range frames {
 		sharp[i] = srSharpness(f, sw, sh)
@@ -696,6 +720,11 @@ func runSignRead(args []string) error {
 			"valley_ratio": opt.ValleyRatio, "valley_min": opt.ValleyMin,
 		},
 		VerifyWith: "Feed manifest.json + contact-sheet.jpg to the verifying LLM or human — not the raw video. Work the unknowns list, not the video: fill each segment's draft fields from the stills/crops, mark each unknown resolved as you settle it, leave blank what the stills do not show. Unknowns are never silently filled; the unknowns_summary counts what remains. A signer validates before any gloss ships.",
+	}
+	if poseResult != nil {
+		manifest.Params["pose_backend"] = poseResult.Backend.Name + " " + poseResult.Backend.Version
+		manifest.Params["pose_licence"] = poseResult.Backend.Licence
+		manifest.Params["pose_runtime_s"] = poseResult.RuntimeS
 	}
 	if len(fallbackSpecs) > 0 {
 		manifest.Params["concepts"] = filepath.Base(opt.Concepts)
@@ -733,10 +762,35 @@ func runSignRead(args []string) error {
 			Draft:    srDraft{Status: "unverified"},
 			Unknowns: srSegmentUnknowns(end - start),
 		}
-		if candLex != nil || len(fallbackSpecs) > 0 {
+		if poseResult != nil {
+			ps := poseResult.Segments[i]
+			kpName := fmt.Sprintf("keypoints-%03d.json", i+1)
+			kpDoc := map[string]interface{}{
+				"tool": "signread-pose", "backend": poseResult.Backend,
+				"segment": ps.Index, "start": ps.Start, "end": ps.End,
+				"hand_detection_rate": ps.HandDetectionRate,
+				"pose_detection_rate": ps.PoseDetectionRate,
+				"dominant_hand":       ps.DominantHand,
+				"observed":            ps.Observed,
+				"keypoints":           ps.Keypoints,
+			}
+			kpJSON, err := json.MarshalIndent(kpDoc, "", "  ")
+			if err != nil {
+				return err
+			}
+			if err := os.WriteFile(filepath.Join(outdir, kpName), append(kpJSON, '\n'), 0644); err != nil {
+				return err
+			}
+			seg.Keypoints = kpName
+			seg.Unknowns = srPoseUnknowns(seg.Unknowns, ps)
+		}
+		if candLex != nil || len(fallbackSpecs) > 0 || poseResult != nil {
 			feats := srSegmentFeatures(frames, sw, sh, sp.A, sp.B, smoothed, opt.SampleFPS, cx, cy)
 			feats.ObservedHandshape = opt.ObservedHandshape
 			feats.ObservedMinor = opt.ObservedLocation
+			if poseResult != nil {
+				srApplyPose(&feats, poseResult.Segments[i])
+			}
 			seg.Features = &feats
 			var native []srCandidate
 			if candLex != nil {

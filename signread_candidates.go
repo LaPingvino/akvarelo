@@ -79,6 +79,60 @@ type srFeatures struct {
 	ObservedMajor     string `json:"observed_major_location,omitempty"`
 	ObservedTwoHanded *bool  `json:"observed_two_handed,omitempty"`
 	ObservedContact   *bool  `json:"observed_contact,omitempty"`
+	// Pose-layer handshape family (tools/signread-pose.py):
+	// selected-finger pattern classified to a coarse family
+	// (5|b|v|1|l|y|horns|w|f|o|c|fist|i), matched against the
+	// SET of lexicon handshapes in that family -- landmarks do
+	// not separate a/s/t or v/h/r, so exact ObservedHandshape
+	// (verifier/oracle) still scores higher.
+	ObservedHandshapeFamily string  `json:"observed_handshape_family,omitempty"`
+	HandshapePattern        string  `json:"handshape_pattern,omitempty"`  // thumb..pinky E/B/F
+	ObservedDirection       string  `json:"observed_direction,omitempty"` // image coords
+	ObservedRepeated        *bool   `json:"observed_repeated,omitempty"`
+	WristX                  float64 `json:"wrist_x,omitempty"` // dominant wrist median, frame units
+	WristY                  float64 `json:"wrist_y,omitempty"`
+	PoseConfidence          float64 `json:"pose_confidence,omitempty"`
+	PoseHandRate            float64 `json:"pose_hand_detection_rate,omitempty"`
+	PoseRate                float64 `json:"pose_detection_rate,omitempty"`
+	DominantHand            string  `json:"dominant_hand,omitempty"`
+}
+
+// srHandshapeFamilies maps a pose-measured family to the ASL-LEX
+// phonology hs values it covers. Coarse by design: the family is
+// what selected-finger extension can honestly say.
+var srHandshapeFamilies = map[string][]string{
+	"5":     {"5", "curved_5", "flatspread_5", "stacked_5"},
+	"b":     {"open_b", "flat_b", "closed_b"},
+	"v":     {"v", "h", "r", "k", "bent_v", "curved_v", "flat_v", "flat_h", "open_h", "curved_h"},
+	"1":     {"1", "g", "bent_1", "curved_1", "flat_1"},
+	"l":     {"l", "curved_l", "bent_l"},
+	"y":     {"y"},
+	"i":     {"i"},
+	"horns": {"horns", "ily", "flat_horns", "flat_ily"},
+	"w":     {"w", "3", "4", "flat_4", "curved_4", "7"},
+	"f":     {"f", "open_f", "8", "open_8", "d"},
+	"o":     {"o", "baby_o", "flat_o"},
+	"c":     {"c", "curved_l"},
+	"fist":  {"a", "s", "t", "e", "closed_e", "open_e", "spread_open_e", "flat_m", "flat_n"},
+}
+
+// srPoseShapeFamilies maps a family to render-lexicon pose shape
+// names (right_shape/left_shape vocabulary).
+var srPoseShapeFamilies = map[string][]string{
+	"5": {"open"}, "b": {"flat", "open"}, "v": {"v"},
+	"1": {"point"}, "l": {"point", "thumb"}, "y": {"thumb"},
+	"i": {"point"}, "horns": {"v"}, "w": {"open", "v"},
+	"f": {"pinch"}, "o": {"pinch", "curved"}, "c": {"curved", "claw"},
+	"fist": {"fist"},
+}
+
+func srFamilyContains(table map[string][]string, family, value string) bool {
+	for _, v := range table[family] {
+		if v == value {
+			return true
+		}
+	}
+	return false
 }
 
 // srSegmentFeatures measures what motion energy can honestly say.
@@ -173,8 +227,10 @@ type srLexEntry struct {
 	FallbackConcept string `json:"fallback_concept,omitempty"`
 	FallbackGloss   string `json:"fallback_gloss,omitempty"`
 	Poses           []struct {
-		LeftHand  [2]float64 `json:"left_hand"`
-		RightHand [2]float64 `json:"right_hand"`
+		LeftHand   [2]float64 `json:"left_hand"`
+		RightHand  [2]float64 `json:"right_hand"`
+		LeftShape  string     `json:"left_shape"`
+		RightShape string     `json:"right_shape"`
 	} `json:"poses"`
 	poseFeat *srPoseFeatures
 }
@@ -188,6 +244,7 @@ type srPoseFeatures struct {
 	Repeated             bool    // path reverses / many keyframes
 	TwoHanded            bool
 	Duration             float64
+	Shape                string // dominant (right, else left) pose shape name
 }
 
 func srDerivePoseFeatures(e srLexEntry) *srPoseFeatures {
@@ -195,6 +252,15 @@ func srDerivePoseFeatures(e srLexEntry) *srPoseFeatures {
 		return nil
 	}
 	f := &srPoseFeatures{Duration: e.Duration}
+	for _, p := range e.Poses {
+		if p.RightShape != "" && p.RightShape != "open" {
+			f.Shape = p.RightShape
+			break
+		}
+		if f.Shape == "" {
+			f.Shape = p.RightShape
+		}
+	}
 	var sx, sy float64
 	n := 0
 	restL := [2]float64{235, 455}
@@ -324,6 +390,16 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 			score += 3
 			why = append(why, "observed handshape "+f.ObservedHandshape)
 		}
+		if f.ObservedHandshape == "" && f.ObservedHandshapeFamily != "" &&
+			srFamilyContains(srHandshapeFamilies, f.ObservedHandshapeFamily, phon["hs"]) {
+			score += 2.5
+			why = append(why, "pose handshape family "+f.ObservedHandshapeFamily+" covers "+phon["hs"])
+		}
+		if f.ObservedRepeated != nil && (phon["repeat"] == "0" || phon["repeat"] == "1") &&
+			(phon["repeat"] == "1") == *f.ObservedRepeated {
+			score += 0.75
+			why = append(why, "pose-observed repetition")
+		}
 		if f.ObservedMinor != "" && phon["minor"] == f.ObservedMinor {
 			score += 2
 			why = append(why, "observed location "+f.ObservedMinor)
@@ -421,6 +497,25 @@ func srScorePoseCandidate(gloss string, f srFeatures, e srLexEntry, moving, repe
 	if f.ObservedHandshape != "" && e.HandshapeLetter != "" && f.ObservedHandshape == e.HandshapeLetter {
 		score += 3
 		why = append(why, "observed handshape letter "+e.HandshapeLetter)
+	}
+	if f.ObservedHandshapeFamily != "" && pf.Shape != "" &&
+		srFamilyContains(srPoseShapeFamilies, f.ObservedHandshapeFamily, pf.Shape) {
+		score += 2
+		why = append(why, "pose handshape family "+f.ObservedHandshapeFamily+" covers shape "+pf.Shape)
+	}
+	if (f.WristX > 0 || f.WristY > 0) && pf.CentroidX > 0 {
+		// Measured wrist vs documented hand centroid, both in
+		// frame units -- no motion-centroid compression here.
+		d := math.Hypot(f.WristX-pf.CentroidX, f.WristY-pf.CentroidY)
+		s := math.Max(0, 2-4*d)
+		score += s
+		if s > 1 {
+			why = append(why, "wrist near documented hand location")
+		}
+	}
+	if f.ObservedRepeated != nil && pf.Repeated == *f.ObservedRepeated {
+		score += 0.75
+		why = append(why, "pose-observed repetition")
 	}
 	if f.ObservedMinor != "" && e.Location != "" && f.ObservedMinor == e.Location {
 		score += 2
