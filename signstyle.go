@@ -42,8 +42,9 @@ type signStyle struct {
 	SpaceFront string // foreground floor fill
 	Shadow     string // hand shadow on the plane
 
-	Ink  string // outlines
-	Skin string // hands
+	Ink       string // outlines
+	Skin      string // hands
+	SkinShade string // palm padding volume (thenar/hypothenar), never line work
 
 	Face      string
 	Hair      string
@@ -88,7 +89,7 @@ func signStyles() []signStyle {
 	def := signStyle{
 		Name: "default", Label: "Default",
 		BG: "#f7f3ea", Space: "#9b7b4f", SpaceFront: "#e9dcc3", Shadow: "#263238",
-		Ink: "#263238", Skin: "#f2c9a0",
+		Ink: "#263238", Skin: "#f2c9a0", SkinShade: "#e3ac7c",
 		Face: "#f2c9a0", Hair: "#263238", Feature: "#263238",
 		MouthFill: "#7a3b35", Teeth: "#ffffff", Neck: "#e8b98d",
 		Torso: "#31556f", TorsoShade: "#24445e", Chest: "#3d6a8a",
@@ -105,7 +106,7 @@ func signStyles() []signStyle {
 	highContrast.Name, highContrast.Label = "high-contrast", "High contrast"
 	highContrast.BG, highContrast.Space, highContrast.SpaceFront = "#ffffff", "#000000", "#ffffff"
 	highContrast.Ink = "#000000"
-	highContrast.Skin = "#ffd400"
+	highContrast.Skin, highContrast.SkinShade = "#ffd400", "#d9a400"
 	highContrast.Face, highContrast.Hair, highContrast.Feature = "#ffffff", "#000000", "#000000"
 	highContrast.MouthFill, highContrast.Neck = "#000000", "#ffffff"
 	highContrast.Torso, highContrast.TorsoShade, highContrast.Chest = "#000000", "#333333", "#1a1a1a"
@@ -129,7 +130,7 @@ func signStyles() []signStyle {
 	silhouette.Name, silhouette.Label, silhouette.Mode = "silhouette", "Silhouette", "silhouette"
 	silhouette.BG, silhouette.Space, silhouette.SpaceFront = "#f4f1e8", "#8a7a63", "#e9e2d0"
 	silhouette.Ink = "#14181c"
-	silhouette.Skin = "#f7f3ea"
+	silhouette.Skin, silhouette.SkinShade = "#f7f3ea", "#d8cdb4"
 	silhouette.Face, silhouette.Hair, silhouette.Feature = "#14181c", "#14181c", "#f7f3ea"
 	silhouette.MouthFill, silhouette.Teeth, silhouette.Neck = "#f7f3ea", "#f7f3ea", "#14181c"
 	silhouette.Torso, silhouette.TorsoShade, silhouette.Chest = "#14181c", "#000000", "#232a30"
@@ -143,7 +144,7 @@ func signStyles() []signStyle {
 	line.Name, line.Label, line.Mode = "line", "Line figure", "line"
 	line.BG, line.Space, line.SpaceFront = "#ffffff", "#c9c9c9", "#ffffff"
 	line.Ink = "#1a1a1a"
-	line.Skin = "#ffffff"
+	line.Skin, line.SkinShade = "#ffffff", "#e3e3e3"
 	line.Face, line.Hair, line.Feature = "#ffffff", "#ffffff", "#1a1a1a"
 	line.MouthFill, line.Neck = "#1a1a1a", "#ffffff"
 	line.Torso, line.TorsoShade, line.Chest = "#ffffff", "#ffffff", "#ffffff"
@@ -171,7 +172,7 @@ func signStyles() []signStyle {
 	robot.Name, robot.Label, robot.Mode = "robot", "Robot (fun)", "robot"
 	robot.BG, robot.Space, robot.SpaceFront = "#e8eef2", "#78909c", "#d7e3ea"
 	robot.Ink = "#263238"
-	robot.Skin = "#ffb74d"
+	robot.Skin, robot.SkinShade = "#ffb74d", "#f08c1e"
 	robot.Face, robot.Hair, robot.Feature, robot.Neck = "#cfd8dc", "#455a64", "#80deea", "#90a4ae"
 	robot.MouthFill, robot.Teeth = "#263238", "#ffffff"
 	robot.Torso, robot.TorsoShade, robot.Chest = "#607d8b", "#455a64", "#90a4ae"

@@ -378,9 +378,13 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 			}
 		}
 		// Element budget: 5 digits (fill + U outline each) + palm
-		// (fill + side outline).
-		if got := strings.Count(svg, "<path"); got > 12 {
-			t.Fatalf("%s hand has %d paths, want <= 12 (silhouette budget)", shape, got)
+		// (fill + side/wrist outline) + 3 padding shapes
+		// (thenar/hypothenar/knuckle volume, shade not lines).
+		if got := strings.Count(svg, "<path"); got > 15 {
+			t.Fatalf("%s hand has %d paths, want <= 15 (silhouette budget)", shape, got)
+		}
+		if got := strings.Count(svg, `data-palm-padding="`); got != 3 {
+			t.Fatalf("%s hand has %d palm padding shapes, want 3", shape, got)
 		}
 		// Long U, not long O (Joop, 2026-12-30): every digit is a
 		// U fill plus an OPEN outline -- a closed outline path is
@@ -420,6 +424,24 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 		}
 		if gap <= signFingers[i].width*fingerFlare {
 			t.Fatalf("finger gap %.1f <= flared base %.1f: webbing swallows the gap", gap, signFingers[i].width*fingerFlare)
+		}
+	}
+	// Volume (Joop, 2026-12-30: filling/padding, true hands):
+	// fingers padded to ~7 wide while the gap above stays
+	// positive, folded domes padded, palm wide with a wrist stub
+	// -- area proxy (width x knuckle-to-wrist length) well above
+	// the old mitt's ~41x36.
+	for _, g := range signFingers {
+		if g.width < 6.2 || g.foldR < 4.4 {
+			t.Fatalf("finger %s width %.1f foldR %.1f: padding thinned back", g.name, g.width, g.foldR)
+		}
+	}
+	if area := 2 * palmHalfWidth * (palmWristY - palmTopY); area < 2000 {
+		t.Fatalf("palm area proxy %.0f: palm thinned back to a mitt", area)
+	}
+	for _, st := range signStyles() {
+		if st.SkinShade == "" || st.SkinShade == st.Skin {
+			t.Fatalf("style %s has no distinct palm padding shade", st.Name)
 		}
 	}
 	// Left hand mirrors, keeping the thumb on the inner side.

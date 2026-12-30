@@ -1382,8 +1382,10 @@ func fingerSVGStyled(name string, x, y, dx, dy, curlX, curlY, width float64, st 
 const (
 	fingerTipTaper = 0.90 // tip width / base width: near-parallel
 	fingerEmbed    = 0.78 // fill reach into the palm, x width
-	fingerFlare    = 1.30 // fill base width / finger width
-	fingerLegFlare = 1.16 // outline leg-end width / finger width
+	// Flare trimmed as fingers thickened (padding round): 7.2-wide
+	// fingers at the old 1.30 flare would web the whole 9.5 gap.
+	fingerFlare    = 1.22 // fill base width / finger width
+	fingerLegFlare = 1.12 // outline leg-end width / finger width
 )
 
 // fingerPathSVG is the U builder: pts is the finger's centreline
@@ -1501,17 +1503,19 @@ func foldedSVG(name string, x, y, r float64) digitSVG {
 }
 
 func foldedSVGStyled(name string, x, y, r float64, st signStyle) digitSVG {
-	top := y - r*0.92
+	top := y - r*1.02
 	bot := y + r*0.62
-	// Arc through shoulder points, apex at top; ends flare to
-	// +-1.3r and drop below bot, curving into the palm.
+	// Padded dome: taller and fuller-shouldered than the old bump,
+	// ends flare to +-1.08r (narrower than the base spacing, so
+	// neighbouring domes keep a valley between them) and drop
+	// below bot, curving into the palm.
 	arc := fmt.Sprintf(`M%.1f %.1f Q%.1f %.1f %.1f %.1f Q%.1f %.1f %.1f %.1f Q%.1f %.1f %.1f %.1f`,
-		x-r*1.22, bot+r*0.18, x-r*1.02, bot-r*0.10, x-r*0.90, top+r*0.58,
-		x, top-r*0.38, x+r*0.90, top+r*0.58,
-		x+r*1.02, bot-r*0.10, x+r*1.22, bot+r*0.18)
+		x-r*1.08, bot+r*0.18, x-r*0.98, bot-r*0.10, x-r*0.94, top+r*0.58,
+		x, top-r*0.38, x+r*0.94, top+r*0.58,
+		x+r*0.98, bot-r*0.10, x+r*1.08, bot+r*0.18)
 	return digitSVG{
 		fmt.Sprintf(`<path data-finger="%s" data-folded="1" data-finger-shape="u" d="%s L%.1f %.1f Z" fill="%s" stroke="none"/>`,
-			name, arc, x-r*1.22, bot+r*0.18, st.Skin),
+			name, arc, x-r*1.08, bot+r*0.18, st.Skin),
 		fmt.Sprintf(`<path data-finger-outline="%s" d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
 			name, arc, st.Ink, 1.7*st.OutlineScale)}
 }

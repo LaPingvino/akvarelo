@@ -357,7 +357,15 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     M/N differ in the picture, not only in the signature text;
     `touching` fingers bow outward so D/F/O enclose a hole, and
     pinch tips coincide. A/S/T survive at sheet size (side hug /
-    tapered across / centre wedge).
+    tapered across / centre wedge). Volume round (Joop,
+    2026-12-30: filling/padding for true hands): fingers padded
+    to ~7 wide (flare trimmed so the gap survives), folded domes
+    and thumb padded to match, palm widened with a knuckle-ridge
+    top edge and a wrist stub tapering into the sleeve, and
+    thenar/hypothenar/knuckle padding as soft two-tone filled
+    shapes per style — silhouette and shade, never crease lines
+    returning. Tests pin finger width/gap, palm area proxy,
+    padding shapes and a distinct shade per style.
 
 19. Concept-keyed whole-sign fallback (`sign_fallback_test.go`):
     signscore `data/concepts.json` is the concept spine -- per
