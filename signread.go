@@ -41,6 +41,7 @@ type signReadOptions struct {
 	MinDur      float64 // drop segments shorter than this, seconds (default 0.4)
 	ValleyRatio float64 // split runs at valleys below this × lower peak (default 0.55)
 	ValleyMin   float64 // minimum sub-segment from a valley split, seconds (default 0.6)
+	Lexicon     string  // optional dictionary JSON (asl_lex phonology) for gloss candidates
 }
 
 func defaultSignReadOptions() signReadOptions {
@@ -119,19 +120,21 @@ type srDraft struct {
 }
 
 type srSegment struct {
-	Index      int         `json:"index"`
-	Start      float64     `json:"start"` // seconds
-	End        float64     `json:"end"`   // seconds
-	Duration   float64     `json:"duration"`
-	PeakTime   float64     `json:"peak_time"`           // time of the representative still
-	PeakEnergy float64     `json:"peak_energy"`         // max smoothed motion energy in segment
-	CentroidX  float64     `json:"centroid_x"`          // motion centroid, 0..1 of frame width
-	CentroidY  float64     `json:"centroid_y"`          // motion centroid, 0..1 of frame height
-	Still      string      `json:"still"`               // full frame at peak_time, path relative to manifest
-	Crop       string      `json:"crop"`                // crop around the motion centroid, relative path
-	Keypoints  string      `json:"keypoints,omitempty"` // pose layer slot: per-segment keypoints file, when a backend has run
-	Draft      srDraft     `json:"draft"`
-	Unknowns   []srUnknown `json:"unknowns"` // what the machine could not determine, addressed per stage
+	Index      int           `json:"index"`
+	Start      float64       `json:"start"` // seconds
+	End        float64       `json:"end"`   // seconds
+	Duration   float64       `json:"duration"`
+	PeakTime   float64       `json:"peak_time"`           // time of the representative still
+	PeakEnergy float64       `json:"peak_energy"`         // max smoothed motion energy in segment
+	CentroidX  float64       `json:"centroid_x"`          // motion centroid, 0..1 of frame width
+	CentroidY  float64       `json:"centroid_y"`          // motion centroid, 0..1 of frame height
+	Still      string        `json:"still"`               // full frame at peak_time, path relative to manifest
+	Crop       string        `json:"crop"`                // crop around the motion centroid, relative path
+	Keypoints  string        `json:"keypoints,omitempty"` // pose layer slot: per-segment keypoints file, when a backend has run
+	Draft      srDraft       `json:"draft"`
+	Features   *srFeatures   `json:"features,omitempty"`   // measured motion features (candidate matching input)
+	Candidates []srCandidate `json:"candidates,omitempty"` // lexicon-backed gloss candidates, unvalidated; gloss unknown stays open
+	Unknowns   []srUnknown   `json:"unknowns"`             // what the machine could not determine, addressed per stage
 }
 
 type srManifest struct {
@@ -576,6 +579,8 @@ func runSignRead(args []string) error {
 				return fmt.Errorf("signread: bad --valley-ratio: %w", err)
 			}
 			opt.ValleyRatio = v
+		case strings.HasPrefix(a, "--lexicon="):
+			opt.Lexicon = strings.TrimPrefix(a, "--lexicon=")
 		case strings.HasPrefix(a, "--valley-min="):
 			v, err := strconv.ParseFloat(strings.TrimPrefix(a, "--valley-min="), 64)
 			if err != nil {
@@ -589,9 +594,17 @@ func runSignRead(args []string) error {
 		}
 	}
 	if len(positional) != 2 {
-		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6]")
+		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6] [--lexicon=path]")
 	}
 	video, outdir := positional[0], positional[1]
+	var candLex map[string]srLexEntry
+	if opt.Lexicon != "" {
+		var err error
+		candLex, err = srLoadCandidateLexicon(opt.Lexicon)
+		if err != nil {
+			return err
+		}
+	}
 
 	probe, err := srProbeVideo(video)
 	if err != nil {
@@ -657,14 +670,30 @@ func runSignRead(args []string) error {
 		if err := srExtractCrop(video, peakTime, cx, cy, probe.Width, probe.Height, filepath.Join(outdir, cropName)); err != nil {
 			return err
 		}
-		manifest.Segments = append(manifest.Segments, srSegment{
+		seg := srSegment{
 			Index: i + 1, Start: round3(start), End: round3(end), Duration: round3(end - start),
 			PeakTime: round3(peakTime), PeakEnergy: round4(peak),
 			CentroidX: round3(cx), CentroidY: round3(cy),
 			Still: stillName, Crop: cropName,
 			Draft:    srDraft{Status: "unverified"},
 			Unknowns: srSegmentUnknowns(end - start),
-		})
+		}
+		if candLex != nil {
+			feats := srSegmentFeatures(frames, sw, sh, sp.A, sp.B, smoothed, opt.SampleFPS, cx, cy)
+			seg.Features = &feats
+			seg.Candidates = srScoreCandidates(feats, candLex, 10)
+			// Candidates narrow the gloss unknown; they do not resolve it.
+			var glosses []string
+			for _, c := range seg.Candidates {
+				glosses = append(glosses, c.Gloss)
+			}
+			for j := range seg.Unknowns {
+				if seg.Unknowns[j].Field == "gloss" {
+					seg.Unknowns[j].Detail += "; lexicon candidates (unvalidated, mechanical match on location/movement/repetition/frequency): " + strings.Join(glosses, ", ")
+				}
+			}
+		}
+		manifest.Segments = append(manifest.Segments, seg)
 		stillPaths = append(stillPaths, filepath.Join(outdir, stillName))
 		labels = append(labels, fmt.Sprintf("S%02d %.1f-%.1fs", i+1, start, end))
 	}

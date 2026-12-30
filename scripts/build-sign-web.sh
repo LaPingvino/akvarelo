@@ -34,7 +34,10 @@ cp examples/sign-languages.json "$out/engines.json"
 # Render lexica: schematic pose sets the signer rig can animate.
 cp examples/sign-lexicon-lukapona.json "$out/lexicon-render/lukapona.json"
 cp examples/sign-lexicon-signuno.json "$out/lexicon-render/signuno.json"
-cp examples/sign-lexicon-asl-schematic.json "$out/lexicon-render/asl-schematic.json"
+# ASL render lexicon is generated from the signscore dictionary
+# (tools/gen-asl-render-lexicon.py; ASL-LEX 2.0 import, CC BY-NC
+# 4.0 adopted, Sehyr et al. 2021 / Caselli et al. 2017).
+cp examples/sign-lexicon-asl.json "$out/lexicon-render/asl.json"
 # NGT render lexicon is generated from the signscore dictionary
 # (tools/gen-ngt-render-lexicon.py); every documented entry renders.
 cp examples/sign-lexicon-ngt.json "$out/lexicon-render/ngt.json"

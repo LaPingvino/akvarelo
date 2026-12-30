@@ -252,8 +252,9 @@ type signLexicon struct {
 // codified gloss in exactly the languages that need it.
 // A bare digit gloss (1, 10) is a cardinal lemma in Signbank
 // annotation (NGT numbers are documented under digit glosses), so
-// digits alone are a gloss; a digit locus still needs parentheses.
-var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*|[0-9]+)(?:\(([a-z0-9][a-z0-9-]*)(?:>([a-z0-9][a-z0-9-]*))?\))?(\+\+)?(~)?$`)
+// digits alone are a gloss (5-DOLLARS likewise, ASL-LEX lemma shape);
+// a digit locus still needs parentheses.
+var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*|[0-9]+(?:-[\p{Lu}0-9]+)*)(?:\(([a-z0-9][a-z0-9-]*)(?:>([a-z0-9][a-z0-9-]*))?\))?(\+\+)?(~)?$`)
 
 // canonicalLocus: 1 and 2 are the reserved person loci (first and
 // second person, always bound); letter and named loci (a, god,

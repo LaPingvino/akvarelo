@@ -15,12 +15,18 @@ const esc = (v) => String(v).replace(/[&<>"']/g, (c) =>
 // language), and the named missing things for the gaps panel.
 const CONFIG = {
   ase: {
-    demo: "# lang: asl\nHELLO IX(b) [? HOW IX(b) ] || [rs:b FINE NAME-SIGN-B^hs:v NAME IX(s) ] || NAME-SIGN-A^hs:thumb || [? IX(b) DEAF ] || IX(s) DEAF YES || [rs:b NICE MEET IX(s) ] || GOODBYE IX(b)",
-    render: "lexicon-render/asl-schematic.json", lookup: "lexicon/signscore-asl.json",
-    gaps: [
+    // Sample uses high-frequency documented signs only (ASL-LEX 2.0
+    // frequency ratings); every token renders from the generated
+    // ASL render lexicon. A Go test pins this against the dictionary.
+    demo: "# lang: asl\nHELLO IX(b) | [? HOW IX(b) ] || IX(1) DEAF-1 YES | IX(1) WANT-2 LEARN | THANK-YOU",
+    render: "lexicon-render/asl.json", lookup: "lexicon/signscore-asl.json",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries (" + ctx.imported +
+        " documented-from-database via ASL-LEX 2.0 import, Sehyr et al. 2021 / Caselli et al. 2017, CC BY-NC 4.0 adopted), " +
+        ctx.validated + " signer-validated — schematic poses, none is a validated form",
+      "Orientation (palm/finger direction) is not in ASL-LEX — poses use neutral orientation, flagged per entry",
       "Conversation-1 name signs: whose names NAME-SIGN-A and NAME-SIGN-B are is unresolved",
-      "Manual alphabet letters M and N are near-identical on the rig",
-      "Palm orientation is not encoded yet — same handshape, different palm, different sign",
+      "ASL-LEX reference videos are © ASL-LEX.org — linked, never copied",
     ],
   },
   bfi: {
@@ -269,10 +275,18 @@ function renderDict() {
       ? " · " + fallbackRender.length + " borrowed fallback letters (" +
         fallbackRender.join("/") + ", not documented, not in this dictionary)"
       : "");
+  const imported = keys.filter((k) => entries[k].asl_lex).length;
+  if (imported) {
+    $("dictstatus").textContent += " · " + imported +
+      " documented-from-database (ASL-LEX 2.0, CC BY-NC 4.0 adopted; cite Sehyr et al. 2021 + Caselli et al. 2017)";
+  }
   const q = $("dictsearch").value.trim().toUpperCase();
-  let shown = 0;
+  let shown = 0, matched = 0;
+  const CAP = 200; // keep the list usable at database scale (ASL: 2,730)
   for (const k of keys) {
     if (q && !entrySearchText(k, entries[k]).includes(q)) continue;
+    matched++;
+    if (shown >= CAP) continue;
     shown++;
     const b = document.createElement("button");
     b.textContent = k;
@@ -284,7 +298,14 @@ function renderDict() {
     b.onclick = () => showEntry(k, entries[k]);
     list.appendChild(b);
   }
-  if (q && shown === 0) {
+  if (matched > shown) {
+    const d = document.createElement("div");
+    d.className = "dictnone";
+    d.textContent = "Showing first " + shown + " of " + matched +
+      " matches — refine the search to narrow the list.";
+    list.appendChild(d);
+  }
+  if (q && matched === 0) {
     const d = document.createElement("div");
     d.className = "dictnone";
     d.textContent = "No entry matches “" + $("dictsearch").value.trim() + "” in gloss, note, candidates or source.";
@@ -400,13 +421,14 @@ function alphabetCounts() {
 
 function renderGaps() {
   const cfg = CONFIG[engine.code] || { gaps: [] };
-  let documented = 0, validated = 0, empty = 0;
+  let documented = 0, validated = 0, empty = 0, imported = 0;
   // Counters cover the shipped lookup lexica of all engines, loaded lazily:
   // the current engine's numbers are exact; the totals line uses them too.
   if (lookupLex) {
     const es = Object.values(lookupLex.entries || {});
     documented = es.length;
     validated = es.filter((e) => e.validated).length;
+    imported = es.filter((e) => e.asl_lex).length;
     if (documented === 0) empty = 1;
   }
   const ac = alphabetCounts();
@@ -422,7 +444,7 @@ function renderGaps() {
         ", not documented)" : " codified") + "</span>" +
     "<span><b>" + (engine.fingerspelling_hands || "?") + "</b><br>fingerspelling hand(s)</span>";
   const gaps = typeof cfg.gaps === "function"
-    ? cfg.gaps({ documented, validated, engine }) : cfg.gaps;
+    ? cfg.gaps({ documented, validated, imported, engine }) : cfg.gaps;
   $("gaplist").innerHTML = gaps.map((g) => "<li>" + esc(g) + "</li>").join("") +
     "<li>Scope semantics for every engine are <em>schematic-unvalidated</em> until a signer or grammar source codifies them</li>";
 }
@@ -490,8 +512,18 @@ async function boot() {
   };
   $("back").onclick = () => { elapsed = Math.max(0, elapsed - 1 / 24); draw(); };
   $("fwd").onclick = () => { elapsed = Math.min(evalResult ? evalResult.duration : 0, elapsed + 1 / 24); draw(); };
-  sel.value = "lpsl";
-  await selectEngine("lpsl");
+  // Deep link: #<engine-code> or #<engine-code>:<GLOSS> opens that
+  // engine (and dictionary entry), e.g. #ase:WATER, #dse:GEVEN.
+  const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const [hashCode, hashGloss] = hash.split(":");
+  const initial = engines.some((e) => e.code === hashCode) ? hashCode : "lpsl";
+  sel.value = initial;
+  await selectEngine(initial);
+  if (hashGloss && lookupLex && lookupLex.entries[hashGloss]) {
+    $("dictsearch").value = hashGloss;
+    renderDict();
+    showEntry(hashGloss, lookupLex.entries[hashGloss]);
+  }
 }
 
 boot().catch((e) => {

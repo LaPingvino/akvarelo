@@ -371,6 +371,25 @@ slotted in the manifest as `keypoints`) is the next one. Full
 pipeline and roadmap: signscore `docs/roadmap.md`, "The mechanical
 reader".
 
+Lexicon candidates (2026-12-30, ASL-LEX import): with
+`--lexicon=<signscore>/lexicon/asl.json`, each segment also carries
+measured motion features (duration, centroid, centroid travel,
+energy peaks, location band) and a ranked top-10 gloss candidate
+list scored deterministically against ASL-LEX phonology
+(location/movement/repetition/frequency; Sehyr et al. 2021, Caselli
+et al. 2017, CC BY-NC 4.0 adopted). Candidates narrow the gloss
+unknown; they do not resolve it, and are marked unvalidated.
+Measured on Conversation-1: baseline reproduced exactly (16
+segments, 113 unknowns = 97 LLM / 16 signer) and unknowns are
+unchanged with candidates — mechanical features alone recall the
+transcript gloss in the top 10 for only 2 of 13 gloss-bearing
+segments (two signers + merged turns defeat centroid location;
+handshape, the discriminating channel, is not measurable from
+motion energy). With verifier-observed handshape + minor location
+supplied as constraints, the true gloss ranks #1 in 5/5 sampled
+signs (HELLO, DEAF-1, YES, NAME, GOOD) — the candidate matcher is
+built for that verifier/pose stage, not as recognition.
+
 ## Why akvarelo
 
 Akvarelo already owns deterministic SVG frames, rasterisation and MP4

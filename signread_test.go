@@ -241,3 +241,58 @@ func TestSignReadManifestScaffold(t *testing.T) {
 		}
 	}
 }
+
+func TestSignReadCandidates(t *testing.T) {
+	mk := func(freq float64, phon map[string]string) srLexEntry {
+		var e srLexEntry
+		e.ASLLex = &struct {
+			Frequency float64           `json:"frequency"`
+			Phonology map[string]string `json:"phonology"`
+		}{Frequency: freq, Phonology: phon}
+		return e
+	}
+	lex := map[string]srLexEntry{
+		"HELLO": mk(6.5, map[string]string{"major": "Head", "move": "Straight", "repeat": "0"}),
+		"BOOK":  mk(6.7, map[string]string{"major": "Hand", "move": "Straight", "repeat": "0"}),
+		"YES":   mk(6.9, map[string]string{"major": "Neutral", "move": "Straight", "repeat": "1"}),
+	}
+	head := srFeatures{LocationBand: "head", Travel: 0.6, MeanEnergy: 0.01, EnergyPeaks: 1}
+	got := srScoreCandidates(head, lex, 10)
+	if len(got) != 3 || got[0].Gloss != "HELLO" {
+		t.Fatalf("head/moving segment candidates = %+v, want HELLO first", got)
+	}
+	for _, c := range got {
+		if c.Validated {
+			t.Errorf("candidate %s marked validated; candidates are never recognition", c.Gloss)
+		}
+	}
+	// Deterministic: same input, same order.
+	again := srScoreCandidates(head, lex, 10)
+	if again[0] != got[0] || again[2] != got[2] {
+		t.Errorf("candidate scoring not deterministic: %+v vs %+v", got, again)
+	}
+}
+
+func TestSignReadCandidatesObserved(t *testing.T) {
+	// Verifier-supplied observed features (handshape + minor
+	// location) are the discriminating channels: with them, the
+	// matching entry must win over a higher-frequency neighbour.
+	mk := func(freq float64, phon map[string]string) srLexEntry {
+		var e srLexEntry
+		e.ASLLex = &struct {
+			Frequency float64           `json:"frequency"`
+			Phonology map[string]string `json:"phonology"`
+		}{Frequency: freq, Phonology: phon}
+		return e
+	}
+	lex := map[string]srLexEntry{
+		"HELLO": mk(6.5, map[string]string{"hs": "closed_b", "major": "Head", "minor": "Forehead", "move": "Straight", "repeat": "0"}),
+		"HOME":  mk(6.9, map[string]string{"hs": "flat_o", "major": "Head", "minor": "CheekNose", "move": "Curved", "repeat": "0"}),
+	}
+	f := srFeatures{LocationBand: "head", Travel: 0.6, MeanEnergy: 0.01, EnergyPeaks: 1,
+		ObservedHandshape: "closed_b", ObservedMinor: "Forehead"}
+	got := srScoreCandidates(f, lex, 10)
+	if got[0].Gloss != "HELLO" {
+		t.Fatalf("observed-feature candidates = %+v, want HELLO first", got)
+	}
+}
