@@ -241,8 +241,9 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
 9. Lexicon provenance/schema validation + warnings, scope vocabulary.
 10. Outputs/QA: WebVTT gloss captions, timeline JSON, wrapped
     contact sheet, source registry, richer demo.
-11. Finger visuals: clean silhouette fingers (outer contour only,
-    no internal line work) with differing lengths, thumb always
+11. Finger visuals: long-U fingers (near-parallel sides, rounded
+    tip, legs curving into the palm as webbing; no closed oval
+    bottom, no internal line work) with differing lengths, thumb always
     drawn (inner side, mirrored for
     the left hand), folded fingers as bumps in front of the palm
     (point/v/thumb/fist), pinch tips meeting. Test-pinned: every
@@ -338,9 +339,12 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     frames carry no hint elements, name-sign hint text, and hints
     never leak into VTT/timeline.
 18. Hand renderer craft (renderer only — model, presets and `^hs:`
-    unchanged): fingers are single filled silhouettes (tapered
-    outline through the centreline points, rounded tip, outer
-    contour only). Knuckle creases, fingernails, joint discs,
+    unchanged): fingers are long U shapes, not long O shapes
+    (Joop, 2026-12-30) — near-parallel sides, semicircular tip,
+    fill flaring down into the palm, outline an open U whose legs
+    curve outward into webbing; digit fills layer under the palm,
+    U outlines over it, and the palm's top edge carries no stroke
+    across the finger bases. Knuckle creases, fingernails, joint discs,
     thenar mound, palm creases and wrist shading were removed
     2026-12-30: at signing size the internal line work cluttered
     the fingers into unreadability (Joop); bases widened to 9.5

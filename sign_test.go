@@ -340,6 +340,12 @@ func TestSignOutputs(t *testing.T) {
 	if !strings.Contains(sheet, `width="1280" height="640"`) {
 		t.Fatal(sheet[:200])
 	}
+	// Cells are placed, not stacked at the origin: the second
+	// cell carries x=320 (a stale frame-header replace once
+	// silently unplaced every cell).
+	if !strings.Contains(sheet, `<svg x="320" y="0"`) {
+		t.Fatal("contact sheet cells not placed: " + sheet[:300])
+	}
 }
 
 func TestHandDrawsFiveDigits(t *testing.T) {
@@ -371,17 +377,49 @@ func TestHandDrawsFiveDigits(t *testing.T) {
 				t.Fatalf("%s hand contains internal line work %q", shape, banned)
 			}
 		}
-		// Element budget: 5 digits (folded = fill+arc) + palm.
-		if got := strings.Count(svg, "<path"); got > 11 {
-			t.Fatalf("%s hand has %d paths, want <= 11 (silhouette budget)", shape, got)
+		// Element budget: 5 digits (fill + U outline each) + palm
+		// (fill + side outline).
+		if got := strings.Count(svg, "<path"); got > 12 {
+			t.Fatalf("%s hand has %d paths, want <= 12 (silhouette budget)", shape, got)
+		}
+		// Long U, not long O (Joop, 2026-12-30): every digit is a
+		// U fill plus an OPEN outline -- a closed outline path is
+		// the oval bottom coming back.
+		if got := strings.Count(svg, `data-finger-shape="u"`); got != 5 {
+			t.Fatalf("%s hand has %d U digits, want 5", shape, got)
+		}
+		if got := strings.Count(svg, `data-finger-outline="`); got != 5 {
+			t.Fatalf("%s hand has %d digit outlines, want 5", shape, got)
+		}
+		for _, seg := range strings.Split(svg, "<path")[1:] {
+			if strings.Contains(seg, "data-finger-outline=") && strings.Contains(seg, ` Z"`) {
+				t.Fatalf("%s hand outline closes into an O: <path%s", shape, seg)
+			}
 		}
 	}
+	// U geometry: sides near-parallel (not a tapered oval), base
+	// flares wider than the finger so it connects into the palm,
+	// but the flare stays narrower than the base spacing so
+	// neighbouring fingers keep their gap above the webbing.
+	if fingerTipTaper < 0.85 {
+		t.Fatalf("finger tip taper %.2f: sides pinch into an oval", fingerTipTaper)
+	}
+	if fingerFlare <= 1.1 || fingerLegFlare <= 1.0 {
+		t.Fatalf("finger flare %.2f/%.2f: base does not connect into palm", fingerFlare, fingerLegFlare)
+	}
+	if fingerEmbed < 0.6 {
+		t.Fatalf("finger embed %.2f: fill does not reach into palm", fingerEmbed)
+	}
 	// Finger gap geometry: adjacent bases further apart than a
-	// finger plus its outline, so selected fingers never merge.
+	// finger plus its outline, and than the flared base, so
+	// selected fingers never merge.
 	for i := 0; i+1 < len(signFingers); i++ {
 		gap := signFingers[i+1].baseX - signFingers[i].baseX
 		if gap <= signFingers[i].width+1.7 {
 			t.Fatalf("finger gap %.1f <= width+outline %.1f: fingers merge", gap, signFingers[i].width+1.7)
+		}
+		if gap <= signFingers[i].width*fingerFlare {
+			t.Fatalf("finger gap %.1f <= flared base %.1f: webbing swallows the gap", gap, signFingers[i].width*fingerFlare)
 		}
 	}
 	// Left hand mirrors, keeping the thumb on the inner side.

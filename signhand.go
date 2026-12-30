@@ -398,13 +398,21 @@ func fingerStateOf(spec signHandSpec, name string) string {
 	return spec.Pinky
 }
 
-// drawFinger renders one non-thumb finger in the given state.
-// front collects the parts drawn over the palm (folded bumps).
-func drawFinger(g fingerGeom, state string, spread bool, back, front *strings.Builder) {
-	drawFingerStyled(g, state, spread, back, front, styleOrDefault(""))
+// writeDigit routes a digit's fill and U outline to their layers:
+// fills go under the palm (the palm covers the flared base where
+// it would protrude), outlines over it (the legs curve into the
+// palm top edge as webbing). That layering is the connection.
+func writeDigit(fill, line *strings.Builder, d digitSVG) {
+	fill.WriteString(d.fill)
+	line.WriteString(d.line)
 }
 
-func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *strings.Builder, st signStyle) {
+// drawFinger renders one non-thumb finger in the given state.
+func drawFinger(g fingerGeom, state string, spread bool, fill, line *strings.Builder) {
+	drawFingerStyled(g, state, spread, fill, line, styleOrDefault(""))
+}
+
+func drawFingerStyled(g fingerGeom, state string, spread bool, fill, line *strings.Builder, st signStyle) {
 	fan := g.fanTogether
 	if spread {
 		fan = g.fanWide
@@ -415,11 +423,11 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 	}
 	switch state {
 	case "extended":
-		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, fan*0.55, -g.length*0.45+3, g.width, st))
+		writeDigit(fill, line, fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, fan*0.55, -g.length*0.45+3, g.width, st))
 	case "bent": // long rise, then a hook down-in: the X
 		// silhouette. Three centreline points so the hook curves
 		// instead of folding the outline back on itself.
-		back.WriteString(fingerPathSVG(g.name, [][2]float64{
+		writeDigit(fill, line, fingerPathSVG(g.name, [][2]float64{
 			{g.baseX, g.baseY},
 			{g.baseX + fan*0.30, g.baseY - g.length*0.42},
 			{g.baseX + fan*0.45 + towardCentre*g.length*0.04, g.baseY - g.length*0.62},
@@ -428,7 +436,7 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 	case "curved": // every joint flexes: a three-point arc, tip
 		// curling in and down past the peak -- the C silhouette,
 		// no single angle anywhere
-		back.WriteString(fingerPathSVG(g.name, [][2]float64{
+		writeDigit(fill, line, fingerPathSVG(g.name, [][2]float64{
 			{g.baseX, g.baseY},
 			{g.baseX + fan*0.30, g.baseY - g.length*0.42},
 			{g.baseX + fan*0.55 + towardCentre*g.length*0.08, g.baseY - g.length*0.58},
@@ -439,7 +447,7 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 		if g.name == "index" {
 			cross = 1 // index crosses over middle, against its centre side
 		}
-		back.WriteString(fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, cross*g.length*0.48, -g.length*0.42, g.width, st))
+		writeDigit(fill, line, fingerSVGStyled(g.name, g.baseX, g.baseY, fan*0.45, -g.length*0.55, cross*g.length*0.48, -g.length*0.42, g.width, st))
 	case "touching": // tip arcs down toward the thumb tip, bowed
 		// outward so finger + thumb + palm enclose a visible hole
 		// (the ring of D / F / O) instead of two sticks meeting.
@@ -453,23 +461,22 @@ func drawFingerStyled(g fingerGeom, state string, spread bool, back, front *stri
 			px, py = -px, -py
 		}
 		bow := math.Hypot(dx, dy) * 0.16
-		front.WriteString(fingerPathSVG(g.name, [][2]float64{
+		writeDigit(fill, line, fingerPathSVG(g.name, [][2]float64{
 			{g.baseX, g.baseY},
 			{mx + px*bow, my + py*bow},
 			{tip[0], tip[1]},
 		}, g.width, st))
 	case "folded":
-		front.WriteString(foldedSVGStyled(g.name, g.baseX, g.baseY-1, g.foldR, st))
+		writeDigit(fill, line, foldedSVGStyled(g.name, g.baseX, g.baseY-1, g.foldR, st))
 	}
 }
 
 // drawThumb renders the thumb in its state. Every state is based
 // at the palm heel (-11, 13) so the thumb reads as opposing from
-// the heel instead of sticking out of the palm's side edge. Layer
-// is part of the state's meaning: out reaches clear behind the
-// palm's silhouette; up / side / bent lie along the palm's front
-// edge; across / touching / tucked / between / under-* live on the
-// palm's front. under-two / under-three draw the thumb TIP as a
+// the heel instead of sticking out of the palm's side edge. Like
+// the fingers it is a long U: fill under the palm, outline legs
+// running back to the palm edge it grows from. under-two /
+// under-three draw the thumb TIP as a
 // narrow tapered wedge poking up between the folded fingers at the
 // anatomically read gap (middle|ring for two, ring|pinky for
 // three) — that wedge position is the whole M/N distinction, so it
@@ -488,38 +495,38 @@ func touchTipFor(name string) [2]float64 {
 	return [2]float64{3, -18} // pinky
 }
 
-func drawThumb(state string, back, front *strings.Builder) {
-	drawThumbStyled(state, signHandSpec{}, back, front, styleOrDefault(""))
+func drawThumb(state string, fill, line *strings.Builder) {
+	drawThumbStyled(state, signHandSpec{}, fill, line, styleOrDefault(""))
 }
 
-func drawThumbStyled(state string, spec signHandSpec, back, front *strings.Builder, st signStyle) {
+func drawThumbStyled(state string, spec signHandSpec, fill, line *strings.Builder, st signStyle) {
 	switch state {
 	case "out":
-		back.WriteString(fingerSVGStyled("thumb", -12, 13, -11, -10, -4, -8, 6.2, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -12, 13, -11, -10, -4, -8, 6.2, st))
 	case "up":
-		front.WriteString(fingerSVGStyled("thumb", -13.5, 10, -2, -24, 1, -6, 6.4, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -13.5, 10, -2, -24, 1, -6, 6.4, st))
 	case "side": // A: hugs the palm's front-left edge, tip at the index base
-		front.WriteString(fingerSVGStyled("thumb", -14, 12, -1.5, -21, 0.5, -5, 6.0, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -14, 12, -1.5, -21, 0.5, -5, 6.0, st))
 	case "bent": // hooked arc opposing the fingers (C/claw thumb)
-		front.WriteString(fingerPathSVG("thumb", [][2]float64{{-11, 12}, {-15, -2}, {-9, -11}}, 6.4, st))
+		writeDigit(fill, line, fingerPathSVG("thumb", [][2]float64{{-11, 12}, {-15, -2}, {-9, -11}}, 6.4, st))
 	case "across": // S: from the heel across the lower palm, under the bump row
-		front.WriteString(fingerSVGStyled("thumb", -13.5, 11, 10, -5, 11, -3, 6.8, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -13.5, 11, 10, -5, 11, -3, 6.8, st))
 	case "touching":
 		if spec.Pinky == "folded" && spec.Index == "extended" {
 			// W: thumb meets the folded pinky across the palm front,
 			// not a fourth vertical finger on the index side.
-			front.WriteString(fingerSVGStyled("thumb", -12, 12, 12, -8, 11, -5, 6.2, st))
+			writeDigit(fill, line, fingerSVGStyled("thumb", -12, 12, 12, -8, 11, -5, 6.2, st))
 		} else { // tip lands at the index touch point, bowed across the palm
-			front.WriteString(fingerSVGStyled("thumb", -12, 13, 4, -14, -2, -19, 6.2, st))
+			writeDigit(fill, line, fingerSVGStyled("thumb", -12, 13, 4, -14, -2, -19, 6.2, st))
 		}
 	case "between": // T: tapered tip between the index and middle bumps
-		front.WriteString(fingerSVGStyled("thumb", -9.5, -2, 0, -8, 0.5, -4, 5.4, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -9.5, -2, 0, -8, 0.5, -4, 5.4, st))
 	case "tucked": // B/E: a short low capsule lying on the palm front
-		front.WriteString(fingerSVGStyled("thumb", -12, 14, 7, -1, 6, -2, 6.0, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", -12, 14, 7, -1, 6, -2, 6.0, st))
 	case "under-two": // N: tip pokes up between middle and ring
-		front.WriteString(fingerSVGStyled("thumb", 0, 1, 0.5, -11, 0, -4.5, 5.0, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", 0, 1, 0.5, -11, 0, -4.5, 5.0, st))
 	case "under-three": // M: tip pokes up between ring and pinky
-		front.WriteString(fingerSVGStyled("thumb", 9.5, 1, 0.5, -11, 0, -4.5, 5.0, st))
+		writeDigit(fill, line, fingerSVGStyled("thumb", 9.5, 1, 0.5, -11, 0, -4.5, 5.0, st))
 	}
 }
 
@@ -534,23 +541,28 @@ func handSpecSVG(x, y, depth float64, spec signHandSpec, name string, mirror, or
 
 func handSpecSVGStyled(x, y, depth float64, spec signHandSpec, name string, mirror, orientation float64, st signStyle) string {
 	_, _, pscale := projectSign(signPoint3{x, y, depth})
-	var back, front strings.Builder
+	var fill, line strings.Builder
 	for _, g := range signFingers {
-		drawFingerStyled(g, fingerStateOf(spec, g.name), spec.Spread, &back, &front, st)
+		drawFingerStyled(g, fingerStateOf(spec, g.name), spec.Spread, &fill, &line, st)
 	}
-	drawThumbStyled(spec.Thumb, spec, &back, &front, st)
+	drawThumbStyled(spec.Thumb, spec, &fill, &line, st)
 	var b strings.Builder
 	fmt.Fprintf(&b, `<g data-hand-shape="%s" data-hand-spec="%s" data-orientation="%.0f" data-depth="%.2f" transform="translate(%.1f %.1f) rotate(%.1f) scale(%.2f %.2f)" stroke="%s" stroke-width="%.1f" stroke-linecap="round" fill="%s">`,
 		xmlEscape(name), xmlEscape(spec.signature()), orientation, depth, x, y, orientation, mirror*1.22*pscale*st.HandScale, 1.22*pscale*st.HandScale, st.Ink, 2.1*st.OutlineScale, st.Skin)
-	b.WriteString(back.String())
-	// Palm over the finger bases, then the front layer (folded
-	// domes and the thumb states that live on the palm). The palm
-	// is a clean filled shape: thenar mound, crease lines and wrist
-	// shading were removed 2026-12-30 -- internal line work at
-	// signing size reads as clutter, not volume (Joop). Thumb side
-	// alone carries the palm-facing cue the schematic honestly has.
-	fmt.Fprintf(&b, `<path d="M-19.5 -5 Q-20.5 9 -12 21 Q0 27 12 21 Q20.5 9 19.5 -5 Q9 -12 0 -12 Q-9 -12 -19.5 -5 Z" stroke-width="%.1f"/>`, 2.1*st.OutlineScale)
-	b.WriteString(front.String())
+	// Layering is the finger-palm connection: digit fills first
+	// (flared bases buried), then the palm fill over them (covers
+	// any flare that would protrude past the palm silhouette),
+	// then the palm's side/bottom outline -- deliberately NOT its
+	// top edge, which would draw a line across every finger base
+	// -- then the U outlines, legs curving into the palm top edge
+	// as webbing. Palm top sits low, at webbing level. The palm
+	// is a clean filled shape: thenar mound, crease lines and
+	// wrist shading were removed 2026-12-30 -- internal line work
+	// at signing size reads as clutter, not volume (Joop). Thumb
+	// side alone carries the palm-facing cue the schematic has.
+	b.WriteString(fill.String())
+	fmt.Fprintf(&b, `<path d="M-18.8 -7 Q-20.5 9 -12 21 Q0 27 12 21 Q20.5 9 18.8 -7 Q9 -9 0 -9 Q-9 -9 -18.8 -7 Z" stroke="none"/><path d="M-18.8 -7 Q-20.5 9 -12 21 Q0 27 12 21 Q20.5 9 18.8 -7" fill="none" stroke-width="%.1f"/>`, 2.1*st.OutlineScale)
+	b.WriteString(line.String())
 	b.WriteString(`</g>`)
 	return b.String()
 }
