@@ -45,6 +45,9 @@ cp examples/sign-lexicon-ngt.json "$out/lexicon-render/ngt.json"
 # video-link entries (tools/gen-dgs-render-lexicon.py; no phonology
 # in source, videos linked never copied/hotlinked).
 cp examples/sign-lexicon-dgs.json "$out/lexicon-render/dgs.json"
+# IS render lexicon: IX + borrowed ASL fallbacks only (empty
+# dictionary; tools/gen-ils-render-lexicon.py + fallback generator).
+cp examples/sign-lexicon-ils.json "$out/lexicon-render/ils.json"
 # Concept spine: documented forms vs gaps per language; the page
 # uses it for borrowed-fallback detail (gap/donor evidence). The
 # fallback render entries themselves are already in the render

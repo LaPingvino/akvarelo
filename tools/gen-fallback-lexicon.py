@@ -71,6 +71,10 @@ ENGINES = {
     # says video-only. No DGS gap forms exist yet.
     "gsg": ("DGS", "sign-lexicon-dgs.json", "dgs.json",
             dict(ensure_ascii=False, separators=(",", ":"), sort_keys=True)),
+    # IS: deliberately empty dictionary, every concept a gap; the
+    # render lexicon holds only IX + borrowed ^fb:ase entries.
+    "ils": ("International Sign", "sign-lexicon-ils.json", "ils.json",
+            dict(ensure_ascii=False, separators=(",", ":"), sort_keys=True)),
 }
 ASL_CREDIT = ("ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), "
               "CC BY-NC 4.0 adopted")

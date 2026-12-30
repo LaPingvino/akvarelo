@@ -122,9 +122,19 @@ const CONFIG = {
     ],
   },
   ils: {
-    demo: "# lang: ils\nHELLO IX(b) THANK-YOU",
-    render: "", lookup: "",
-    gaps: ["No dictionary shipped for International Sign yet — engine frame only"],
+    // Deliberately empty dictionary: IS has no standardised lexicon
+    // and no openly licensed IS dictionary is importable (checked
+    // 2026-12-30). Every sign below is a borrowed ASL form via
+    // explicit ^fb:ase opt-in, warned on use, never documented IS.
+    demo: "# lang: ils\nHELLO^fb:ase IX(b) | IX(1) WANT^fb:ase LEARN^fb:ase | GOOD^fb:ase DAY^fb:ase",
+    render: "lexicon-render/ils.json", lookup: "lexicon/signscore-ils.json",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries, " + ctx.validated +
+        " signer-validated — deliberately empty: IS is a contact variety with no standardised lexicon, and no openly licensed IS dictionary is importable (Spreadthesign proprietary, sematos licence unstated, Gestuno 1975 unlicensed, Signbank IS gated)",
+      "Borrowed ASL forms render only when written GLOSS^fb:ase (45 concept gaps) — a fallback/invitation, never documented IS; bare HELLO errors naming the marker",
+      "Per-item annotation only: STIL IS translation (CC BY-NC-ND) annotated in place; Wikimedia Spread-the-sign donation (119 files) holds no IS items",
+      "No standard manual alphabet — signers use their own language's; engine A–Z is a flagged pragmatic default",
+    ],
   },
 };
 
