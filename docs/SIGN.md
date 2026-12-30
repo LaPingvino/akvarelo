@@ -423,6 +423,17 @@ supplied as constraints, the true gloss ranks #1 in 5/5 sampled
 signs (HELLO, DEAF-1, YES, NAME, GOOD) — the candidate matcher is
 built for that verifier/pose stage, not as recognition.
 
+Pose-layer observed features (2026-12-30, 3D-LEX calibration):
+the scorer also accepts observed major location, two-handedness
+and contact (`ObservedMajor`/`ObservedTwoHanded`/`ObservedContact`),
+the channels a pose backend can measure. On 982 3D-LEX ASL signs
+(Ranum et al. 2024, CC BY 4.0; `tools/calibrate-3dlex.py`, raw
+mocap cached outside the repo) they lift candidate recall@10 from
+14 to 41 of 982 (median rank 825 -> 450); oracle handshape bound
+401/982, so handshape stays the bottleneck. Measured agreement
+with documented phonology: location 61%, handedness 91%, contact
+73%, repetition 56%, render movement direction 26%.
+
 Borrowed fallback candidates: with
 `--concepts=<signscore>/data/concepts.json --target-lang=dse
 --donor-lexicon=examples/sign-lexicon-asl.json`, each segment may

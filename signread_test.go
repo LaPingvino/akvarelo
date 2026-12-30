@@ -297,6 +297,31 @@ func TestSignReadCandidatesObserved(t *testing.T) {
 	}
 }
 
+func TestSignReadCandidatesObservedPoseLayer(t *testing.T) {
+	// 3D-LEX calibration: pose-layer observed major location,
+	// two-handedness and contact must lift the matching entry
+	// over a same-band neighbour (recall@10 14 -> 41 of 982).
+	mk := func(freq float64, phon map[string]string) srLexEntry {
+		var e srLexEntry
+		e.ASLLex = &struct {
+			Frequency float64           `json:"frequency"`
+			Phonology map[string]string `json:"phonology"`
+		}{Frequency: freq, Phonology: phon}
+		return e
+	}
+	lex := map[string]srLexEntry{
+		"BOOK": mk(5.0, map[string]string{"major": "Neutral", "move": "Curved", "repeat": "1", "type": "SymmetricalOrAlternating", "contact": "1"}),
+		"IDEA": mk(6.9, map[string]string{"major": "Head", "move": "Curved", "repeat": "1", "type": "SymmetricalOrAlternating", "contact": "1"}),
+	}
+	two, contact := true, true
+	f := srFeatures{LocationBand: "head", Travel: 0.6, MeanEnergy: 0.01, EnergyPeaks: 3,
+		ObservedMajor: "Neutral", ObservedTwoHanded: &two, ObservedContact: &contact}
+	got := srScoreCandidates(f, lex, 10)
+	if got[0].Gloss != "BOOK" {
+		t.Fatalf("pose-layer observed candidates = %+v, want BOOK first", got)
+	}
+}
+
 func TestSignReadPoseCandidates(t *testing.T) {
 	// Render-lexicon entries: candidate features derive from poses.
 	// A head-location moving sign must outrank a neutral hold for a

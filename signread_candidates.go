@@ -70,6 +70,15 @@ type srFeatures struct {
 	ObservedHandshape string `json:"observed_handshape,omitempty"`
 	ObservedMinor     string `json:"observed_minor_location,omitempty"`
 	ObservedType      string `json:"observed_sign_type,omitempty"`
+	// Pose-layer observed features (3D-LEX calibration,
+	// tools/calibrate-3dlex.py): measured major-location anchor
+	// band (Head|Body|Hand|Neutral), two-handedness and contact.
+	// Adding these to motion-only features doubled recall@10
+	// (14 -> 41 of 982) on 3D-LEX ASL ground truth; handshape
+	// oracle bound was 401, so handshape stays the bottleneck.
+	ObservedMajor     string `json:"observed_major_location,omitempty"`
+	ObservedTwoHanded *bool  `json:"observed_two_handed,omitempty"`
+	ObservedContact   *bool  `json:"observed_contact,omitempty"`
 }
 
 // srSegmentFeatures measures what motion energy can honestly say.
@@ -272,6 +281,11 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 		score := 0.0
 		var why []string
 		major := strings.ToLower(phon["major"])
+		// Pose-layer observed major location overrides the
+		// motion-centroid band (measured anchor beats centroid).
+		if f.ObservedMajor != "" {
+			major = ""
+		}
 		switch {
 		case f.LocationBand == "head" && major == "head":
 			score += 2
@@ -311,6 +325,21 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 		if f.ObservedType != "" && phon["type"] == f.ObservedType {
 			score += 1.5
 			why = append(why, "observed sign type "+f.ObservedType)
+		}
+		if f.ObservedMajor != "" && (phon["major"] == f.ObservedMajor ||
+			(f.ObservedMajor == "Neutral" && phon["major"] == "Arm")) {
+			score += 2
+			why = append(why, "observed major location "+f.ObservedMajor)
+		}
+		if f.ObservedTwoHanded != nil &&
+			(phon["type"] != "OneHanded") == *f.ObservedTwoHanded {
+			score += 1.5
+			why = append(why, "observed handedness")
+		}
+		if f.ObservedContact != nil && (phon["contact"] == "0" || phon["contact"] == "1") &&
+			(phon["contact"] == "1") == *f.ObservedContact {
+			score += 1
+			why = append(why, "observed contact")
 		}
 		if e.ASLLex.Frequency > 0 {
 			score += math.Min(1, math.Max(0, (e.ASLLex.Frequency-3)/4))
@@ -377,6 +406,10 @@ func srScorePoseCandidate(gloss string, f srFeatures, pf *srPoseFeatures, moving
 	}
 	if pf.TwoHanded {
 		why = append(why, "two-handed form")
+	}
+	if f.ObservedTwoHanded != nil && pf.TwoHanded == *f.ObservedTwoHanded {
+		score += 1.5
+		why = append(why, "observed handedness")
 	}
 	return srCandidate{Gloss: gloss, Score: round3(score),
 		Why: strings.Join(why, "; "), Validated: false, Token: gloss}
