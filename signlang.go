@@ -221,6 +221,7 @@ func builtinSignEngines() []signLanguageEngine {
 			GlossLanguage: "nl", Mouthing: []string{"nl"},
 			FingerspellingHands: 1, FingerspellingCharset: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
 			FingerspellingAltPrefix: "#",
+			ManualAlphabet:          ngtManualAlphabet(),
 			PointingShorthands:      map[string]string{"IK": "1", "JIJ": "2"},
 			Sources: []string{
 				"NGT SignBank (Radboud CLS) https://signbank.cls.ru.nl/ -- Dutch ID-gloss + English annotation gloss",
@@ -231,6 +232,7 @@ func builtinSignEngines() []signLanguageEngine {
 				"One-handed fingerspelling (French tradition). Corpus notation #a-b is accepted as fingerspelling alongside FS-AB.",
 				"ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here).",
 				"Person reference is pointing (Signbank lemma PT: chest point = ik/mij/mijn, variable-direction point = jij/hij/zij/...; no separate IK/JIJ lemmas, learner check 2026-12-22). Written IK/JIJ are SignScore shorthand for pointing at the reserved first/second-person loci 1/2 -- person context the bare point drops, kept in the written form, not claimed as Signbank lemmas.",
+				"Manual alphabet codified from the documented #A-#Z entries (signscore lexicon/ngt.json, Global Signbank tables CC BY 4.0): 24/26 letters. #L is not public and #R does not exist in the dataset, so FS- words with L/R error instead of rendering an invented letter. Letter specs are the schematic class-label approximation (see ngtManualAlphabet), not signer-validated forms; #H up vs #N down is the one observed orientation contrast.",
 			},
 		}),
 		mk(signLanguageEngine{
@@ -439,6 +441,22 @@ func (e signLanguageEngine) lexiconGloss(tok signToken) string {
 		return e.PointingGloss
 	}
 	return tok.Gloss
+}
+
+// entryFor resolves a token's lexicon entry. A pointing shorthand
+// with its own entry wins over the pointing gloss entry: NGT IK is
+// documented as a B-hand chest point (PT-Bhand:1) and JIJ as a
+// 1-hand variable point (PT-1hand), which one shared IX entry
+// cannot both be. Lexica without shorthand entries fall back to
+// lexiconGloss, so IK/JIJ still render wherever IX does.
+func (e signLanguageEngine) entryFor(lex signLexicon, tok signToken) (signEntry, bool) {
+	if _, shorthand := e.PointingShorthands[tok.Gloss]; shorthand {
+		if entry, ok := lex.Entries[tok.Gloss]; ok {
+			return entry, true
+		}
+	}
+	entry, ok := lex.Entries[e.lexiconGloss(tok)]
+	return entry, ok
 }
 
 // validateFingerspelling checks FS- letters against the engine

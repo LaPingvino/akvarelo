@@ -6,6 +6,8 @@
 "use strict";
 
 const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) =>
+  ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 // Per-engine wiring: demo sentence, render lexicon (schematic poses
 // the rig can animate; "" = built-in demo lexicon of placeholder
@@ -49,9 +51,19 @@ const CONFIG = {
     ],
   },
   dse: {
-    demo: "# lang: ngt\nHELLO IX(b) [? IX(a) GIVE(a>b) ] | THANK-YOU",
-    render: "", lookup: "lexicon/signscore-ngt.json",
-    gaps: ["One documented entry (NOT) — the rest of the NGT dictionary is missing here"],
+    // Sample uses only documented Dutch glosses (plus IK/JIJ/IX
+    // pointing): every token renders from the generated NGT render
+    // lexicon. A Go test pins this against the dictionary.
+    demo: "# lang: ngt\nHALLO JIJ | IK WILLEN LEREN | [wh JIJ NAAM WAT ] || NU OCHTEND | MORGEN WEEKEND | IX(a) GEVEN(a>1) | JA",
+    render: "lexicon-render/ngt.json", lookup: "lexicon/signscore-ngt.json",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries, " + ctx.validated +
+        " signer-validated — every documented entry renders schematically; none is a validated form",
+      "Fingerspelling #L (page not public) and #R (gloss does not exist) are missing — FS- words with L or R error instead of inventing a letter",
+      "VANDAAG and NACHT have no public production page yet; self-introduction pattern unattested",
+      "Variant/citation forms are open for most entries — the signer shows one documented candidate, the dictionary keeps all of them",
+      "Palm orientation is not encoded — #H/#N/#U differ by orientation the rig only partly shows",
+    ],
   },
   psr: {
     demo: "# lang: lgp\nHELLO IX(b) THANK-YOU",
@@ -78,7 +90,7 @@ const CONFIG = {
   },
 };
 
-let engines = [], engine = null, renderLexText = "", lookupLex = null;
+let engines = [], engine = null, renderLexText = "", renderLex = null, lookupLex = null, selectedGloss = null;
 let evalResult = null, elapsed = 0, playing = false, lastFrame = 0;
 
 async function fetchText(url) {
@@ -98,7 +110,20 @@ function showMessages(res) {
     box.appendChild(d);
     return;
   }
-  for (const w of res.warnings || []) {
+  // Collapse the per-gloss placeholder warnings into one line: with
+  // a real sample they would otherwise bury every other message.
+  // The honesty stays; the wall of identical boxes goes.
+  const warnings = res.warnings || [];
+  const placeholder = warnings.filter((w) => w.endsWith(": placeholder movement"))
+    .map((w) => w.slice(0, -": placeholder movement".length));
+  const rest = warnings.filter((w) => !w.endsWith(": placeholder movement"));
+  if (placeholder.length) {
+    const d = document.createElement("div");
+    d.className = "warning";
+    d.textContent = "⚠ placeholder movement (not validated forms): " + placeholder.join(", ");
+    box.appendChild(d);
+  }
+  for (const w of rest) {
     const d = document.createElement("div");
     d.className = "warning";
     d.textContent = "⚠ " + w;
@@ -158,18 +183,69 @@ function tick(ts) {
 }
 
 // ---- dictionary -------------------------------------------------
+// The dictionary shows EVERYTHING documented for an entry -- note,
+// every candidate with its source, provenance, confidence -- not a
+// summary. Ambiguity is data; hiding it in the UI would silently
+// resolve it. All entry text is inserted via textContent/esc():
+// dictionary data is never trusted as HTML.
+
+function badge(text, cls) {
+  const b = document.createElement("span");
+  b.className = "badge " + cls;
+  b.textContent = text;
+  return b;
+}
 
 function entryBadges(e) {
   const out = [];
-  if (e.placeholder) out.push('<span class="badge warn">placeholder form</span>');
-  out.push(e.validated ? '<span class="badge ok">signer-validated</span>' : '<span class="badge warn">not validated</span>');
-  if (e.confidence) out.push('<span class="badge info">confidence: ' + e.confidence + "</span>");
-  return out.join(" ");
+  if (e.placeholder) out.push(badge("placeholder form", "warn"));
+  out.push(e.validated ? badge("signer-validated", "ok") : badge("not validated", "warn"));
+  if (e.confidence) out.push(badge("confidence: " + e.confidence, "info"));
+  return out;
+}
+
+// renderEntryFor: the schematic signer entry for a dictionary gloss,
+// following the same resolution as the Go core (a pointing shorthand
+// with its own entry wins, else the pointing gloss entry).
+function renderEntryFor(gloss) {
+  if (!renderLex || !renderLex.entries) return null;
+  if (renderLex.entries[gloss]) return renderLex.entries[gloss];
+  if (engine.pointing_shorthands && engine.pointing_shorthands[gloss]) {
+    return renderLex.entries[engine.pointing_gloss] || null;
+  }
+  return null;
+}
+
+// tokenFor: the written token that loads this gloss into the editor.
+// Dictionary glosses are already token-shaped (#H, 10, GAAN-NAAR);
+// pointing entries get a locus so the point has somewhere to go.
+function tokenFor(gloss) {
+  if (gloss === engine.pointing_gloss) return gloss + "(2)";
+  return gloss;
+}
+
+function showInSigner(gloss) {
+  $("text").value = "# lang: " + engine.code + "\n" + tokenFor(gloss);
+  evaluate();
+  if (evalResult) {
+    playing = true;
+    lastFrame = 0;
+    $("play").textContent = "⏸ Pause";
+    requestAnimationFrame(tick);
+  }
+  $("stage").scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function entrySearchText(gloss, e) {
+  const parts = [gloss, e.note || "", e.source || "", e.provenance || "",
+    e.full_form || "", (e.variants || []).join(" ")];
+  for (const c of e.candidates || []) parts.push(c.form || "", c.source || "");
+  return parts.join("\n").toUpperCase();
 }
 
 function renderDict() {
   const list = $("dictlist"), detail = $("dictdetail");
-  list.innerHTML = ""; detail.innerHTML = "";
+  list.innerHTML = ""; detail.innerHTML = ""; selectedGloss = null;
   if (!lookupLex) {
     $("dictstatus").textContent = "No dictionary shipped for this language yet — that gap is listed on the left.";
     return;
@@ -178,33 +254,128 @@ function renderDict() {
   const keys = Object.keys(entries).sort();
   if (keys.length === 0) {
     $("dictstatus").innerHTML = "This dictionary is <strong>deliberately empty</strong>: " +
-      (lookupLex.note || "entries await signer authorship.");
+      esc(lookupLex.note || "entries await signer authorship.");
     return;
   }
+  const renderable = keys.filter((k) => renderEntryFor(k)).length;
   $("dictstatus").textContent = keys.length + " documented entries · " +
     keys.filter((k) => entries[k].validated).length + " signer-validated · " +
-    keys.filter((k) => entries[k].placeholder).length + " placeholder forms";
+    keys.filter((k) => entries[k].placeholder).length + " placeholder forms · " +
+    renderable + " renderable in the signer";
   const q = $("dictsearch").value.trim().toUpperCase();
+  let shown = 0;
   for (const k of keys) {
-    if (q && !k.includes(q)) continue;
+    if (q && !entrySearchText(k, entries[k]).includes(q)) continue;
+    shown++;
     const b = document.createElement("button");
     b.textContent = k;
+    b.dataset.gloss = k;
+    b.setAttribute("aria-pressed", "false");
+    b.setAttribute("aria-label", k + (entries[k].validated
+      ? ", signer-validated" : ", not validated") +
+      (renderEntryFor(k) ? ", renderable in signer" : ", dictionary only"));
     b.onclick = () => showEntry(k, entries[k]);
     list.appendChild(b);
   }
+  if (q && shown === 0) {
+    const d = document.createElement("div");
+    d.className = "dictnone";
+    d.textContent = "No entry matches “" + $("dictsearch").value.trim() + "” in gloss, note, candidates or source.";
+    list.appendChild(d);
+  }
+}
+
+function detailField(dl, label, value) {
+  if (value === undefined || value === null || value === "" ||
+      (Array.isArray(value) && value.length === 0)) return;
+  const dt = document.createElement("dt");
+  dt.textContent = label;
+  const dd = document.createElement("dd");
+  dd.textContent = Array.isArray(value) ? value.join(", ") : String(value);
+  dl.append(dt, dd);
 }
 
 function showEntry(gloss, e) {
-  const fields = [
-    ["Handshape", typeof e.handshape === "string" ? e.handshape : (e.handshape ? JSON.stringify(e.handshape) : "")],
-    ["Full form", e.full_form || e.form || ""],
-    ["Source", e.source || ""],
-    ["Note", e.note || ""],
-    ["Variants", (e.variants || []).join(", ")],
-    ["Poses", e.poses ? e.poses.length + " schematic keyframes (in the render lexicon)" : "none — dictionary-only entry"],
-  ];
-  $("dictdetail").innerHTML = "<h3 style='margin:4px 0'>" + gloss + "</h3>" + entryBadges(e) +
-    fields.filter(([, v]) => v).map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("");
+  selectedGloss = gloss;
+  for (const b of $("dictlist").querySelectorAll("button")) {
+    const on = b.dataset.gloss === gloss;
+    b.classList.toggle("selected", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  }
+  const box = $("dictdetail");
+  box.innerHTML = "";
+  const h = document.createElement("h3");
+  h.textContent = gloss;
+  box.appendChild(h);
+  const badges = document.createElement("p");
+  badges.className = "badges";
+  for (const b of entryBadges(e)) badges.append(b, " ");
+  box.appendChild(badges);
+
+  const render = renderEntryFor(gloss);
+  const showBtn = document.createElement("button");
+  showBtn.className = "primary";
+  showBtn.textContent = render ? "▶ Show in signer" : "▶ Try in signer (no render entry)";
+  showBtn.onclick = () => showInSigner(gloss);
+  box.appendChild(showBtn);
+
+  const dl = document.createElement("dl");
+  detailField(dl, "Render in signer", render
+    ? "schematic display form available (" + (render.poses || []).length +
+      " keyframes, placeholder: " + !!render.placeholder +
+      ", validated: " + !!render.validated + ")"
+    : "none — dictionary-only entry; the signer will refuse this gloss rather than invent a form");
+  if (render) {
+    detailField(dl, "Signer display form (full_form)", render.full_form);
+    detailField(dl, "Signer derivation note", render.note);
+    detailField(dl, "Signer variants", render.variants);
+  }
+  detailField(dl, "Note", e.note);
+  detailField(dl, "Handshape", typeof e.handshape === "string"
+    ? e.handshape : (e.handshape ? JSON.stringify(e.handshape) : ""));
+  detailField(dl, "Full form", e.full_form || e.form);
+  detailField(dl, "Variants", e.variants);
+  detailField(dl, "Confidence", e.confidence);
+  detailField(dl, "Placeholder", String(!!e.placeholder));
+  detailField(dl, "Signer-validated", String(!!e.validated));
+  detailField(dl, "Signer", e.signer);
+  detailField(dl, "Provenance", e.provenance);
+  detailField(dl, "Source", e.source);
+  detailField(dl, "Poses in dictionary entry", e.poses
+    ? e.poses.length + " schematic keyframes" : "");
+  // Anything else the entry carries, shown rather than dropped.
+  const known = new Set(["note", "handshape", "full_form", "form", "variants",
+    "confidence", "placeholder", "validated", "signer", "provenance",
+    "source", "poses", "candidates"]);
+  for (const k of Object.keys(e).sort()) {
+    if (!known.has(k)) {
+      detailField(dl, k, typeof e[k] === "object" ? JSON.stringify(e[k]) : e[k]);
+    }
+  }
+  box.appendChild(dl);
+
+  if (e.candidates && e.candidates.length) {
+    const ch = document.createElement("h4");
+    ch.textContent = "Candidates (" + e.candidates.length +
+      ") — ambiguity kept, not resolved";
+    box.appendChild(ch);
+    const ul = document.createElement("ul");
+    ul.className = "candidates";
+    for (const c of e.candidates) {
+      const li = document.createElement("li");
+      const form = document.createElement("div");
+      form.textContent = c.form || "";
+      li.appendChild(form);
+      if (c.source) {
+        const src = document.createElement("div");
+        src.className = "candsource";
+        src.textContent = "Source: " + c.source;
+        li.appendChild(src);
+      }
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
 }
 
 // ---- gaps panel ---------------------------------------------------
@@ -227,7 +398,9 @@ function renderGaps() {
     "<span><b>" + validated + "</b><br>signer-validated</span>" +
     "<span><b>" + alpha + "/" + (charset || "–") + "</b><br>alphabet letters codified</span>" +
     "<span><b>" + (engine.fingerspelling_hands || "?") + "</b><br>fingerspelling hand(s)</span>";
-  $("gaplist").innerHTML = cfg.gaps.map((g) => "<li>" + g + "</li>").join("") +
+  const gaps = typeof cfg.gaps === "function"
+    ? cfg.gaps({ documented, validated, engine }) : cfg.gaps;
+  $("gaplist").innerHTML = gaps.map((g) => "<li>" + esc(g) + "</li>").join("") +
     "<li>Scope semantics for every engine are <em>schematic-unvalidated</em> until a signer or grammar source codifies them</li>";
 }
 
@@ -237,16 +410,22 @@ async function selectEngine(code) {
   engine = engines.find((e) => e.code === code);
   const cfg = CONFIG[code] || { demo: "", render: "", lookup: "", gaps: [] };
   $("enginestatus").innerHTML =
-    "<strong>" + engine.acronym + "</strong> · " + engine.name +
-    " · gloss language: " + engine.gloss_language +
+    "<strong>" + esc(engine.acronym) + "</strong> · " + esc(engine.name) +
+    " · gloss language: " + esc(engine.gloss_language) +
     " · fingerspelling: " + (engine.fingerspelling_hands || "?") + "-handed" +
     (engine.name_sign_convention ? " · name signs: " + engine.name_sign_convention : "") +
-    "<br><span class='badge warn'>engine status: " + engine.status + "</span>" +
+    "<br><span class='badge warn'>engine status: " + esc(engine.status) + "</span>" +
     (engine.manual_alphabet && Object.keys(engine.manual_alphabet).length
-      ? " <span class='badge info'>manual alphabet codified</span>"
+      ? " <span class='badge info'>manual alphabet codified (" +
+        Object.keys(engine.manual_alphabet).length + "/" +
+        (engine.fingerspelling_charset || "").length + " letters)</span>"
       : " <span class='badge warn'>no manual alphabet codified</span>");
   $("text").value = cfg.demo;
   renderLexText = cfg.render ? await fetchText(cfg.render) : "";
+  renderLex = null;
+  if (renderLexText) {
+    try { renderLex = JSON.parse(renderLexText); } catch (e) { renderLex = null; }
+  }
   lookupLex = null;
   if (cfg.lookup) {
     try { lookupLex = JSON.parse(await fetchText(cfg.lookup)); } catch (e) { lookupLex = null; }

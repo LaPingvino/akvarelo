@@ -486,6 +486,232 @@
       "fingerspelling_hands": 1,
       "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
       "fingerspelling_rate": 0.28,
+      "manual_alphabet": {
+        "A": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "side"
+          }
+        },
+        "B": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "extended",
+            "thumb": "tucked"
+          }
+        },
+        "C": {
+          "spec": {
+            "index": "curved",
+            "middle": "curved",
+            "ring": "curved",
+            "pinky": "curved",
+            "thumb": "bent"
+          }
+        },
+        "D": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "E": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          }
+        },
+        "F": {
+          "spec": {
+            "index": "touching",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "extended",
+            "thumb": "touching",
+            "spread": true
+          }
+        },
+        "G": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "out"
+          }
+        },
+        "H": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          }
+        },
+        "I": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "across"
+          }
+        },
+        "J": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "across"
+          },
+          "motion": "hook"
+        },
+        "K": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between",
+            "spread": true
+          }
+        },
+        "M": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "under-three"
+          }
+        },
+        "N": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          },
+          "orientation": 180
+        },
+        "O": {
+          "spec": {
+            "index": "touching",
+            "middle": "touching",
+            "ring": "touching",
+            "pinky": "touching",
+            "thumb": "touching"
+          }
+        },
+        "P": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between",
+            "spread": true
+          }
+        },
+        "Q": {
+          "spec": {
+            "index": "touching",
+            "middle": "curved",
+            "ring": "curved",
+            "pinky": "folded",
+            "thumb": "touching"
+          }
+        },
+        "S": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "T": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "between"
+          }
+        },
+        "U": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "tucked"
+          }
+        },
+        "V": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across",
+            "spread": true
+          }
+        },
+        "W": {
+          "spec": {
+            "index": "extended",
+            "middle": "extended",
+            "ring": "extended",
+            "pinky": "folded",
+            "thumb": "touching",
+            "spread": true
+          }
+        },
+        "X": {
+          "spec": {
+            "index": "bent",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          }
+        },
+        "Y": {
+          "spec": {
+            "index": "folded",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "extended",
+            "thumb": "out"
+          }
+        },
+        "Z": {
+          "spec": {
+            "index": "extended",
+            "middle": "folded",
+            "ring": "folded",
+            "pinky": "folded",
+            "thumb": "across"
+          },
+          "motion": "trace"
+        }
+      },
       "fingerspelling_prefix": "FS-",
       "fingerspelling_alt_prefix": "#",
       "classifier_prefix": "CL:",
@@ -547,7 +773,8 @@
       "notes": [
         "One-handed fingerspelling (French tradition). Corpus notation #a-b is accepted as fingerspelling alongside FS-AB.",
         "ID-gloss labels in Dutch (SignBank also carries an English annotation gloss; the Dutch label is canonical here).",
-        "Person reference is pointing (Signbank lemma PT: chest point = ik/mij/mijn, variable-direction point = jij/hij/zij/...; no separate IK/JIJ lemmas, learner check 2026-12-22). Written IK/JIJ are SignScore shorthand for pointing at the reserved first/second-person loci 1/2 -- person context the bare point drops, kept in the written form, not claimed as Signbank lemmas."
+        "Person reference is pointing (Signbank lemma PT: chest point = ik/mij/mijn, variable-direction point = jij/hij/zij/...; no separate IK/JIJ lemmas, learner check 2026-12-22). Written IK/JIJ are SignScore shorthand for pointing at the reserved first/second-person loci 1/2 -- person context the bare point drops, kept in the written form, not claimed as Signbank lemmas.",
+        "Manual alphabet codified from the documented #A-#Z entries (signscore lexicon/ngt.json, Global Signbank tables CC BY 4.0): 24/26 letters. #L is not public and #R does not exist in the dataset, so FS- words with L/R error instead of rendering an invented letter. Letter specs are the schematic class-label approximation (see ngtManualAlphabet), not signer-validated forms; #H up vs #N down is the one observed orientation contrast."
       ]
     },
     {

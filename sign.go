@@ -246,7 +246,10 @@ type signLexicon struct {
 // Gloss labels are Unicode uppercase: Libras/LGP labels carry
 // Portuguese diacritics (ENTENDER-NÃO), so ASCII-only would reject
 // codified gloss in exactly the languages that need it.
-var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*)(?:\(([a-z0-9][a-z0-9-]*)(?:>([a-z0-9][a-z0-9-]*))?\))?(\+\+)?(~)?$`)
+// A bare digit gloss (1, 10) is a cardinal lemma in Signbank
+// annotation (NGT numbers are documented under digit glosses), so
+// digits alone are a gloss; a digit locus still needs parentheses.
+var signGlossRe = regexp.MustCompile(`^([\p{Lu}][\p{Lu}0-9:_-]*|[0-9]+)(?:\(([a-z0-9][a-z0-9-]*)(?:>([a-z0-9][a-z0-9-]*))?\))?(\+\+)?(~)?$`)
 
 // canonicalLocus: 1 and 2 are the reserved person loci (first and
 // second person, always bound); letter and named loci (a, god,
@@ -482,6 +485,18 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, placem
 		tok.Gloss, tok.Fingerspelled = "FS", letters
 		return tok, nil
 	}
+	// Single fingerspelled letter as a gloss: NGT dictionary entries
+	// are #A..#Z (Signbank letter lemmas), distinct from hyphenated
+	// #a-b fingerspelling above. Only where # is the fingerspelling
+	// alt prefix; ASL #A stays a loan sign below.
+	if engine.FingerspellingAltPrefix == "#" && len(rest) == 2 && rest[0] == '#' &&
+		((rest[1] >= 'A' && rest[1] <= 'Z') || (rest[1] >= 'a' && rest[1] <= 'z')) {
+		if hasPlacement {
+			return tok, fmt.Errorf("%s: placement ^%s only on pointing that binds a locus", field, placement)
+		}
+		tok.Gloss = "#" + strings.ToUpper(rest[1:])
+		return tok, nil
+	}
 	// Loan sign: ASL #BACK, a lexicalised fingerspelling, not FS-BACK.
 	if engine.LoanPrefix != "" && strings.HasPrefix(rest, engine.LoanPrefix) {
 		if hasPlacement {
@@ -668,7 +683,7 @@ func validateSignLexicon(u signUtterance, lex signLexicon) error {
 			}
 			continue
 		}
-		e, ok := lex.Entries[u.Engine.lexiconGloss(t)]
+		e, ok := u.Engine.entryFor(lex, t)
 		if !ok && !seen[t.Gloss] {
 			missing = append(missing, t.Gloss)
 			seen[t.Gloss] = true
@@ -781,7 +796,7 @@ func signLexiconWarnings(u signUtterance, lex signLexicon) []string {
 	}
 	seen := map[string]bool{}
 	for _, t := range u.Tokens {
-		e, ok := lex.Entries[u.Engine.lexiconGloss(t)]
+		e, ok := u.Engine.entryFor(lex, t)
 		if !ok || seen[t.Gloss] {
 			continue
 		}
@@ -1350,6 +1365,13 @@ type signSegment struct {
 	letterDef signLetter
 }
 
+// mustEntry is entryFor for call sites past validation, where the
+// entry is known to exist (zero entry otherwise, as before).
+func mustEntry(engine signLanguageEngine, lex signLexicon, tok signToken) signEntry {
+	entry, _ := engine.entryFor(lex, tok)
+	return entry
+}
+
 func segmentDuration(tok signToken, lex signLexicon) float64 {
 	return segmentDurationEngine(tok, lex, genericSignEngine())
 }
@@ -1358,7 +1380,8 @@ func segmentDurationEngine(tok signToken, lex signLexicon, engine signLanguageEn
 	if tok.PauseDur > 0 {
 		return tok.PauseDur
 	}
-	d := lex.Entries[engine.lexiconGloss(tok)].Duration
+	entry, _ := engine.entryFor(lex, tok)
+	d := entry.Duration
 	if d <= 0 {
 		d = .8
 	}
@@ -1407,7 +1430,7 @@ func signSegments(u signUtterance, lex signLexicon) []signSegment {
 				for _, ch := range letters {
 					letter := string(ch)
 					segs = append(segs, signSegment{
-						tok: tok, entry: lex.Entries[u.Engine.lexiconGloss(tok)], start: t, dur: per,
+						tok: tok, entry: mustEntry(u.Engine, lex, tok), start: t, dur: per,
 						letter: letter, letterDef: u.Engine.ManualAlphabet[letter],
 					})
 					t += per
@@ -1416,7 +1439,7 @@ func signSegments(u signUtterance, lex signLexicon) []signSegment {
 			continue
 		}
 		for r := 0; r < tok.Repeat; r++ {
-			segs = append(segs, signSegment{tok: tok, entry: lex.Entries[u.Engine.lexiconGloss(tok)], start: t, dur: d})
+			segs = append(segs, signSegment{tok: tok, entry: mustEntry(u.Engine, lex, tok), start: t, dur: d})
 			t += d
 		}
 	}

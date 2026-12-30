@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SignScore playground — elevated gloss, per-language engines</title>
 <style>
-  :root { --ink:#263238; --paper:#f7f3ea; --accent:#9b7b4f; --bad:#a33b32; --ok:#2e6b34; }
+  :root { --ink:#263238; --paper:#f7f3ea; --accent:#9b7b4f; --bad:#b35c00; --ok:#1d5fa8; }
   * { box-sizing: border-box; }
   body { margin:0; font-family: system-ui, sans-serif; background:var(--paper); color:var(--ink); }
   header { padding: 18px 22px 6px; }
@@ -26,16 +26,25 @@
   .badge.info { color:var(--accent); border-color:var(--accent); }
   .badge.ok { color:var(--ok); border-color:var(--ok); }
   #messages { font-size:14px; }
-  #messages .error { background:#fbeae8; border:1px solid var(--bad); color:var(--bad); border-radius:8px; padding:8px 10px; white-space:pre-wrap; }
+  #messages .error { background:#fdf0e2; border:1px solid var(--bad); color:var(--bad); border-radius:8px; padding:8px 10px; white-space:pre-wrap; }
   #messages .warning { background:#fdf6e0; border:1px solid #d8b84a; border-radius:8px; padding:6px 10px; margin-top:6px; }
   #stage { background:var(--paper); border-radius:8px; }
   #stage svg { width:100%; height:auto; display:block; }
   #caption { text-align:center; font-weight:600; min-height:1.4em; }
   #dictlist { max-height: 300px; overflow:auto; border:1px solid #e2dac6; border-radius:8px; }
   #dictlist button { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid #eee; border-radius:0; padding:7px 10px; font-family: ui-monospace, monospace; }
-  #dictdetail { font-size:14px; margin-top:10px; }
+  #dictdetail { font-size:14px; margin-top:10px; overflow-wrap:anywhere; }
+  #dictdetail h3 { margin:4px 0; font-family:ui-monospace, monospace; }
+  #dictdetail h4 { margin:12px 0 4px; }
   #dictdetail dt { font-weight:700; margin-top:6px; }
-  #dictdetail dd { margin:0 0 2px; }
+  #dictdetail dd { margin:0 0 2px; white-space:pre-wrap; }
+  #dictdetail .badges { margin:4px 0 8px; }
+  #dictlist button.selected { background:#f3e8d2; font-weight:700; box-shadow:inset 4px 0 0 var(--accent); }
+  #dictlist button:focus-visible, button:focus-visible { outline:3px solid var(--ok); outline-offset:1px; }
+  .dictnone { padding:8px 10px; font-size:14px; }
+  .candidates { margin:4px 0; padding-left:18px; }
+  .candidates li { margin-bottom:8px; }
+  .candsource { font-size:13px; color:#5a4a33; }
   .gaps li { margin-bottom:6px; }
   .counters { display:flex; gap:14px; flex-wrap:wrap; font-size:15px; }
   .counters b { font-size:20px; }
@@ -88,10 +97,10 @@
     </section>
     <section>
       <h2>Dictionary</h2>
-      <input type="search" id="dictsearch" placeholder="Search gloss…">
+      <input type="search" id="dictsearch" placeholder="Search gloss, note, candidates, source…" aria-label="Search dictionary">
       <p class="status" id="dictstatus"></p>
       <div id="dictlist"></div>
-      <dl id="dictdetail"></dl>
+      <div id="dictdetail" aria-live="polite"></div>
     </section>
   </div>
 </main>

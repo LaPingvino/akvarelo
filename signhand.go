@@ -291,6 +291,58 @@ func aslManualAlphabet() map[string]signLetter {
 	}
 }
 
+// ngtManualAlphabet codifies ONLY the letters documented in
+// signscore lexicon/ngt.json (learner runs 2026-12-23..26, Global
+// Signbank phonology tables, CC BY 4.0): 24 of 26. #L's page is not
+// public and the #R gloss does not exist in the dataset, so L and R
+// are absent -- FS- words containing them error rather than render
+// an invented letter. Specs are the schematic class-label-to-rig
+// approximation shared with tools/gen-ngt-render-lexicon.py (the
+// Signbank class name is a label, not a per-finger spec): most
+// letters carry their own class name, but #H/#N/#U are all class N
+// (index+middle together; #H fingers up, #N fingers down, observed
+// in Vera de Kok's CC BY-SA 4.0 hand-alphabet video; #U palm
+// orientation + supination, which the rig only approximates), #J is
+// class I plus an arc (hook motion), #Q is Baby_beak_open, #X is
+// 1_curved with flexion, #D/#Z are class 1 (#Z motivated-shape
+// path, trace motion). Letter orientation beyond #H/#N is mostly
+// unrecorded in the tables and is not claimed here.
+func ngtManualAlphabet() map[string]signLetter {
+	f, e := "folded", "extended"
+	mk := func(i, m, r, p, thumb string, spread bool) signLetter {
+		return signLetter{Spec: signHandSpec{Index: i, Middle: m, Ring: r, Pinky: p, Thumb: thumb, Spread: spread}}
+	}
+	two := mk(e, e, f, f, "tucked", false) // class N: index+middle together
+	return map[string]signLetter{
+		"A": mk(f, f, f, f, "side", false),
+		"B": mk(e, e, e, e, "tucked", false),
+		"C": {Spec: signHandSpec{Index: "curved", Middle: "curved", Ring: "curved", Pinky: "curved", Thumb: "bent"}},
+		"D": mk(e, f, f, f, "across", false), // class 1, downwards
+		"E": mk(f, f, f, f, "tucked", false),
+		"F": mk("touching", e, e, e, "touching", true),
+		"G": mk(e, f, f, f, "out", false),
+		"H": two, // fingers up (observed)
+		"I": mk(f, f, f, e, "across", false),
+		"J": {Spec: signHandSpec{Index: f, Middle: f, Ring: f, Pinky: e, Thumb: "across"}, Motion: "hook"},
+		"K": mk(e, e, f, f, "between", true),
+		// L: not documented (page not public) -- absent on purpose.
+		"M": mk(f, f, f, f, "under-three", false),
+		"N": {Spec: two.Spec, Orientation: 180}, // fingers down (observed)
+		"O": mk("touching", "touching", "touching", "touching", "touching", false),
+		"P": mk(e, e, f, f, "between", true),
+		"Q": mk("touching", "curved", "curved", f, "touching", false), // Baby_beak_open
+		// R: not documented (gloss does not exist) -- absent on purpose.
+		"S": mk(f, f, f, f, "across", false),
+		"T": mk(f, f, f, f, "between", false),
+		"U": two, // class N + palm/supination (rig approximates)
+		"V": mk(e, e, f, f, "across", true),
+		"W": mk(e, e, e, f, "touching", true),
+		"X": mk("bent", f, f, f, "across", false), // 1_curved + flexion
+		"Y": mk(f, f, f, e, "out", false),
+		"Z": {Spec: signHandSpec{Index: e, Middle: f, Ring: f, Pinky: f, Thumb: "across"}, Motion: "trace"},
+	}
+}
+
 // --- Drawing a hand from a spec ------------------------------------
 
 // fingerGeom is the drawing geometry of one finger: base position

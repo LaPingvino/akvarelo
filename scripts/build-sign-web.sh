@@ -35,6 +35,9 @@ cp examples/sign-languages.json "$out/engines.json"
 cp examples/sign-lexicon-lukapona.json "$out/lexicon-render/lukapona.json"
 cp examples/sign-lexicon-signuno.json "$out/lexicon-render/signuno.json"
 cp examples/sign-lexicon-asl-schematic.json "$out/lexicon-render/asl-schematic.json"
+# NGT render lexicon is generated from the signscore dictionary
+# (tools/gen-ngt-render-lexicon.py); every documented entry renders.
+cp examples/sign-lexicon-ngt.json "$out/lexicon-render/ngt.json"
 # Lookup lexica: the signscore dictionaries, provenance and all.
 for f in "$signscore"/lexicon/*.json; do
   cp "$f" "$out/lexicon/signscore-$(basename "$f")"
