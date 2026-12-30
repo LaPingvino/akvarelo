@@ -16,6 +16,8 @@ Usage:
   python3 tools/signread-roundtrip.py [--lang=lpsl]
       [--lexicon=examples/sign-lexicon-lukapona.json]
       [--signs=SOWELI,PAN,...] [--bin=/tmp/akvarelo] [--oracle=1]
+      [--style=default|high-contrast|big-hands|silhouette|line|
+               blueprint|night|robot]
 
 --oracle=1 passes each sign's handshape_letter/location from the
 lexicon as verifier-observed features: an upper bound showing what
@@ -49,9 +51,10 @@ def main():
             sgn = td / "one.sgn"
             sgn.write_text(f"# lang: {opts['lang']}\n{gloss}\n")
             mp4 = td / "one.mp4"
+            style = [f"--style={opts['style']}"] if opts.get("style") else []
             r = subprocess.run([opts["bin"], "sign", str(sgn), str(mp4),
                                 f"--lexicon={lexicon}", "--no-hints",
-                                "--fps=10"],
+                                "--fps=10"] + style,
                                capture_output=True, text=True)
             if r.returncode:
                 results.append({"gloss": gloss, "error": r.stderr[-200:]})
@@ -89,6 +92,7 @@ def main():
     def recall(k):
         return sum(1 for r in ok if r["rank"] and r["rank"] <= k)
     summary = {
+        "style": opts.get("style", "default"),
         "signs": len(signs), "rendered": n,
         "one_segment": sum(1 for r in ok if r["segments"] == 1),
         "recall_at_1": recall(1), "recall_at_5": recall(5),

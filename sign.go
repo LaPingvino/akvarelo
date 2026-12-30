@@ -1109,6 +1109,10 @@ func avatarBodyForPose(pose signPose) signAvatarBody {
 // a centre seam that shifts with yaw, so twist reads as volume
 // rather than a flat shirt sliding sideways.
 func avatarTorsoSVG(body signAvatarBody) string {
+	return avatarTorsoSVGStyled(body, styleOrDefault(""))
+}
+
+func avatarTorsoSVGStyled(body signAvatarBody, st signStyle) string {
 	proj := func(pt signPoint3) (float64, float64) {
 		x, y, _ := projectSign(pt)
 		return x, y
@@ -1128,34 +1132,34 @@ func avatarTorsoSVG(body signAvatarBody) string {
 	// Side shade on whichever side turns away from the viewer.
 	shade := ""
 	if body.Yaw > 0.04 { // turning screen-right: right side recedes
-		shade = fmt.Sprintf(`<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="#24445e" opacity="%.2f"/>`,
-			rsx, rsy, rsx+10, (rsy+rwy)/2, rwx, rwy, seamBotX+34, rwy, seamTopX+30, (lsy+lwy)/2, seamTopX+26, (lsy+rsy)/2+16, 0.25+0.45*body.Yaw)
+		shade = fmt.Sprintf(`<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" opacity="%.2f"/>`,
+			rsx, rsy, rsx+10, (rsy+rwy)/2, rwx, rwy, seamBotX+34, rwy, seamTopX+30, (lsy+lwy)/2, seamTopX+26, (lsy+rsy)/2+16, st.TorsoShade, 0.25+0.45*body.Yaw)
 	} else if body.Yaw < -0.04 {
-		shade = fmt.Sprintf(`<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="#24445e" opacity="%.2f"/>`,
-			lsx, lsy, lsx-10, (lsy+lwy)/2, lwx, lwy, seamBotX-34, rwy, seamTopX-30, (lsy+lwy)/2, seamTopX-26, (lsy+rsy)/2+16, 0.25-0.45*body.Yaw)
+		shade = fmt.Sprintf(`<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" opacity="%.2f"/>`,
+			lsx, lsy, lsx-10, (lsy+lwy)/2, lwx, lwy, seamBotX-34, rwy, seamTopX-30, (lsy+lwy)/2, seamTopX-26, (lsy+rsy)/2+16, st.TorsoShade, 0.25-0.45*body.Yaw)
 	}
 	return fmt.Sprintf(`<g data-avatar-3d="lean:%.2f yaw:%.2f pitch:%.2f" data-left-shoulder-depth="%.2f" data-right-shoulder-depth="%.2f">
-<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="#e8b98d"/>
-<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="#31556f"/>
-<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="#3d6a8a" opacity="0.18"/>
+<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s"/>
+<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f L%.1f %.1f Q%.1f %.1f %.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" stroke="%s" stroke-width="%.1f"/>
+<path d="M%.1f %.1f L%.1f %.1f L%.1f %.1f L%.1f %.1f Z" fill="%s" opacity="0.18"/>
 %s
-<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#24445e" stroke-width="4" opacity="0.55"/>
-<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#24445e" stroke-width="3" opacity="0.35"/>
+<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="4" opacity="0.55"/>
+<path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="3" opacity="0.35"/>
 </g>`,
 		body.Lean, body.Yaw, body.Pitch, body.LeftShoulder.z, body.RightShoulder.z,
 		// Neck: head bottom to neck base, width follows head scale.
-		nx-30*body.HeadScale, ny-34, nx+30*body.HeadScale, ny-34, nx+21, ny+16, nx-21, ny+16,
+		nx-30*body.HeadScale, ny-34, nx+30*body.HeadScale, ny-34, nx+21, ny+16, nx-21, ny+16, st.Neck,
 		// Torso outline through the projected shoulders/waist.
 		lsx, lsy, (lsx+lwx)/2-14, (lsy+lwy)/2, lwx, lwy, rwx, rwy,
 		(rsx+rwx)/2+14, (rsy+rwy)/2, rsx, rsy,
-		(lsx+rsx)/2, math.Min(lsy, rsy)-26, lsx, lsy,
+		(lsx+rsx)/2, math.Min(lsy, rsy)-26, lsx, lsy, st.Torso, st.Ink, torsoStrokeW(st),
 		// Chest plane.
-		clx, cly, crx, cry, seamBotX+52, rwy, seamBotX-52, lwy,
+		clx, cly, crx, cry, seamBotX+52, rwy, seamBotX-52, lwy, st.Chest,
 		shade,
 		// Collar following the (possibly tilted) shoulder line.
-		lsx+18, lsy+8, nx, ny+22, rsx-18, rsy+8,
+		lsx+18, lsy+8, nx, ny+22, rsx-18, rsy+8, st.Seam,
 		// Centre seam, twisted by yaw.
-		seamTopX, (lsy+rsy)/2+24, (seamTopX+seamBotX)/2, (lsy+lwy)/2, seamBotX, rwy)
+		seamTopX, (lsy+rsy)/2+24, (seamTopX+seamBotX)/2, (lsy+lwy)/2, seamBotX, rwy, st.Seam)
 }
 
 // locusPoint3 places discourse loci in signing space. 1 is the
@@ -1356,22 +1360,26 @@ func segPerp(dx, dy float64) (ux, uy, px, py float64) {
 // hand-local space: palm centre near origin, fingers point up
 // (-y) before orientation is applied.
 func fingerSVG(name string, x, y, dx, dy, curlX, curlY, width float64) string {
+	return fingerSVGStyled(name, x, y, dx, dy, curlX, curlY, width, styleOrDefault(""))
+}
+
+func fingerSVGStyled(name string, x, y, dx, dy, curlX, curlY, width float64, st signStyle) string {
 	kx, ky := x+dx, y+dy
 	tx, ty := kx+curlX, ky+curlY
 	seg := func(x1, y1, x2, y2, w float64, attrs string) string {
 		d := fmt.Sprintf("M%.1f %.1f L%.1f %.1f", x1, y1, x2, y2)
-		return fmt.Sprintf(`<path %s d="%s" fill="none" stroke="#263238" stroke-width="%.1f" stroke-linecap="round"/><path d="%s" fill="none" stroke="#f2c9a0" stroke-width="%.1f" stroke-linecap="round"/>`,
-			attrs, d, w+3.4, d, w)
+		return fmt.Sprintf(`<path %s d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/><path d="%s" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
+			attrs, d, st.Ink, w+3.4*st.OutlineScale, d, st.Skin, w)
 	}
 	out := seg(x, y, kx, ky, width, `data-finger="`+name+`"`)
 	out += seg(kx, ky, tx, ty, width*0.76, "")
 	// Joint cover disc, then the knuckle crease bowed toward the tip.
-	out += fmt.Sprintf(`<circle cx="%.1f" cy="%.1f" r="%.1f" fill="#f2c9a0" stroke="none"/>`,
-		kx, ky, width*0.60+1.7)
+	out += fmt.Sprintf(`<circle cx="%.1f" cy="%.1f" r="%.1f" fill="%s" stroke="none"/>`,
+		kx, ky, width*0.60+1.7, st.Skin)
 	u1x, u1y, p1x, p1y := segPerp(dx, dy)
 	wk := width * 0.50
-	out += fmt.Sprintf(`<path data-knuckle="%s" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#c98f5f" stroke-width="1.5" stroke-linecap="round"/>`,
-		name, kx-p1x*wk*0.78, ky-p1y*wk*0.78, kx+u1x*1.6, ky+u1y*1.6, kx+p1x*wk*0.78, ky+p1y*wk*0.78)
+	out += fmt.Sprintf(`<path data-knuckle="%s" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.5" stroke-linecap="round"/>`,
+		name, kx-p1x*wk*0.78, ky-p1y*wk*0.78, kx+u1x*1.6, ky+u1y*1.6, kx+p1x*wk*0.78, ky+p1y*wk*0.78, st.Crease)
 	// Fingernail on tip segments long enough to show one and
 	// pointing clearly up: on down-flexed (bent/curved) or sideways
 	// (across) tips the nail faces away and only adds noise.
@@ -1380,8 +1388,8 @@ func fingerSVG(name string, x, y, dx, dy, curlX, curlY, width float64) string {
 	if l2 := math.Hypot(curlX, curlY); l2 > width*1.1 && curlY < -0.35*l2 {
 		ncx, ncy := tx-u2x*wt*1.35, ty-u2y*wt*1.35
 		rot := math.Atan2(curlY, curlX) * 180 / math.Pi
-		out += fmt.Sprintf(`<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" transform="rotate(%.0f %.1f %.1f)" fill="#f8e0c2" stroke="#d9a06b" stroke-width="0.9"/>`,
-			ncx, ncy, wt*1.02, wt*0.60, rot, ncx, ncy)
+		out += fmt.Sprintf(`<ellipse cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" transform="rotate(%.0f %.1f %.1f)" fill="%s" stroke="%s" stroke-width="0.9"/>`,
+			ncx, ncy, wt*1.02, wt*0.60, rot, ncx, ncy, st.Nail, st.NailStroke)
 	}
 	return out
 }
@@ -1391,14 +1399,18 @@ func fingerSVG(name string, x, y, dx, dy, curlX, curlY, width float64) string {
 // stroke (so it sits IN the hand, not on it), the outline arc runs
 // over the top only, and a crease arc marks the fold.
 func foldedSVG(name string, x, y, r float64) string {
+	return foldedSVGStyled(name, x, y, r, styleOrDefault(""))
+}
+
+func foldedSVGStyled(name string, x, y, r float64, st signStyle) string {
 	top := y - r*0.92
 	bot := y + r*0.62
 	cy := 2*top - bot // quadratic control y that puts the apex at top
-	return fmt.Sprintf(`<path data-finger="%s" data-folded="1" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="#f2c9a0" stroke="none"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#263238" stroke-width="2.6" stroke-linecap="round"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#e0aa76" stroke-width="2" stroke-linecap="round" opacity="0.65"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#c98f5f" stroke-width="1.7" stroke-linecap="round"/>`,
-		name, x-r, bot, x, cy, x+r, bot,
-		x-r, bot, x, cy, x+r, bot,
-		x-r*0.72, bot-1, x, cy+r*0.55, x+r*0.72, bot-1,
-		x-r*0.55, y+r*0.02, x, y-r*0.30, x+r*0.55, y+r*0.02)
+	return fmt.Sprintf(`<path data-finger="%s" data-folded="1" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f Z" fill="%s" stroke="none"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="2" stroke-linecap="round" opacity="0.65"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="1.7" stroke-linecap="round"/>`,
+		name, x-r, bot, x, cy, x+r, bot, st.Skin,
+		x-r, bot, x, cy, x+r, bot, st.Ink, 2.6*st.OutlineScale,
+		x-r*0.72, bot-1, x, cy+r*0.55, x+r*0.72, bot-1, st.FoldShade,
+		x-r*0.55, y+r*0.02, x, y-r*0.30, x+r*0.55, y+r*0.02, st.Crease)
 }
 
 func handSVG(x, y float64, shape string, mirror, orientation float64) string {
@@ -1417,10 +1429,15 @@ func handSVGDepth(x, y, depth float64, shape string, mirror, orientation float64
 // handPoseSVG draws a pose hand: the per-finger spec when the pose
 // carries one, else the shape category's preset.
 func handPoseSVG(x, y, depth float64, shape string, spec *signHandSpec, mirror, orientation float64) string {
+	return handPoseSVGStyled(x, y, depth, shape, spec, mirror, orientation, styleOrDefault(""))
+}
+
+func handPoseSVGStyled(x, y, depth float64, shape string, spec *signHandSpec, mirror, orientation float64, st signStyle) string {
 	if spec != nil {
-		return handSpecSVG(x, y, depth, *spec, "spec", mirror, orientation)
+		return handSpecSVGStyled(x, y, depth, *spec, "spec", mirror, orientation, st)
 	}
-	return handSVGDepth(x, y, depth, shape, mirror, orientation)
+	preset, _ := presetHandSpec(shape)
+	return handSpecSVGStyled(x, y, depth, preset, shape, mirror, orientation, st)
 }
 
 // armSVGDepth draws the two-segment arm from the avatar's actual
@@ -1430,6 +1447,10 @@ func handPoseSVG(x, y, depth float64, shape string, spec *signHandSpec, mirror, 
 // (foreshortening), so the arm reads as coming forward out of a
 // body that is itself in the space, not sliding across a backdrop.
 func armSVGDepth(shoulder signPoint3, hand [2]float64, depth, side float64) string {
+	return armSVGDepthStyled(shoulder, hand, depth, side, styleOrDefault(""))
+}
+
+func armSVGDepthStyled(shoulder signPoint3, hand [2]float64, depth, side float64, st signStyle) string {
 	sx, sy, sscale := projectSign(shoulder)
 	hx, hy, hscale := projectSign(signPoint3{hand[0], hand[1], depth})
 	foreshorten := 1 - 0.35*math.Max(0, clampDepth(depth)-shoulder.z)
@@ -1443,15 +1464,38 @@ func armSVGDepth(shoulder signPoint3, hand [2]float64, depth, side float64) stri
 	// a single stroke takes the mean, still visibly thicker when
 	// the whole arm is forward.
 	mean := (sscale + hscale) / 2
-	outer, inner := 34*mean, 27*mean
-	return fmt.Sprintf(`<path data-arm-shoulder="%.1f,%.1f" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#263238" stroke-width="%.1f" stroke-linecap="round"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="#31556f" stroke-width="%.1f" stroke-linecap="round"/>`,
-		sx, sy, sx, sy, ex, ey, hx, hy, outer, sx, sy, ex, ey, hx, hy, inner)
+	outer, inner := 34*mean*st.ArmScale, 27*mean*st.ArmScale
+	out := fmt.Sprintf(`<path data-arm-shoulder="%.1f,%.1f" d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/><path d="M%.1f %.1f Q%.1f %.1f %.1f %.1f" fill="none" stroke="%s" stroke-width="%.1f" stroke-linecap="round"/>`,
+		sx, sy, sx, sy, ex, ey, hx, hy, st.ArmOutline, outer, sx, sy, ex, ey, hx, hy, st.Arm, inner)
+	// Point on the arm curve at its midpoint (the elbow is the
+	// quadratic control point, which floats off the drawn arm).
+	midx, midy := 0.25*sx+0.5*ex+0.25*hx, 0.25*sy+0.5*ey+0.25*hy
+	if st.Mode == "line" {
+		// Joint dots: shoulder, elbow, wrist -- the line figure's
+		// skeleton made explicit, so arm geometry reads at a glance.
+		for _, j := range []struct {
+			name string
+			x, y float64
+		}{{"shoulder", sx, sy}, {"elbow", midx, midy}, {"wrist", hx, hy}} {
+			out += fmt.Sprintf(`<circle data-joint="%s" cx="%.1f" cy="%.1f" r="5" fill="%s"/>`, j.name, j.x, j.y, st.Ink)
+		}
+	}
+	if st.Mode == "robot" {
+		// Segmented arm: panel rings at elbow and mid-forearm.
+		out += fmt.Sprintf(`<circle data-arm-panel="elbow" cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="3"/><circle data-arm-panel="forearm" cx="%.1f" cy="%.1f" r="%.1f" fill="none" stroke="%s" stroke-width="3"/>`,
+			midx, midy, 13*mean, st.Ink, (midx+hx)/2, (midy+hy)/2, 11*mean, st.Ink)
+	}
+	return out
 }
 
 // handShadowSVG drops a soft shadow from the hand onto the
 // signing-space plane: lower and larger as the hand comes forward,
 // which is the depth cue a signer\'s hands give over a table.
 func handShadowSVG(hand [2]float64, depth float64) string {
+	return handShadowSVGStyled(hand, depth, styleOrDefault(""))
+}
+
+func handShadowSVGStyled(hand [2]float64, depth float64, st signStyle) string {
 	if hand[1] < 250 {
 		return "" // hands up by the face cast no plane shadow
 	}
@@ -1459,8 +1503,8 @@ func handShadowSVG(hand [2]float64, depth float64) string {
 	// Shadow lands on the plane at the hand's depth, however high
 	// the hand is: plane y runs 355 (body) to 562 (front edge).
 	cy := 355 + (clampDepth(depth)+0.5)/1.5*207
-	return fmt.Sprintf(`<ellipse data-hand-shadow="%.2f" cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="#263238" opacity="%.2f"/>`,
-		depth, sx, cy, 36*scale, 10*scale, 0.10+0.07*clampDepth(depth))
+	return fmt.Sprintf(`<ellipse data-hand-shadow="%.2f" cx="%.1f" cy="%.1f" rx="%.1f" ry="%.1f" fill="%s" opacity="%.2f"/>`,
+		depth, sx, cy, 36*scale*st.HandScale, 10*scale, st.Shadow, 0.10+0.07*clampDepth(depth))
 }
 
 // signingSpaceSVG is the volume the signer sits behind: a back
@@ -1469,19 +1513,23 @@ func handShadowSVG(hand [2]float64, depth float64) string {
 // and higher; the floor is the foreground hands sign over. Depth
 // grid lines widen and drop toward the viewer.
 func signingSpaceSVG() string {
+	return signingSpaceSVGStyled(styleOrDefault(""))
+}
+
+func signingSpaceSVGStyled(st signStyle) string {
 	var b strings.Builder
 	b.WriteString(`<g data-signing-space="tilted-plane" data-camera="recessed-avatar">`)
 	// Back wall (body plane) and side walls converging to it.
-	b.WriteString(`<rect x="205" y="100" width="230" height="255" fill="#9b7b4f" fill-opacity="0.07"/>`)
-	b.WriteString(`<path d="M205 100 L35 562 M435 100 L605 562 M205 355 L35 562 M435 355 L605 562" fill="none" stroke="#9b7b4f" stroke-width="2" opacity="0.20"/>`)
-	b.WriteString(`<polygon points="205,355 435,355 605,562 35,562" fill="#9b7b4f" fill-opacity="0.10"/>`)
+	fmt.Fprintf(&b, `<rect x="205" y="100" width="230" height="255" fill="%s" fill-opacity="0.07"/>`, st.Space)
+	fmt.Fprintf(&b, `<path d="M205 100 L35 562 M435 100 L605 562 M205 355 L35 562 M435 355 L605 562" fill="none" stroke="%s" stroke-width="2" opacity="0.20"/>`, st.Space)
+	fmt.Fprintf(&b, `<polygon points="205,355 435,355 605,562 35,562" fill="%s" fill-opacity="0.10"/>`, st.Space)
 	for _, t := range []struct{ y, half, op float64 }{
 		{355, 115, .30}, {405, 155, .20}, {460, 200, .20}, {515, 245, .20}, {562, 285, .34},
 	} {
-		fmt.Fprintf(&b, `<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" stroke="#9b7b4f" stroke-width="2" opacity="%.2f"/>`, 320-t.half, t.y, 320+t.half, t.y, t.op)
+		fmt.Fprintf(&b, `<line x1="%.0f" y1="%.0f" x2="%.0f" y2="%.0f" stroke="%s" stroke-width="2" opacity="%.2f"/>`, 320-t.half, t.y, 320+t.half, t.y, st.Space, t.op)
 	}
 	for _, x := range []float64{-285, -145, 0, 145, 285} {
-		fmt.Fprintf(&b, `<line x1="%.0f" y1="355" x2="%.0f" y2="562" stroke="#9b7b4f" stroke-width="2" opacity="0.16"/>`, 320+x*115/285, 320+x)
+		fmt.Fprintf(&b, `<line x1="%.0f" y1="355" x2="%.0f" y2="562" stroke="%s" stroke-width="2" opacity="0.16"/>`, 320+x*115/285, 320+x, st.Space)
 	}
 	b.WriteString(`</g>`)
 	return b.String()
@@ -1493,7 +1541,11 @@ func signingSpaceSVG() string {
 // over it. The grid over the chest read as a checkered shirt; the
 // grid over the waist reads as depth, which is the point.
 func signingSpaceFrontSVG() string {
-	return `<g data-signing-space="front-edge" fill="none" stroke="#9b7b4f" stroke-width="2.5"><polygon points="135,462 505,462 605,562 35,562" fill="#e9dcc3" fill-opacity="0.22" stroke="none"/><path d="M135 462 L35 562 L605 562 L505 462" opacity="0.45"/><path d="M120 460 L520 460 M75 515 L565 515" stroke-width="2" opacity="0.28"/></g>`
+	return signingSpaceFrontSVGStyled(styleOrDefault(""))
+}
+
+func signingSpaceFrontSVGStyled(st signStyle) string {
+	return fmt.Sprintf(`<g data-signing-space="front-edge" fill="none" stroke="%s" stroke-width="2.5"><polygon points="135,462 505,462 605,562 35,562" fill="%s" fill-opacity="0.22" stroke="none"/><path d="M135 462 L35 562 L605 562 L505 462" opacity="0.45"/><path d="M120 460 L520 460 M75 515 L565 515" stroke-width="2" opacity="0.28"/></g>`, st.Space, st.SpaceFront)
 }
 
 type signSegment struct {
@@ -1726,6 +1778,11 @@ type signRenderOptions struct {
 	// clean output and always for comprehension testing, where the
 	// hint would give the answer away.
 	Hints bool
+	// Style names a signer presentation from signStyles()
+	// (signstyle.go): palette/proportions only, e.g. "big-hands"
+	// or "blueprint". Empty is the default avatar. Presentation
+	// only, like Hints: it never enters any text output.
+	Style string
 }
 
 var signDefaultRenderOptions = signRenderOptions{Hints: true}
@@ -1828,21 +1885,25 @@ func signHintAt(u signUtterance, lex signLexicon, elapsed float64) *signHint {
 // handshape line. Pure presentation -- like a caption, it is not
 // part of the sign.
 func signHintSVG(h *signHint) string {
+	return signHintSVGStyled(h, styleOrDefault(""))
+}
+
+func signHintSVGStyled(h *signHint, st signStyle) string {
 	if h == nil {
 		return ""
 	}
 	switch h.Kind {
 	case "fs":
-		return fmt.Sprintf(`<g data-hint="fs" data-hint-letter="%s"><rect x="20" y="20" width="72" height="86" rx="12" fill="#263238"/><text x="56" y="82" text-anchor="middle" font-family="sans-serif" font-size="54" font-weight="700" fill="#ffffff">%s</text><text x="22" y="138" font-family="sans-serif" font-size="26" font-weight="700" fill="#263238">%s</text></g>`,
-			xmlEscape(h.Letter), xmlEscape(h.Letter), xmlEscape(h.Progress))
+		return fmt.Sprintf(`<g data-hint="fs" data-hint-letter="%s"><rect x="20" y="20" width="72" height="86" rx="12" fill="%s"/><text x="56" y="82" text-anchor="middle" font-family="sans-serif" font-size="54" font-weight="700" fill="%s">%s</text><text x="22" y="138" font-family="sans-serif" font-size="26" font-weight="700" fill="%s">%s</text></g>`,
+			xmlEscape(h.Letter), st.HintTileBG, st.HintTileInk, xmlEscape(h.Letter), st.HintProgress, xmlEscape(h.Progress))
 	case "handshape", "fallback":
 		w := float64(len([]rune(h.Text)))*10.6 + 36
-		stroke := "#9b7b4f"
+		stroke := st.HintStroke
 		if h.Kind == "fallback" {
-			stroke = "#b26a00" // orange, never red/green alone
+			stroke = st.HintFallbackStroke // orange, never red/green alone
 		}
-		return fmt.Sprintf(`<g data-hint="`+h.Kind+`"><rect x="20" y="20" width="%.0f" height="42" rx="21" fill="#ffffff" opacity="0.94" stroke="`+stroke+`" stroke-width="2"/><text x="38" y="48" font-family="sans-serif" font-size="19" font-weight="700" fill="#263238">%s</text></g>`,
-			w, xmlEscape(h.Text))
+		return fmt.Sprintf(`<g data-hint="`+h.Kind+`"><rect x="20" y="20" width="%.0f" height="42" rx="21" fill="%s" opacity="0.94" stroke="`+stroke+`" stroke-width="2"/><text x="38" y="48" font-family="sans-serif" font-size="19" font-weight="700" fill="%s">%s</text></g>`,
+			w, st.HintPillBG, st.HintPillInk, xmlEscape(h.Text))
 	}
 	return ""
 }
@@ -1852,6 +1913,7 @@ func signFrameSVG(u signUtterance, lex signLexicon, elapsed float64) string {
 }
 
 func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, opts signRenderOptions) string {
+	st := styleOrDefault(opts.Style)
 	pose, curSeg, _ := poseAtTime(u, lex, elapsed)
 	cur := curSeg
 	browY, browTilt := 216.0, 0.0
@@ -1876,22 +1938,30 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 	eyelidSVG := ""
 	switch pose.Eyelids {
 	case "wide":
-		eyelidSVG = `<circle cx="285" cy="232" r="13" fill="none" stroke="#263238" stroke-width="3"/><circle cx="355" cy="232" r="13" fill="none" stroke="#263238" stroke-width="3"/>`
+		eyelidSVG = fmt.Sprintf(`<circle cx="285" cy="232" r="13" fill="none" stroke="%s" stroke-width="3"/><circle cx="355" cy="232" r="13" fill="none" stroke="%s" stroke-width="3"/>`, st.Feature, st.Feature)
 	case "narrow":
-		eyelidSVG = `<path d="M270 226 L300 226 M340 226 L370 226" stroke="#263238" stroke-width="5" stroke-linecap="round"/>`
+		eyelidSVG = fmt.Sprintf(`<path d="M270 226 L300 226 M340 226 L370 226" stroke="%s" stroke-width="5" stroke-linecap="round"/>`, st.Feature)
 	case "closed":
-		eyelidSVG = `<path d="M270 234 Q285 242 300 234 M340 234 Q355 242 370 234" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/>`
+		eyelidSVG = fmt.Sprintf(`<path d="M270 234 Q285 242 300 234 M340 234 Q355 242 370 234" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round"/>`, st.Feature)
 	}
-	mouth := `<path d="M300 275 Q320 286 340 275" fill="none" stroke="#263238" stroke-width="5" stroke-linecap="round"/>`
+	mouth := fmt.Sprintf(`<path d="M300 275 Q320 286 340 275" fill="none" stroke="%s" stroke-width="5" stroke-linecap="round"/>`, st.Feature)
 	switch pose.Mouth {
 	case "open":
-		mouth = `<ellipse cx="320" cy="278" rx="13" ry="17" fill="#7a3b35"/>`
+		mouth = fmt.Sprintf(`<ellipse cx="320" cy="278" rx="13" ry="17" fill="%s"/>`, st.MouthFill)
 	case "round":
-		mouth = `<circle cx="320" cy="278" r="10" fill="#7a3b35"/>`
+		mouth = fmt.Sprintf(`<circle cx="320" cy="278" r="10" fill="%s"/>`, st.MouthFill)
 	case "teeth":
-		mouth = `<rect x="298" y="268" width="44" height="16" rx="7" fill="#ffffff" stroke="#263238" stroke-width="4"/><path d="M309 268 L309 284 M320 268 L320 284 M331 268 L331 284" stroke="#263238" stroke-width="2"/>`
+		mouth = fmt.Sprintf(`<rect x="298" y="268" width="44" height="16" rx="7" fill="%s" stroke="%s" stroke-width="4"/><path d="M309 268 L309 284 M320 268 L320 284 M331 268 L331 284" stroke="%s" stroke-width="2"/>`, st.Teeth, st.Feature, st.Feature)
 	case "flat":
-		mouth = `<path d="M302 278 L338 278" stroke="#263238" stroke-width="5" stroke-linecap="round"/>`
+		mouth = fmt.Sprintf(`<path d="M302 278 L338 278" stroke="%s" stroke-width="5" stroke-linecap="round"/>`, st.Feature)
+	}
+	if st.Mode == "robot" {
+		// Mouth sits below the visor on the metal face: dark ink,
+		// whatever the visor feature colour is.
+		mouth = strings.ReplaceAll(mouth, st.Feature, st.Ink)
+		if pose.Mouth == "open" || pose.Mouth == "round" {
+			mouth = strings.ReplaceAll(mouth, st.MouthFill, st.Ink)
+		}
 	}
 	// The avatar body in the same 3-D space as the hands: lean,
 	// yaw and pitch derived from the pose, shoulders/neck/head all
@@ -1907,7 +1977,7 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 			pt.x = 640 - pt.x
 		}
 		sx, sy, scale := projectSign(pt)
-		fmt.Fprintf(&loci, `<g data-locus="%s" data-depth="%.2f"><circle cx="%.0f" cy="%.0f" r="%.0f" fill="#ffffff" fill-opacity="0.55" stroke="#9b7b4f" stroke-width="3"/><text x="%.0f" y="%.0f" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700" fill="#6d5838">%s</text></g>`, l, pt.z, sx, sy, 11*scale, sx, sy-20*scale, l)
+		fmt.Fprintf(&loci, `<g data-locus="%s" data-depth="%.2f"><circle cx="%.0f" cy="%.0f" r="%.0f" fill="%s" fill-opacity="0.55" stroke="%s" stroke-width="3"/><text x="%.0f" y="%.0f" text-anchor="middle" font-family="sans-serif" font-size="20" font-weight="700" fill="%s">%s</text></g>`, l, pt.z, sx, sy, 11*scale, st.LocusFill, st.LocusStroke, sx, sy-20*scale, st.LocusInk, l)
 	}
 	if cur.tok.From != "" && cur.tok.To != "" {
 		a, b := u.locusPoint3(cur.tok.From), u.locusPoint3(cur.tok.To)
@@ -1920,7 +1990,7 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 		// through signing space, and its screen slope shows the
 		// toward/away component when depths differ (s>b vs b>s).
 		mx, my, _ := projectSign(signPoint3{(a.x + b.x) / 2, math.Min(a.y, b.y) - 72, (a.z + b.z) / 2})
-		fmt.Fprintf(&loci, `<path data-agreement="%s&gt;%s" d="M%.0f %.0f Q%.0f %.0f %.0f %.0f" fill="none" stroke="#9b7b4f" stroke-width="3" stroke-dasharray="7 8" opacity="0.65"/>`, cur.tok.From, cur.tok.To, ax, ay, mx, my, bx, by)
+		fmt.Fprintf(&loci, `<path data-agreement="%s&gt;%s" d="M%.0f %.0f Q%.0f %.0f %.0f %.0f" fill="none" stroke="%s" stroke-width="3" stroke-dasharray="7 8" opacity="0.65"/>`, cur.tok.From, cur.tok.To, ax, ay, mx, my, bx, by, st.LocusStroke)
 	}
 	contactSVG := ""
 	if pose.Contact != "" {
@@ -1931,53 +2001,48 @@ func signFrameSVGWithOptions(u signUtterance, lex signLexicon, elapsed float64, 
 			mid = signPoint3{pose.RightHand[0], pose.RightHand[1], pose.RightDepth}
 		}
 		mx, my, mscale := projectSign(mid)
-		contactSVG = fmt.Sprintf(`<g data-contact="%s" fill="none" stroke="#c2543a" stroke-width="4"><circle cx="%.0f" cy="%.0f" r="%.0f" opacity="0.85"/><circle cx="%.0f" cy="%.0f" r="%.0f" opacity="0.4"/></g>`, xmlEscape(pose.Contact), mx, my, 26*mscale, mx, my, 38*mscale)
+		contactSVG = fmt.Sprintf(`<g data-contact="%s" fill="none" stroke="%s" stroke-width="4"><circle cx="%.0f" cy="%.0f" r="%.0f" opacity="0.85"/><circle cx="%.0f" cy="%.0f" r="%.0f" opacity="0.4"/></g>`, xmlEscape(pose.Contact), st.Contact, mx, my, 26*mscale, mx, my, 38*mscale)
 	}
 	// Hands/arms projected; farther hand drawn first so the nearer
 	// hand occludes it, as in real signing space.
 	lhx, lhy, _ := projectSign(signPoint3{pose.LeftHand[0], pose.LeftHand[1], pose.LeftDepth})
 	rhx, rhy, _ := projectSign(signPoint3{pose.RightHand[0], pose.RightHand[1], pose.RightDepth})
-	leftArm := armSVGDepth(body.LeftShoulder, pose.LeftHand, pose.LeftDepth, -1)
-	rightArm := armSVGDepth(body.RightShoulder, pose.RightHand, pose.RightDepth, 1)
-	leftHand := handPoseSVG(lhx, lhy, pose.LeftDepth, pose.LeftShape, pose.LeftHandSpec, -1, pose.LeftOrientation)
-	rightHand := handPoseSVG(rhx, rhy, pose.RightDepth, pose.RightShape, pose.RightHandSpec, 1, pose.RightOrientation)
+	leftArm := armSVGDepthStyled(body.LeftShoulder, pose.LeftHand, pose.LeftDepth, -1, st)
+	rightArm := armSVGDepthStyled(body.RightShoulder, pose.RightHand, pose.RightDepth, 1, st)
+	leftHand := handPoseSVGStyled(lhx, lhy, pose.LeftDepth, pose.LeftShape, pose.LeftHandSpec, -1, pose.LeftOrientation, st)
+	rightHand := handPoseSVGStyled(rhx, rhy, pose.RightDepth, pose.RightShape, pose.RightHandSpec, 1, pose.RightOrientation, st)
 	arms, hands := leftArm+rightArm, leftHand+rightHand
 	if pose.RightDepth < pose.LeftDepth {
 		arms, hands = rightArm+leftArm, rightHand+leftHand
 	}
-	shadows := handShadowSVG(pose.LeftHand, pose.LeftDepth) + handShadowSVG(pose.RightHand, pose.RightDepth)
+	shadows := handShadowSVGStyled(pose.LeftHand, pose.LeftDepth, st) + handShadowSVGStyled(pose.RightHand, pose.RightDepth, st)
 	scope := ""
 	if len(cur.tok.Scopes) > 0 {
 		scope = " [" + strings.Join(cur.tok.Scopes, " ") + "]"
 	}
 	hintSVG := ""
 	if opts.Hints {
-		hintSVG = signHintSVG(signHintAt(u, lex, elapsed))
+		hintSVG = signHintSVGStyled(signHintAt(u, lex, elapsed), st)
 	}
-	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">
-<rect width="640" height="640" fill="#f7f3ea"/>
+	headSVG := signHeadSVG(st, pose, body, headDX, headDY, browY, browTilt, gazeX, gazeY, eyelidSVG, mouth)
+	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" data-style="%s">
+<rect width="640" height="640" fill="%s"/>
 %s
 %s
 %s
 %s
 %s
 %s
-<g data-brow="%s" data-avatar-head="scale:%.2f width:%.2f" transform="translate(%.1f %.1f) rotate(%.1f 320 245) translate(320 245) scale(%.3f %.3f) translate(-320 -245)">
-<circle cx="320" cy="245" r="82" fill="#f2c9a0" stroke="#263238" stroke-width="5"/>
-<path d="M238 225 Q250 145 320 150 Q395 145 402 225 Q360 185 320 190 Q275 185 238 225" fill="#263238"/>
-<path d="M268 %.0f L302 %.0f M338 %.0f L372 %.0f" stroke="#f2c9a0" stroke-width="11" stroke-linecap="round"/><path d="M268 %.0f L302 %.0f M338 %.0f L372 %.0f" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
-<circle cx="%.0f" cy="%.0f" r="6" fill="#263238"/><circle cx="%.0f" cy="%.0f" r="6" fill="#263238"/>
-%s%s</g>
+%s
 %s%s
-%s<rect x="70" y="548" width="500" height="58" rx="14" fill="#ffffff" opacity="0.92"/>
-<text x="320" y="585" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="#263238">%s%s</text>
-<text x="320" y="630" text-anchor="middle" font-family="sans-serif" font-size="15" fill="#7a6a55">schematic prototype · placeholder forms · not %s</text>
-</svg>`, signingSpaceSVG(), avatarTorsoSVG(body), signingSpaceFrontSVG(), loci.String(), shadows, arms,
-		xmlEscape(pose.Brow), body.HeadScale, body.HeadWidthScale, headDX, headDY, pose.HeadTilt, body.HeadWidthScale*body.HeadScale, body.HeadScale, browY+browTilt, browY-browTilt, browY-browTilt, browY+browTilt, browY+browTilt, browY-browTilt, browY-browTilt, browY+browTilt,
-		285+gazeX, 232+gazeY, 355+gazeX, 232+gazeY, eyelidSVG, mouth,
+%s<rect x="70" y="548" width="500" height="58" rx="14" fill="%s" opacity="0.92"/>
+<text x="320" y="585" text-anchor="middle" font-family="sans-serif" font-size="28" font-weight="700" fill="%s">%s%s</text>
+<text x="320" y="630" text-anchor="middle" font-family="sans-serif" font-size="15" fill="%s">schematic prototype · placeholder forms · not %s</text>
+</svg>`, st.Name, st.BG, signingSpaceSVGStyled(st), avatarTorsoSVGStyled(body, st), signingSpaceFrontSVGStyled(st), loci.String(), shadows, arms,
+		headSVG,
 		hands, contactSVG,
-		hintSVG,
-		xmlEscape(cur.tok.Raw), xmlEscape(scope), xmlEscape(u.Engine.Acronym))
+		hintSVG, st.CaptionBG, st.CaptionInk,
+		xmlEscape(cur.tok.Raw), xmlEscape(scope), st.SubInk, xmlEscape(u.Engine.Acronym))
 }
 
 func signDuration(u signUtterance, lex signLexicon) float64 {
@@ -2099,12 +2164,12 @@ func signSheetSVGWithOptions(u signUtterance, lex signLexicon, opts signRenderOp
 	for i, seg := range segs {
 		x, y := (i%4)*320, (i/4)*320
 		frame := signFrameSVGWithOptions(u, lex, seg.start+seg.dur/2, opts)
-		frame = strings.Replace(frame, `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640">`,
+		frame = strings.Replace(frame, `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="640" viewBox="0 0 640 640" data-style="`+styleOrDefault(opts.Style).Name+`">`,
 			fmt.Sprintf(`<svg x="%d" y="%d" width="320" height="320" viewBox="0 0 640 640">`, x, y), 1)
 		cells.WriteString(frame)
 	}
-	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="%d" height="%d" fill="#f7f3ea"/>%s</svg>`,
-		cols*320, rows*320, cols*320, rows*320, cols*320, rows*320, cells.String())
+	return fmt.Sprintf(`<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d"><rect width="%d" height="%d" fill="%s"/>%s</svg>`,
+		cols*320, rows*320, cols*320, rows*320, cols*320, rows*320, styleOrDefault(opts.Style).BG, cells.String())
 }
 
 func runSign(args []string) error {
@@ -2141,6 +2206,16 @@ func runSign(args []string) error {
 			}
 		case a == "--check":
 			checkOnly = true
+		case strings.HasPrefix(a, "--style="):
+			renderOpts.Style = strings.TrimPrefix(a, "--style=")
+			if err := validateSignStyleName(renderOpts.Style); err != nil {
+				return err
+			}
+		case a == "--styles":
+			for _, st := range signStyles() {
+				fmt.Printf("%s -- %s\n", st.Name, st.Label)
+			}
+			return nil
 		case a == "--hints" || a == "--hints=true":
 			renderOpts.Hints = true
 		case a == "--no-hints" || a == "--hints=false":
@@ -2197,7 +2272,7 @@ func runSign(args []string) error {
 		return nil
 	}
 	if input == "" {
-		return fmt.Errorf("usage: akvarelo sign <file.sgn> [out.mp4] [--lang=bsl] [--engine=pack.json] [--lexicon=lexicon.json] [--fps=24] [--sheet=out.svg] [--captions=out.vtt] [--timeline=out.json] [--hints|--no-hints] [--check] | akvarelo sign --languages[=json] | akvarelo sign --alphabet=out.svg [--lang=asl] | akvarelo sign --handsheet=out.svg")
+		return fmt.Errorf("usage: akvarelo sign <file.sgn> [out.mp4] [--lang=bsl] [--engine=pack.json] [--lexicon=lexicon.json] [--fps=24] [--sheet=out.svg] [--captions=out.vtt] [--timeline=out.json] [--hints|--no-hints] [--style=<name>] [--check] | akvarelo sign --languages[=json] | akvarelo sign --alphabet=out.svg [--lang=asl] | akvarelo sign --handsheet=out.svg")
 	}
 	var pack *signLanguageEngine
 	if enginePath != "" {

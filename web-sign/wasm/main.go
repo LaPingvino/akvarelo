@@ -11,7 +11,8 @@
 //
 //	signEngines()                          -> engine registry JSON
 //	signEvaluate(text, lexiconJSON)        -> {ok, language, acronym, status, duration, warnings, segments} | {ok:false, error}
-//	signFrame(text, lexiconJSON, t, hints) -> {ok:true, svg} | {ok:false, error}
+//	signFrame(text, lexiconJSON, t, hints[, style]) -> {ok:true, svg} | {ok:false, error}
+//	signStyles()                           -> {styles:[{name,label},...]}
 //
 // lexiconJSON "" selects the built-in schematic demo lexicon
 // (placeholder movements, not lexical forms of any language).
@@ -97,15 +98,30 @@ func evaluate(_ js.Value, args []js.Value) any {
 	return string(b)
 }
 
+func styles(_ js.Value, _ []js.Value) any {
+	b, err := signStylesJSON()
+	if err != nil {
+		return errJSON(err)
+	}
+	return b
+}
+
 func frame(_ js.Value, args []js.Value) any {
-	if len(args) != 4 {
-		return `{"ok":false,"error":"signFrame(text, lexiconJSON, elapsed, hints)"}`
+	if len(args) != 4 && len(args) != 5 {
+		return `{"ok":false,"error":"signFrame(text, lexiconJSON, elapsed, hints[, style])"}`
+	}
+	style := ""
+	if len(args) == 5 {
+		style = args[4].String()
+		if err := validateSignStyleName(style); err != nil {
+			return errJSON(err)
+		}
 	}
 	u, lex, err := parseAndValidate(args[0].String(), args[1].String())
 	if err != nil {
 		return errJSON(err)
 	}
-	svg := signFrameSVGWithOptions(u, lex, args[2].Float(), signRenderOptions{Hints: args[3].Bool()})
+	svg := signFrameSVGWithOptions(u, lex, args[2].Float(), signRenderOptions{Hints: args[3].Bool(), Style: style})
 	b, _ := json.Marshal(map[string]any{"ok": true, "svg": svg})
 	return string(b)
 }
@@ -114,5 +130,6 @@ func main() {
 	js.Global().Set("signEngines", js.FuncOf(engines))
 	js.Global().Set("signEvaluate", js.FuncOf(evaluate))
 	js.Global().Set("signFrame", js.FuncOf(frame))
+	js.Global().Set("signStyles", js.FuncOf(styles))
 	select {} // keep the runtime alive for callbacks
 }

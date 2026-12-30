@@ -12,7 +12,16 @@
   header h1 { margin:0 0 4px; font-size: 26px; }
   header p { margin: 2px 0; max-width: 75ch; }
   main { display:grid; grid-template-columns: minmax(320px, 460px) minmax(320px, 640px); gap:18px; padding: 14px 22px; align-items:start; }
-  @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+    /* Phone: signer right after the gloss editor, before gaps and
+       dictionary -- watching the sign is the point of the page. */
+    main > div { display: contents; }
+    #enginesection { order: 1; }
+    #signersection { order: 2; }
+    #gaps { order: 3; }
+    #dictsection { order: 4; }
+  }
   section { background:#fff; border:1px solid #ddd3bd; border-radius:12px; padding:14px 16px; margin-bottom:18px; }
   section h2 { margin:0 0 8px; font-size:18px; }
   select, textarea, input[type=search] { width:100%; padding:8px; font-size:15px; border:1px solid #bbb; border-radius:8px; }
@@ -50,6 +59,22 @@
   .counters b { font-size:20px; }
   footer { padding: 0 22px 22px; font-size:14px; }
   a { color: var(--accent); }
+  /* Dark page: same layout, dark paper. Signer styles carry their
+     own backgrounds, so every style stays legible on either page. */
+  @media (prefers-color-scheme: dark) {
+    :root { --ink:#eceff1; --paper:#16181d; --accent:#d8b84a; --bad:#ffb74d; --ok:#82b1ff; }
+    section { background:#1f222a; border-color:#3a3f4a; }
+    select, textarea, input[type=search] { background:#262a33; color:var(--ink); border-color:#4a505e; }
+    button { background:#262a33; color:var(--ink); }
+    button.primary { background:var(--accent); color:#16181d; }
+    #messages .error { background:#33241a; }
+    #messages .warning { background:#2e2a1a; }
+    #dictlist { border-color:#3a3f4a; }
+    #dictlist button { border-bottom-color:#333842; background:#1f222a; color:var(--ink); }
+    #dictlist button.selected { background:#33302a; }
+    .candsource { color:#b0a58c; }
+    a { color:#82b1ff; }
+  }
 </style>
 </head>
 <body>
@@ -65,7 +90,7 @@
 </header>
 <main>
   <div>
-    <section>
+    <section id="enginesection">
       <h2>Language engine</h2>
       <select id="engine"></select>
       <p class="status" id="enginestatus"></p>
@@ -90,12 +115,18 @@
     </section>
   </div>
   <div>
-    <section>
+    <section id="signersection">
       <h2>Signer</h2>
+      <div class="row">
+        <label for="signerstyle">Signer style</label>
+        <select id="signerstyle" style="width:auto;flex:1"></select>
+      </div>
+      <p class="status">Same signs, wildly different signer — pick whatever reads best.
+      Style is presentation only; it never changes the gloss or the form.</p>
       <div id="stage"></div>
       <p id="caption"></p>
     </section>
-    <section>
+    <section id="dictsection">
       <h2>Dictionary</h2>
       <input type="search" id="dictsearch" placeholder="Search gloss, note, candidates, source…" aria-label="Search dictionary">
       <p class="status" id="dictstatus"></p>

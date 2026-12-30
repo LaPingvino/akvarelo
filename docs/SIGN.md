@@ -95,6 +95,27 @@ clean output, and always off for comprehension testing: a viewer
 who can read the hint is not demonstrating comprehension of the
 sign.
 
+## Signer styles (presentation only)
+
+`--style=<name>` (`--styles` lists them) and the playground's
+signer-style picker choose how the schematic signer is drawn, for
+readers who find the default avatar hard to read: `default`,
+`high-contrast` (black/white/yellow, thick outlines), `big-hands`
+(hands 1.6x, body muted), `silhouette` (dark figure, light hands
+and face features), `line` (thin line figure, joint dots),
+`blueprint` (blue/white), `night` (dark frame, light figure) and
+`robot` (squared head, visor, antenna, segmented arms, orange
+hands). Styles parameterise the one renderer (`signstyle.go`:
+palette, outline weight, hand/arm scale, head/torso mode); pose
+logic is never forked. Every style keeps brow/eyes/gaze/mouth
+visible against the face, hands contrasting with torso and
+background, and locus/contact markers legible without red-vs-green
+encoding. Captions and hints are unchanged in content, recoloured
+only. The playground picker persists in localStorage and deep-links
+as `#ase:WATER&style=robot`; switching redraws the current frame
+without re-evaluating the gloss. Like hints, style is presentation:
+it never enters the `.sgn` line, lexicon, timeline or VTT.
+
 ## Per-language gloss engines
 
 Elevated gloss is one surface syntax, not one language. Each

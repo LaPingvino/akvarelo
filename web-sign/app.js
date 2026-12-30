@@ -131,6 +131,7 @@ const CONFIG = {
 let engines = [], engine = null, renderLexText = "", renderLex = null, lookupLex = null, selectedGloss = null;
 let concepts = null; // signscore data/concepts.json, shipped as concepts.json
 let evalResult = null, elapsed = 0, playing = false, lastFrame = 0;
+let signerStyle = "default"; // presentation only; see signstyle.go
 
 async function fetchText(url) {
   const r = await fetch(url);
@@ -190,7 +191,7 @@ function draw() {
   const t = Math.min(elapsed, Math.max(0, evalResult.duration - 0.001));
   let res;
   try {
-    res = JSON.parse(window.signFrame($("text").value, renderLexText, t, $("hints").checked));
+    res = JSON.parse(window.signFrame($("text").value, renderLexText, t, $("hints").checked, signerStyle));
   } catch (e) {
     res = { ok: false, error: String(e) };
   }
@@ -649,6 +650,33 @@ async function boot() {
     sel.appendChild(o);
   }
   sel.onchange = () => selectEngine(sel.value);
+  // Signer style picker: inventory from the WASM core (signStyles),
+  // so the page cannot offer a style the renderer does not have.
+  // Persisted in localStorage; a style in the deep link
+  // (#ase:WATER&style=robot) wins over the stored one. Changing it
+  // redraws the current frame only -- no re-evaluate, elapsed kept.
+  const styleSel = $("signerstyle");
+  let styleList = [{ name: "default", label: "Default" }];
+  try { styleList = JSON.parse(window.signStyles()).styles; } catch (e) { /* older core */ }
+  for (const st of styleList) {
+    const o = document.createElement("option");
+    o.value = st.name;
+    o.textContent = st.label;
+    styleSel.appendChild(o);
+  }
+  const hashParts = decodeURIComponent(location.hash.replace(/^#/, "")).split("&");
+  const styleParam = (hashParts.find((x) => x.startsWith("style=")) || "").slice(6);
+  const storedStyle = (() => { try { return localStorage.getItem("signscore-signer-style"); } catch (e) { return null; } })();
+  signerStyle = styleList.some((x) => x.name === styleParam) ? styleParam
+    : styleList.some((x) => x.name === storedStyle) ? storedStyle : "default";
+  styleSel.value = signerStyle;
+  styleSel.onchange = () => {
+    signerStyle = styleSel.value;
+    try { localStorage.setItem("signscore-signer-style", signerStyle); } catch (e) { /* private mode */ }
+    const base = decodeURIComponent(location.hash.replace(/^#/, "")).split("&")[0];
+    history.replaceState(null, "", "#" + base + (signerStyle !== "default" ? "&style=" + signerStyle : ""));
+    draw();
+  };
   $("text").addEventListener("input", () => { playing = false; $("play").textContent = "▶ Play"; evaluate(); });
   $("hints").addEventListener("change", draw);
   $("dictsearch").addEventListener("input", renderDict);
@@ -664,7 +692,7 @@ async function boot() {
   $("fwd").onclick = () => { elapsed = Math.min(evalResult ? evalResult.duration : 0, elapsed + 1 / 24); draw(); };
   // Deep link: #<engine-code> or #<engine-code>:<GLOSS> opens that
   // engine (and dictionary entry), e.g. #ase:WATER, #dse:GEVEN.
-  const hash = decodeURIComponent(location.hash.replace(/^#/, ""));
+  const hash = decodeURIComponent(location.hash.replace(/^#/, "")).split("&")[0];
   const [hashCode, hashGloss] = hash.split(":");
   const initial = engines.some((e) => e.code === hashCode) ? hashCode : "lpsl";
   sel.value = initial;
