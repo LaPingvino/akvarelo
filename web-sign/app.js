@@ -39,12 +39,16 @@ const CONFIG = {
     ],
   },
   lpsl: {
-    demo: "# lang: lpsl\nSOWELI NI(a) PAN NI(b) MOKU",
+    // Complete small language: every documented entry renders
+    // schematically (generated poses, CC BY-SA dictionary text).
+    demo: "# lang: lpsl\nSOWELI NI(a) PAN NI(b) MOKU | MI LUKA | SINA PONA | [? SINA LUKIN MUN ]",
     render: "lexicon-render/lukapona.json", lookup: "lexicon/signscore-lukapona.json",
-    gaps: [
-      "143 documented entries, none signer-validated yet",
-      "Only 10 entries have schematic poses so far — the other 133 are dictionary-only",
-      "Per-sign videos are linked, not copied (media licences vary per file)",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries, " + ctx.validated +
+        " signer-validated — every documented entry renders schematically; none is a validated form",
+      "Dictionary itself warns it may be misleading or lack nuance — entries are medium confidence",
+      "JELO/SELI (handshape only), SOKO (empty row) and KU/PU (fingerspelled only) have no documented form — neutral placeholder poses, flagged",
+      "Per-sign videos are linked, not copied (media licences vary per file); dictionary text CC BY-SA 3.0+",
     ],
   },
   sgnu: {

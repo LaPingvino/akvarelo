@@ -296,3 +296,58 @@ func TestSignReadCandidatesObserved(t *testing.T) {
 		t.Fatalf("observed-feature candidates = %+v, want HELLO first", got)
 	}
 }
+
+func TestSignReadPoseCandidates(t *testing.T) {
+	// Render-lexicon entries: candidate features derive from poses.
+	// A head-location moving sign must outrank a neutral hold for a
+	// head-band moving segment, and candidates stay unvalidated.
+	lexJSON := []byte(`{"entries":{
+		"HEADMOVE":{"duration":0.9,"poses":[
+			{"left_hand":[235,455],"right_hand":[430,220]},
+			{"left_hand":[235,455],"right_hand":[430,300]}]},
+		"NEUTRALHOLD":{"duration":0.8,"poses":[
+			{"left_hand":[235,455],"right_hand":[425,400]},
+			{"left_hand":[235,455],"right_hand":[425,395]}]}
+	}}`)
+	var dict struct {
+		Entries map[string]srLexEntry `json:"entries"`
+	}
+	if err := json.Unmarshal(lexJSON, &dict); err != nil {
+		t.Fatal(err)
+	}
+	lex := map[string]srLexEntry{}
+	for gloss, e := range dict.Entries {
+		e.poseFeat = srDerivePoseFeatures(e)
+		if e.poseFeat == nil {
+			t.Fatalf("%s: no pose features derived", gloss)
+		}
+		lex[gloss] = e
+	}
+	// Motion centroid compressed toward centre from hand at
+	// (430,260)/640=(0.67,0.41): expect ~(0.58,0.46).
+	f := srFeatures{Duration: 0.9, CentroidX: 0.58, CentroidY: 0.46,
+		Travel: 0.4, MeanEnergy: 0.008, EnergyPeaks: 1, LocationBand: "neutral"}
+	got := srScoreCandidates(f, lex, 10)
+	if len(got) != 2 || got[0].Gloss != "HEADMOVE" {
+		t.Fatalf("pose candidates = %+v, want HEADMOVE first", got)
+	}
+	for _, c := range got {
+		if c.Validated {
+			t.Errorf("candidate %s marked validated", c.Gloss)
+		}
+	}
+}
+
+func TestSignReadFallbackSpan(t *testing.T) {
+	// Small-motion/hold sign: energy never crosses the auto floor,
+	// threshold segmentation finds nothing, fallback must keep one
+	// span instead of dropping the sign entirely.
+	energy := []float64{0, 0.0004, 0.001, 0.0012, 0.0009, 0.0003, 0}
+	sp, ok := srFallbackSpan(energy)
+	if !ok || sp.A != 1 || sp.B != 5 {
+		t.Fatalf("fallback span = %+v ok=%v, want {1 5} true", sp, ok)
+	}
+	if _, ok := srFallbackSpan([]float64{0, 0, 0}); ok {
+		t.Fatal("static video must not invent a segment")
+	}
+}

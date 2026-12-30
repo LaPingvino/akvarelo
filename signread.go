@@ -626,6 +626,16 @@ func runSignRead(args []string) error {
 	}
 	spans := srSegmentEnergy(smoothed, opt.SampleFPS, threshold, opt.MergeGap, opt.MinDur)
 	spans = srSplitValleys(smoothed, opt.SampleFPS, spans, opt.ValleyRatio, opt.ValleyMin)
+	if len(spans) == 0 {
+		// Hold / small-motion signs must not vanish: the luka pona
+		// round-trip showed half of single-sign videos segmenting to
+		// nothing (energy under the auto-threshold floor, or spans
+		// under min-dur). Fall back to one span over the activity
+		// that is there; unknowns stay open as usual.
+		if sp, ok := srFallbackSpan(smoothed); ok {
+			spans = []srSpan{sp}
+		}
+	}
 
 	sharp := make([]float64, len(frames))
 	for i, f := range frames {
@@ -731,3 +741,31 @@ func runSignRead(args []string) error {
 
 func round3(f float64) float64 { return math.Round(f*1000) / 1000 }
 func round4(f float64) float64 { return math.Round(f*10000) / 10000 }
+
+// srFallbackSpan returns one span covering frames at >=25% of peak
+// smoothed energy, for videos where threshold segmentation found
+// nothing but motion exists. ok=false only for a truly static video.
+func srFallbackSpan(energy []float64) (srSpan, bool) {
+	peak := 0.0
+	for _, e := range energy {
+		if e > peak {
+			peak = e
+		}
+	}
+	if peak <= 0 {
+		return srSpan{}, false
+	}
+	a, b := -1, -1
+	for i, e := range energy {
+		if e >= 0.25*peak {
+			if a < 0 {
+				a = i
+			}
+			b = i
+		}
+	}
+	if a < 0 {
+		return srSpan{}, false
+	}
+	return srSpan{A: a, B: b}, true
+}

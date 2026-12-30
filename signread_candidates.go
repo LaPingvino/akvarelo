@@ -115,6 +115,72 @@ type srLexEntry struct {
 		Frequency float64           `json:"frequency"`
 		Phonology map[string]string `json:"phonology"`
 	} `json:"asl_lex"`
+	// Render-lexicon shape (akvarelo examples/sign-lexicon-*.json):
+	// schematic pose keyframes. When present, candidate features are
+	// derived from the poses themselves (hand centroid, travel,
+	// repetition, handedness) -- this is what lets signread rank
+	// glosses for languages whose dictionary is prose descriptions
+	// (luka pona, NGT) via their generated render lexicon.
+	Duration float64 `json:"duration"`
+	Poses    []struct {
+		LeftHand  [2]float64 `json:"left_hand"`
+		RightHand [2]float64 `json:"right_hand"`
+	} `json:"poses"`
+	poseFeat *srPoseFeatures
+}
+
+// srPoseFeatures are candidate-matching features derived from a
+// render entry's pose keyframes, in normalised frame units
+// (signing space is 640x640).
+type srPoseFeatures struct {
+	CentroidX, CentroidY float64 // mean active-hand position
+	Travel               float64 // summed keyframe hand movement
+	Repeated             bool    // path reverses / many keyframes
+	TwoHanded            bool
+	Duration             float64
+}
+
+func srDerivePoseFeatures(e srLexEntry) *srPoseFeatures {
+	if len(e.Poses) == 0 {
+		return nil
+	}
+	f := &srPoseFeatures{Duration: e.Duration}
+	var sx, sy float64
+	n := 0
+	restL := [2]float64{235, 455}
+	for i, p := range e.Poses {
+		sx += p.RightHand[0]
+		sy += p.RightHand[1]
+		n++
+		if p.LeftHand != restL {
+			f.TwoHanded = true
+			sx += p.LeftHand[0]
+			sy += p.LeftHand[1]
+			n++
+		}
+		if i > 0 {
+			prev := e.Poses[i-1]
+			f.Travel += math.Hypot(p.RightHand[0]-prev.RightHand[0],
+				p.RightHand[1]-prev.RightHand[1]) / 640
+			if p.LeftHand != restL && prev.LeftHand != restL {
+				f.Travel += math.Hypot(p.LeftHand[0]-prev.LeftHand[0],
+					p.LeftHand[1]-prev.LeftHand[1]) / 640
+			}
+		}
+	}
+	f.CentroidX = sx / float64(n) / 640
+	f.CentroidY = sy / float64(n) / 640
+	// Repetition hint: 3+ keyframes whose path returns near its
+	// start, or 4+ keyframes (circle/alternating derivations).
+	if len(e.Poses) >= 4 {
+		f.Repeated = true
+	} else if len(e.Poses) == 3 {
+		a, c := e.Poses[0].RightHand, e.Poses[2].RightHand
+		if math.Hypot(c[0]-a[0], c[1]-a[1]) < 40 && f.Travel > 0.08 {
+			f.Repeated = true
+		}
+	}
+	return f
 }
 
 func srLoadCandidateLexicon(path string) (map[string]srLexEntry, error) {
@@ -130,12 +196,13 @@ func srLoadCandidateLexicon(path string) (map[string]srLexEntry, error) {
 	}
 	out := map[string]srLexEntry{}
 	for gloss, e := range dict.Entries {
-		if e.ASLLex != nil && len(e.ASLLex.Phonology) > 0 {
+		e.poseFeat = srDerivePoseFeatures(e)
+		if (e.ASLLex != nil && len(e.ASLLex.Phonology) > 0) || e.poseFeat != nil {
 			out[gloss] = e
 		}
 	}
 	if len(out) == 0 {
-		return nil, fmt.Errorf("signread: --lexicon %s: no entries with asl_lex phonology", path)
+		return nil, fmt.Errorf("signread: --lexicon %s: no entries with asl_lex phonology or render poses", path)
 	}
 	return out, nil
 }
@@ -149,6 +216,10 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 	repeated := f.EnergyPeaks >= 3
 	var out []srCandidate
 	for gloss, e := range lex {
+		if e.ASLLex == nil && e.poseFeat != nil {
+			out = append(out, srScorePoseCandidate(gloss, f, e.poseFeat, moving, repeated))
+			continue
+		}
 		phon := e.ASLLex.Phonology
 		score := 0.0
 		var why []string
@@ -209,4 +280,56 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 		out = out[:k]
 	}
 	return out
+}
+
+// srScorePoseCandidate scores a render-lexicon entry's derived pose
+// features against measured segment features. Weights: centroid
+// proximity up to 3 (the discriminating channel motion energy does
+// carry), travel match up to 1.5, repetition 1, duration match up
+// to 0.5. Coarse and documented, like the phonology scorer.
+func srScorePoseCandidate(gloss string, f srFeatures, pf *srPoseFeatures, moving, repeated bool) srCandidate {
+	score := 0.0
+	var why []string
+	if f.CentroidX > 0 || f.CentroidY > 0 {
+		// Motion centroid is compressed toward frame centre relative
+		// to hand position: arm, body lean and caption motion all
+		// contribute energy nearer the centre than the hand. The
+		// luka pona round-trip (tools/signread-roundtrip.py) measured
+		// this compression; calibrate pose centroid into expected
+		// motion-centroid space before comparing.
+		ex := 0.5 + (pf.CentroidX-0.5)*0.45
+		ey := 0.52 + (pf.CentroidY-0.53)*0.5
+		d := math.Hypot(f.CentroidX-ex, f.CentroidY-ey)
+		s := math.Max(0, 3-6*d)
+		score += s
+		if s > 1.5 {
+			why = append(why, "hand centroid near documented location")
+		}
+	}
+	poseMoving := pf.Travel > 0.08
+	switch {
+	case moving && poseMoving:
+		// Measured centroid travel sums per-frame jitter, so it
+		// runs several times the keyframe path length.
+		score += 1.5 - math.Min(1, math.Abs(f.Travel-3*pf.Travel)/2)
+		why = append(why, "path movement")
+	case !moving && !poseMoving:
+		score += 1.5
+		why = append(why, "no path movement")
+	}
+	switch {
+	case repeated && pf.Repeated:
+		score += 1
+		why = append(why, "repeated movement")
+	case !repeated && !pf.Repeated:
+		score += 0.5
+	}
+	if pf.Duration > 0 && f.Duration > 0 {
+		score += math.Max(0, 0.5-math.Abs(f.Duration-pf.Duration))
+	}
+	if pf.TwoHanded {
+		why = append(why, "two-handed form")
+	}
+	return srCandidate{Gloss: gloss, Score: round3(score),
+		Why: strings.Join(why, "; "), Validated: false}
 }
