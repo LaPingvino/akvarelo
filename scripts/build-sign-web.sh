@@ -41,6 +41,10 @@ cp examples/sign-lexicon-asl.json "$out/lexicon-render/asl.json"
 # NGT render lexicon is generated from the signscore dictionary
 # (tools/gen-ngt-render-lexicon.py); every documented entry renders.
 cp examples/sign-lexicon-ngt.json "$out/lexicon-render/ngt.json"
+# DGS render lexicon: neutral flagged placeholders for SignDict
+# video-link entries (tools/gen-dgs-render-lexicon.py; no phonology
+# in source, videos linked never copied/hotlinked).
+cp examples/sign-lexicon-dgs.json "$out/lexicon-render/dgs.json"
 # Concept spine: documented forms vs gaps per language; the page
 # uses it for borrowed-fallback detail (gap/donor evidence). The
 # fallback render entries themselves are already in the render

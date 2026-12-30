@@ -65,6 +65,12 @@ ENGINES = {
             dict(ensure_ascii=False, indent=2, sort_keys=True)),
     "lpsl": ("luka pona", "sign-lexicon-lukapona.json", "lukapona.json",
              dict(ensure_ascii=False, indent=1, sort_keys=True)),
+    # DGS forms are video-only neutral placeholders: registered so a
+    # future DGS gap can borrow, and so concepts can name DGS forms;
+    # borrowing FROM DGS would copy a neutral pose, so donor credit
+    # says video-only. No DGS gap forms exist yet.
+    "gsg": ("DGS", "sign-lexicon-dgs.json", "dgs.json",
+            dict(ensure_ascii=False, separators=(",", ":"), sort_keys=True)),
 }
 ASL_CREDIT = ("ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), "
               "CC BY-NC 4.0 adopted")

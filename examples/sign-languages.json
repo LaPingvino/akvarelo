@@ -800,6 +800,80 @@
       ]
     },
     {
+      "code": "gsg",
+      "aliases": [
+        "dgs"
+      ],
+      "acronym": "DGS",
+      "name": "German Sign Language",
+      "endonym": "Deutsche Gebärdensprache",
+      "gloss_language": "de",
+      "mouthing": [
+        "de"
+      ],
+      "fingerspelling_hands": 1,
+      "fingerspelling_charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ",
+      "fingerspelling_rate": 0.28,
+      "fingerspelling_prefix": "FS-",
+      "classifier_prefix": "CL:",
+      "pointing_gloss": "IX",
+      "gloss_aliases": {
+        "INDEX": "IX",
+        "POINT": "IX"
+      },
+      "markers": [
+        "arc",
+        "circle",
+        "straight",
+        "fast",
+        "slow",
+        "big",
+        "small",
+        "toward",
+        "away"
+      ],
+      "scopes": {
+        "?": {
+          "brow": "raise",
+          "eyelids": "wide",
+          "head_pitch": 4
+        },
+        "cond": {
+          "brow": "raise",
+          "head_tilt": 6
+        },
+        "mouth": {
+          "mouth": "open"
+        },
+        "neg": {
+          "brow": "furrow",
+          "shake": 14
+        },
+        "rs": {
+          "head_tilt": 7
+        },
+        "topic": {
+          "brow": "raise",
+          "nod": 3
+        },
+        "wh": {
+          "brow": "furrow",
+          "head_pitch": 6
+        }
+      },
+      "status": "schematic-unvalidated",
+      "sources": [
+        "SignDict https://signdict.org -- crowdsourced DGS dictionary, official GraphQL API https://signdict.org/graphql-api (docs github.com/signdict/website/wiki/API); per-video CC licences vary (mostly CC BY-NC-SA 3.0 DE, some BY-SA 3.0 DE / BY-NC-SA 4.0 / BY 4.0), recorded per entry; API terms: display the video licence, do not hotlink the CDN -- SignScore links entry pages, never copies/hotlinks videos",
+        "SignDict code MPL-2.0 (github.com/signdict/website), Prototype Fund/BMBF funded; crowdsourced, hearing-led origin (CODA founder), anyone can add via webcam -- quality varies, entries confidence low, not signer-validated",
+        "DGS manual alphabet: one-handed, German letters incl. Ä Ö Ü; letter forms not codified in this pack yet (empty slot)"
+      ],
+      "notes": [
+        "Video-link documentation only: SignDict has no phonology fields (word -\u003e video), so every DGS entry renders as a neutral flagged placeholder pose; the linked video is the form. No DGS form is invented from the German word.",
+        "ID-gloss labels are German words uppercase (HALLO, WASSER, KÖNNEN); mouthing German. Scope semantics schematic until signer-codified.",
+        "Manual-alphabet letter specs are an empty slot, so FS- renders only with a lexicon FS entry until codified from a checked source."
+      ]
+    },
+    {
       "code": "ils",
       "aliases": [
         "international-sign",

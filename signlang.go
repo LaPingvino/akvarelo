@@ -300,6 +300,22 @@ func builtinSignEngines() []signLanguageEngine {
 				"One-handed fingerspelling charset includes ÅÄÖ; manual-alphabet letter specs are an empty slot (STS letter handshapes differ from ASL: e.g. D/G/H/S correspond to ASL B/S/F/C shapes), so FS- renders only with a lexicon FS entry until codified from a checked source.",
 			},
 		}),
+		mk(signLanguageEngine{
+			Code: "gsg", Aliases: []string{"dgs"}, Acronym: "DGS",
+			Name: "German Sign Language", Endonym: "Deutsche Gebärdensprache",
+			GlossLanguage: "de", Mouthing: []string{"de"},
+			FingerspellingHands: 1, FingerspellingCharset: "ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ",
+			Sources: []string{
+				"SignDict https://signdict.org -- crowdsourced DGS dictionary, official GraphQL API https://signdict.org/graphql-api (docs github.com/signdict/website/wiki/API); per-video CC licences vary (mostly CC BY-NC-SA 3.0 DE, some BY-SA 3.0 DE / BY-NC-SA 4.0 / BY 4.0), recorded per entry; API terms: display the video licence, do not hotlink the CDN -- SignScore links entry pages, never copies/hotlinks videos",
+				"SignDict code MPL-2.0 (github.com/signdict/website), Prototype Fund/BMBF funded; crowdsourced, hearing-led origin (CODA founder), anyone can add via webcam -- quality varies, entries confidence low, not signer-validated",
+				"DGS manual alphabet: one-handed, German letters incl. Ä Ö Ü; letter forms not codified in this pack yet (empty slot)",
+			},
+			Notes: []string{
+				"Video-link documentation only: SignDict has no phonology fields (word -> video), so every DGS entry renders as a neutral flagged placeholder pose; the linked video is the form. No DGS form is invented from the German word.",
+				"ID-gloss labels are German words uppercase (HALLO, WASSER, KÖNNEN); mouthing German. Scope semantics schematic until signer-codified.",
+				"Manual-alphabet letter specs are an empty slot, so FS- renders only with a lexicon FS entry until codified from a checked source.",
+			},
+		}),
 		// Constructed systems, added 2026-12-17 as the fully-worked
 		// exemplar packs: their creators document them in the open,
 		// so the whole documented system can be codified and tested

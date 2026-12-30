@@ -258,7 +258,7 @@ func TestFallbackGeneratorRejectsDocumentedGap(t *testing.T) {
 		t.Skip("python3 not available")
 	}
 	root := t.TempDir()
-	for _, name := range []string{"asl", "ngt", "lukapona"} {
+	for _, name := range []string{"asl", "ngt", "lukapona", "dgs"} {
 		dir := filepath.Join(root, "lexicon")
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			t.Fatal(err)

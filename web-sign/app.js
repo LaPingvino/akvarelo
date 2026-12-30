@@ -107,6 +107,20 @@ const CONFIG = {
       "Swedish manual alphabet (ÅÄÖ) letter forms not codified yet — charset only",
     ],
   },
+  gsg: {
+    // Video-link documentation: SignDict has no phonology, so every
+    // entry renders as a neutral flagged placeholder; the linked
+    // video in the dictionary detail is the form.
+    demo: "# lang: dgs\nHALLO IX(b) | DANKE | JA | WASSER ESSEN",
+    render: "lexicon-render/dgs.json", lookup: "lexicon/signscore-dgs.json",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries (SignDict crowdsourced import, per-video CC licences mostly BY-NC-SA 3.0 DE), " +
+        ctx.validated + " signer-validated — video-link documentation only, confidence low",
+      "No phonology in SignDict (word → video): signer shows a neutral placeholder; watch the linked video in the dictionary detail for the actual form",
+      "Videos linked, never copied/hotlinked (SignDict API terms); licence + copyright shown per entry",
+      "German manual alphabet (ÄÖÜ) letter forms not codified yet — charset only",
+    ],
+  },
   ils: {
     demo: "# lang: ils\nHELLO IX(b) THANK-YOU",
     render: "", lookup: "",
@@ -228,6 +242,7 @@ function entryBadges(e) {
   } else if (e.fallback) {
     out.push(badge("borrowed fallback letter — not documented", "warn"));
   }
+  if (e.video_only) out.push(badge("video-only — no phonology", "warn"));
   if (e.placeholder) out.push(badge("placeholder form", "warn"));
   out.push(e.validated ? badge("signer-validated", "ok") : badge("not validated", "warn"));
   if (e.confidence) out.push(badge("confidence: " + e.confidence, "info"));
@@ -475,7 +490,8 @@ function showEntry(gloss, e, isFallbackSign) {
   // Anything else the entry carries, shown rather than dropped.
   const known = new Set(["note", "handshape", "full_form", "form", "variants",
     "confidence", "placeholder", "validated", "signer", "provenance",
-    "source", "poses", "candidates", "duration", "fallback",
+    "source", "poses", "candidates", "duration", "fallback", "links",
+    "video_only",
     "fallback_donor", "fallback_concept", "fallback_gloss",
     "fallback_note"]);
   for (const k of Object.keys(e).sort()) {
@@ -484,6 +500,33 @@ function showEntry(gloss, e, isFallbackSign) {
     }
   }
   box.appendChild(dl);
+
+  if (e.links && e.links.length) {
+    const lh = document.createElement("h4");
+    lh.textContent = "Video links (licence per video)";
+    box.appendChild(lh);
+    const ul = document.createElement("ul");
+    ul.className = "candidates";
+    for (const link of e.links) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = link.label;
+      li.appendChild(a);
+      const meta = [link.copyright ? "© " + link.copyright : "",
+        link.licence || ""].filter(Boolean).join(" · ");
+      if (meta) {
+        const src = document.createElement("div");
+        src.className = "candsource";
+        src.textContent = meta;
+        li.appendChild(src);
+      }
+      ul.appendChild(li);
+    }
+    box.appendChild(ul);
+  }
 
   if (e.candidates && e.candidates.length) {
     const ch = document.createElement("h4");
