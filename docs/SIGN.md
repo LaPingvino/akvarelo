@@ -112,7 +112,7 @@ notation conventions, marker set, and scope (non-manual) semantics.
 | `psr` (lgp) | LGP | Portuguese | one-handed, Ç+accents | |
 | `bzs` (libras) | Libras | Portuguese | one-handed, Ç+accents | Unicode gloss labels (`ENTENDER-NÃO`) |
 | `lpsl` (luka-pona) | luka pona | Toki Pona | one-handed, 14 letters | pointing gloss `NI`, not `IX`; `[?` overridden (furrow + head tilt) |
-| `sgnu` (signuno) | Signuno | Esperanto | one-handed, no-motion alphabet | gloss = Esperanto word; form lives in the code (`l@00` + ending movement) |
+| `sgnu` (signuno) | Signuno | Esperanto | one-handed, no-motion alphabet | gloss = Esperanto word; form lives in the code (`l@00` + ending movement); complete 3,211-root lexicon from relo-signuno GPL-2.0 carve-out, all render schematically, handshape letters codified only b/C |
 | `ils` (international-sign) | International Sign | English | one-handed (pragmatic default) | contact variety, no standard; registration/annotation only |
 
 The last three rows are the adaptation proof for the writing-system

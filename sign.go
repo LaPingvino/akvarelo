@@ -230,7 +230,12 @@ type signEntry struct {
 	// signs and (in the ASL pack's convention) name signs, the
 	// handshape is half the sign's identity.
 	Handshape *signHandSpec `json:"handshape,omitempty"`
-	Note      string        `json:"note,omitempty"`
+	// HandshapeLetter/Location name the coded form where the system
+	// is generative (Signuno letter @ location): signread observed
+	// features match against them; the rig shape may still be generic.
+	HandshapeLetter string `json:"handshape_letter,omitempty"`
+	Location        string `json:"location,omitempty"`
+	Note            string `json:"note,omitempty"`
 	// Provenance: a real lexicon entry records where the form came
 	// from. FullForm is the escape hatch (FSW SignWriting / SLIPA)
 	// stored once in the dictionary, not in every sentence.

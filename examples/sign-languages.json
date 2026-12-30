@@ -1155,7 +1155,7 @@
       "status": "schematic-unvalidated",
       "sources": [
         "D-ro Signuno (anonymous), Signuno: Signolingvo por Esperanto (2016) https://archive.org/stream/signuno/signuno_djvu.txt -- the primary book: 52 handshapes, 64 locations (00-63), basic/superior signs, ending movements. No licence stated at the source: link and cite, do not bulk-copy",
-        "reta-lernejo/relo-signuno learning pages (GPL-2.0) https://reta-lernejo.github.io/relo-signuno/sintezo.html -- synthesisable basic dictionary (root = handshape letter + location + movement), 64 location descriptions; data read, not copied into this registry",
+        "reta-lernejo/relo-signuno learning pages (GPL-2.0) https://reta-lernejo.github.io/relo-signuno/sintezo.html -- synthesisable basic dictionary (root = handshape letter + location + movement), 64 location descriptions; complete root lexicon imported into signscore lexicon/signuno.json under GPL-2.0 carve-out (3,211 roots, documented-from-GPL-source, 0 validated); handshape letters rig-codified only for b/C, others generic + flagged",
         "Esperanto manual alphabet (Wikipedia, citing Signuno 2023) -- letters static, upright, straight wrist, palm outward, no motion (an accessibility choice); digits one-handed; diacritic letters ĈĜĤĴŜŬ have own/derived signs",
         "Status: presented to the Deaf community 2010-12-15; a code for Esperanto, not a natural sign language -- roots follow Gestuno/International Sign, grammar follows Esperanto"
       ],

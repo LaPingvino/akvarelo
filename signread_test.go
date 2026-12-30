@@ -376,3 +376,41 @@ func TestSignReadFallbackSpan(t *testing.T) {
 		t.Fatal("static video must not invent a segment")
 	}
 }
+
+func TestSignReadPoseCandidatesObservedLetterLocation(t *testing.T) {
+	// Signuno: letter @ location IS the sign identity, and motion
+	// energy cannot see the letter -- same-location roots tie
+	// exactly. Verifier-observed letter/location must break the tie
+	// toward the matching entry (oracle bound for the round-trip).
+	lexJSON := []byte(`{"entries":{
+		"MI":{"duration":0.8,"handshape_letter":"g","location":"@45","poses":[
+			{"left_hand":[235,455],"right_hand":[398,412]},
+			{"left_hand":[235,455],"right_hand":[380,390]}]},
+		"NI":{"duration":0.8,"handshape_letter":"S","location":"@45","poses":[
+			{"left_hand":[235,455],"right_hand":[398,412]},
+			{"left_hand":[235,455],"right_hand":[380,390]}]}
+	}}`)
+	var dict struct {
+		Entries map[string]srLexEntry `json:"entries"`
+	}
+	if err := json.Unmarshal(lexJSON, &dict); err != nil {
+		t.Fatal(err)
+	}
+	for g, e := range dict.Entries {
+		e.poseFeat = srDerivePoseFeatures(e)
+		dict.Entries[g] = e
+	}
+	f := srFeatures{LocationBand: "neutral", Travel: 0.4, MeanEnergy: 0.01,
+		ObservedHandshape: "g", ObservedMinor: "@45"}
+	got := srScoreCandidates(f, dict.Entries, 10)
+	if len(got) != 2 || got[0].Gloss != "MI" {
+		t.Fatalf("observed letter/location candidates = %+v, want MI first", got)
+	}
+	// Without observed features the tie is exact (deterministic
+	// alphabetical order) -- the ambiguity is real, not hidden.
+	f.ObservedHandshape, f.ObservedMinor = "", ""
+	got = srScoreCandidates(f, dict.Entries, 10)
+	if got[0].Score != got[1].Score {
+		t.Fatalf("same-location roots should tie without observed letter: %+v", got)
+	}
+}

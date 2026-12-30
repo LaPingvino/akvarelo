@@ -51,6 +51,11 @@ type signReadOptions struct {
 	Concepts     string
 	TargetLang   string
 	DonorLexicon string
+	// Verifier-supplied observed features applied to every segment
+	// (single-sign videos / oracle bounds): handshape letter and
+	// location code, e.g. Signuno g / @45. Never measured here.
+	ObservedHandshape string
+	ObservedLocation  string
 }
 
 func defaultSignReadOptions() signReadOptions {
@@ -596,6 +601,10 @@ func runSignRead(args []string) error {
 			opt.TargetLang = strings.TrimPrefix(a, "--target-lang=")
 		case strings.HasPrefix(a, "--donor-lexicon="):
 			opt.DonorLexicon = strings.TrimPrefix(a, "--donor-lexicon=")
+		case strings.HasPrefix(a, "--observed-handshape="):
+			opt.ObservedHandshape = strings.TrimPrefix(a, "--observed-handshape=")
+		case strings.HasPrefix(a, "--observed-location="):
+			opt.ObservedLocation = strings.TrimPrefix(a, "--observed-location=")
 		case strings.HasPrefix(a, "--valley-min="):
 			v, err := strconv.ParseFloat(strings.TrimPrefix(a, "--valley-min="), 64)
 			if err != nil {
@@ -726,6 +735,8 @@ func runSignRead(args []string) error {
 		}
 		if candLex != nil || len(fallbackSpecs) > 0 {
 			feats := srSegmentFeatures(frames, sw, sh, sp.A, sp.B, smoothed, opt.SampleFPS, cx, cy)
+			feats.ObservedHandshape = opt.ObservedHandshape
+			feats.ObservedMinor = opt.ObservedLocation
 			seg.Features = &feats
 			var native []srCandidate
 			if candLex != nil {

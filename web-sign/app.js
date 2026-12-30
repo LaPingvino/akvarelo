@@ -54,10 +54,11 @@ const CONFIG = {
   sgnu: {
     demo: "# lang: sgnu\nMI LERNAS LINGVON",
     render: "lexicon-render/signuno.json", lookup: "lexicon/signscore-signuno.json",
-    gaps: [
-      "Handshape letters l, g and S are undocumented in the checked sources — uncodified",
-      "Only the documented subset of the Signuno dictionary is in",
-      "Signuno itself states no licence — entries are worked from the GPL-2.0 learning site, credited",
+    gaps: (ctx) => [
+      ctx.documented + " documented entries (3,211 roots documented-from-GPL-source via reta-lernejo/relo-signuno, GPL-2.0 carve-out, + 6 derived sample forms), " +
+        ctx.validated + " signer-validated — every entry renders schematically; none is a validated form",
+      "Handshape letters are rig-codified only for b and C — every other letter (incl. l, g, S) shows a generic open hand, flagged per entry; FSW symbol recorded in the dictionary",
+      "Signuno book states no licence and SignPuddle has no clear licence — neither copied; superior signs not implemented",
     ],
   },
   dse: {

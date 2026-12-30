@@ -158,6 +158,12 @@ type srLexEntry struct {
 	// glosses for languages whose dictionary is prose descriptions
 	// (luka pona, NGT) via their generated render lexicon.
 	Duration float64 `json:"duration"`
+	// Generative-system code (Signuno): observed handshape letter /
+	// location from the verifier match these exactly -- for Signuno
+	// they ARE the sign identity (letter @ location + movement),
+	// the channel motion energy cannot see.
+	HandshapeLetter string `json:"handshape_letter,omitempty"`
+	Location        string `json:"location,omitempty"`
 	// Whole-sign fallback marking (render lexica): such an entry is
 	// a borrowed donor form, not a native candidate -- the native
 	// scorer skips it and the concept path re-adds it, marked and
@@ -274,7 +280,7 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 			continue // borrowed form, not a native candidate
 		}
 		if e.ASLLex == nil && e.poseFeat != nil {
-			out = append(out, srScorePoseCandidate(gloss, f, e.poseFeat, moving, repeated))
+			out = append(out, srScorePoseCandidate(gloss, f, e, moving, repeated))
 			continue
 		}
 		phon := e.ASLLex.Phonology
@@ -364,7 +370,8 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 // proximity up to 3 (the discriminating channel motion energy does
 // carry), travel match up to 1.5, repetition 1, duration match up
 // to 0.5. Coarse and documented, like the phonology scorer.
-func srScorePoseCandidate(gloss string, f srFeatures, pf *srPoseFeatures, moving, repeated bool) srCandidate {
+func srScorePoseCandidate(gloss string, f srFeatures, e srLexEntry, moving, repeated bool) srCandidate {
+	pf := e.poseFeat
 	score := 0.0
 	var why []string
 	if f.CentroidX > 0 || f.CentroidY > 0 {
@@ -410,6 +417,14 @@ func srScorePoseCandidate(gloss string, f srFeatures, pf *srPoseFeatures, moving
 	if f.ObservedTwoHanded != nil && pf.TwoHanded == *f.ObservedTwoHanded {
 		score += 1.5
 		why = append(why, "observed handedness")
+	}
+	if f.ObservedHandshape != "" && e.HandshapeLetter != "" && f.ObservedHandshape == e.HandshapeLetter {
+		score += 3
+		why = append(why, "observed handshape letter "+e.HandshapeLetter)
+	}
+	if f.ObservedMinor != "" && e.Location != "" && f.ObservedMinor == e.Location {
+		score += 2
+		why = append(why, "observed location "+e.Location)
 	}
 	return srCandidate{Gloss: gloss, Score: round3(score),
 		Why: strings.Join(why, "; "), Validated: false, Token: gloss}
@@ -530,7 +545,7 @@ func srAppendFallbackCandidates(f srFeatures, native []srCandidate, specs []srFa
 	targetName := fallbackDonorAcronym(targetLang)
 	var borrowed []srCandidate
 	for _, spec := range specs {
-		c := srScorePoseCandidate(spec.TargetGloss, f, spec.DonorEntry.poseFeat, moving, repeated)
+		c := srScorePoseCandidate(spec.TargetGloss, f, spec.DonorEntry, moving, repeated)
 		c.Fallback = true
 		c.Concept = spec.Concept
 		c.DonorLanguage = spec.DonorCode

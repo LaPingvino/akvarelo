@@ -15,7 +15,11 @@ energy. Report numbers with that framing.
 Usage:
   python3 tools/signread-roundtrip.py [--lang=lpsl]
       [--lexicon=examples/sign-lexicon-lukapona.json]
-      [--signs=SOWELI,PAN,...] [--bin=/tmp/akvarelo]
+      [--signs=SOWELI,PAN,...] [--bin=/tmp/akvarelo] [--oracle=1]
+
+--oracle=1 passes each sign's handshape_letter/location from the
+lexicon as verifier-observed features: an upper bound showing what
+the discriminating channel would buy, never a recognition claim.
 """
 import json
 import pathlib
@@ -53,8 +57,17 @@ def main():
                 results.append({"gloss": gloss, "error": r.stderr[-200:]})
                 continue
             out = td / "out"
+            extra = []
+            if opts.get("oracle"):
+                entry = json.loads(lexicon.read_text())["entries"][gloss]
+                if entry.get("handshape_letter"):
+                    extra.append("--observed-handshape="
+                                 + entry["handshape_letter"])
+                if entry.get("location"):
+                    extra.append("--observed-location="
+                                 + entry["location"])
             r = subprocess.run([opts["bin"], "signread", str(mp4), str(out),
-                                f"--lexicon={lexicon}"],
+                                f"--lexicon={lexicon}"] + extra,
                                capture_output=True, text=True)
             if r.returncode:
                 results.append({"gloss": gloss, "error": r.stderr[-200:]})
