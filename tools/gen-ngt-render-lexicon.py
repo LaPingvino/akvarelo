@@ -25,6 +25,12 @@ SCHEMATIC DERIVATION for display, never a claim of the real form:
   shapes; NGT's alphabet is French-tradition one-handed), marked
   fallback:true so the engine warns on every use, until NGT evidence
   confirms or replaces them.
+- whole-sign concept fallbacks (VANDAAG/NACHT/GAAN/WERKEN borrowed
+  from ASL, fallback_donor entries) are injected by
+  tools/gen-fallback-lexicon.py from signscore data/concepts.json
+  and preserved verbatim here; run that generator AFTER this one to
+  reconcile them. They render only written VANDAAG^fb:ase etc. and
+  are never documented NGT.
 
 Regenerate after learner runs add NGT entries:
   python3 tools/gen-ngt-render-lexicon.py [path-to-signscore]
@@ -478,6 +484,17 @@ def build(signscore_dir):
         "variants": ["PT-1hand"],
         "poses": [pose([420, 365], 0.3, point), pose([395, 350], 0.85, point)],
     }
+    # Preserve borrowed whole-sign fallbacks injected by
+    # gen-fallback-lexicon.py (concept-keyed, ^fb:<donor> opt-in);
+    # a gloss that became documented above wins over its fallback.
+    current_path = (pathlib.Path(__file__).resolve().parent.parent
+                    / "examples" / "sign-lexicon-ngt.json")
+    if current_path.exists():
+        current = json.loads(current_path.read_text())
+        for gloss, entry in current.get("entries", {}).items():
+            if entry.get("fallback") and entry.get("fallback_donor") \
+                    and gloss not in entries:
+                entries[gloss] = entry
     return {
         "version": 1,
         "language": "dse",
@@ -491,7 +508,11 @@ def build(signscore_dir):
             "approximation table, not converted. #L (page not public) and "
             "#R (gloss does not exist) are present only as borrowed "
             "fallback:true entries (common French-tradition/ASL shapes), "
-            "not documented NGT; using them warns."),
+            "not documented NGT; using them warns. Borrowed whole-sign "
+            "fallback entries (fallback_donor, written GLOSS^fb:<donor>, "
+            "from tools/gen-fallback-lexicon.py over signscore "
+            "data/concepts.json) may also be present; they are donor "
+            "forms for documented NGT gaps, not documented NGT."),
         "entries": entries,
     }
 

@@ -59,10 +59,13 @@ func TestNGTEveryDocumentedEntryRenders(t *testing.T) {
 				t.Errorf("documented NGT entry %s has no render entry; regenerate with tools/gen-ngt-render-lexicon.py", gloss)
 			}
 		}
-		for gloss := range lex.Entries {
+		for gloss, entry := range lex.Entries {
 			if !documented[gloss] && gloss != "IX" && gloss != "IK" && gloss != "JIJ" &&
-				gloss != "#L" && gloss != "#R" {
-				t.Errorf("render entry %s is not a documented NGT entry, pointing gloss, or #L/#R fallback", gloss)
+				gloss != "#L" && gloss != "#R" && !entry.wholeSignFallback() {
+				t.Errorf("render entry %s is not a documented NGT entry, pointing gloss, #L/#R fallback letter, or borrowed whole-sign fallback", gloss)
+			}
+			if documented[gloss] && entry.wholeSignFallback() {
+				t.Errorf("documented entry %s must not be a borrowed fallback", gloss)
 			}
 		}
 		for _, gloss := range []string{"#L", "#R"} {
@@ -88,6 +91,12 @@ func TestNGTEveryDocumentedEntryRenders(t *testing.T) {
 		token := gloss
 		if gloss == "IX" {
 			token = "IX(2)"
+		}
+		if entry.wholeSignFallback() {
+			// Borrowed whole signs render only under the explicit
+			// opt-in marker; bare gloss errors (pinned in
+			// sign_fallback_test.go).
+			token = gloss + "^fb:" + entry.FallbackDonor
 		}
 		u, err := parseSign("# lang: ngt\n" + token)
 		if err != nil {

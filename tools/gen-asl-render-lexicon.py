@@ -27,6 +27,11 @@ Credit: ASL-LEX 2.0, Sehyr et al. (2021) + Caselli et al. (2017);
 CC BY-NC 4.0 adopted (BY vs BY-NC discrepancy, stricter governs);
 videos © ASL-LEX.org, link-only, never copied.
 
+Whole-sign concept fallbacks (fallback_donor entries, injected by
+tools/gen-fallback-lexicon.py from signscore data/concepts.json)
+are preserved verbatim here; run that generator after this one to
+reconcile them. They are borrowed forms, never documented ASL.
+
 Regenerate: python3 tools/gen-asl-render-lexicon.py [path-to-signscore]
 Check:      python3 tools/gen-asl-render-lexicon.py --check [path]
 """
@@ -316,6 +321,16 @@ def build(signscore):
         else:
             raise SystemExit(f"{gloss}: no ASL-LEX record and no schematic poses")
     entries["IX"] = schematic["entries"]["IX"]
+    # Preserve borrowed whole-sign fallbacks injected by
+    # gen-fallback-lexicon.py (concept-keyed, ^fb:<donor> opt-in);
+    # a gloss that became documented above wins over its fallback.
+    current_path = ROOT / "examples" / "sign-lexicon-asl.json"
+    if current_path.exists():
+        current = json.loads(current_path.read_text())
+        for gloss, entry in current.get("entries", {}).items():
+            if entry.get("fallback") and entry.get("fallback_donor") \
+                    and gloss not in entries:
+                entries[gloss] = entry
     return {"version": 1, "language": "ase",
             "entries": dict(sorted(entries.items()))}
 

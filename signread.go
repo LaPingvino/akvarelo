@@ -42,6 +42,15 @@ type signReadOptions struct {
 	ValleyRatio float64 // split runs at valleys below this × lower peak (default 0.55)
 	ValleyMin   float64 // minimum sub-segment from a valley split, seconds (default 0.6)
 	Lexicon     string  // optional dictionary JSON (asl_lex phonology) for gloss candidates
+	// Concept-keyed borrowed fallback candidates: Concepts is
+	// signscore data/concepts.json, TargetLang the language being
+	// read (engine code/alias), DonorLexicon the donor language's
+	// render lexicon (poses scored, language declared in-file).
+	// Borrowed candidates append below native ones when native
+	// evidence is weak or a donor form matches at least as well.
+	Concepts     string
+	TargetLang   string
+	DonorLexicon string
 }
 
 func defaultSignReadOptions() signReadOptions {
@@ -581,6 +590,12 @@ func runSignRead(args []string) error {
 			opt.ValleyRatio = v
 		case strings.HasPrefix(a, "--lexicon="):
 			opt.Lexicon = strings.TrimPrefix(a, "--lexicon=")
+		case strings.HasPrefix(a, "--concepts="):
+			opt.Concepts = strings.TrimPrefix(a, "--concepts=")
+		case strings.HasPrefix(a, "--target-lang="):
+			opt.TargetLang = strings.TrimPrefix(a, "--target-lang=")
+		case strings.HasPrefix(a, "--donor-lexicon="):
+			opt.DonorLexicon = strings.TrimPrefix(a, "--donor-lexicon=")
 		case strings.HasPrefix(a, "--valley-min="):
 			v, err := strconv.ParseFloat(strings.TrimPrefix(a, "--valley-min="), 64)
 			if err != nil {
@@ -594,13 +609,27 @@ func runSignRead(args []string) error {
 		}
 	}
 	if len(positional) != 2 {
-		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6] [--lexicon=path]")
+		return fmt.Errorf("usage: akvarelo signread <video> <outdir> [--fps=10] [--threshold=0] [--merge-gap=0.3] [--min-dur=0.4] [--valley-ratio=0.55] [--valley-min=0.6] [--lexicon=path] [--concepts=path --target-lang=dse --donor-lexicon=path]")
 	}
 	video, outdir := positional[0], positional[1]
 	var candLex map[string]srLexEntry
 	if opt.Lexicon != "" {
 		var err error
 		candLex, err = srLoadCandidateLexicon(opt.Lexicon)
+		if err != nil {
+			return err
+		}
+	}
+	var fallbackSpecs []srFallbackSpec
+	if opt.Concepts != "" || opt.TargetLang != "" || opt.DonorLexicon != "" {
+		if opt.Concepts == "" || opt.TargetLang == "" || opt.DonorLexicon == "" {
+			return fmt.Errorf("signread: borrowed fallback candidates need all of --concepts=path --target-lang=<code> --donor-lexicon=path")
+		}
+		donorLang, donorLex, err := srLoadCandidateLexiconFile(opt.DonorLexicon)
+		if err != nil {
+			return err
+		}
+		fallbackSpecs, err = srLoadConceptFallbacks(opt.Concepts, opt.TargetLang, donorLang, donorLex)
 		if err != nil {
 			return err
 		}
@@ -659,6 +688,13 @@ func runSignRead(args []string) error {
 		},
 		VerifyWith: "Feed manifest.json + contact-sheet.jpg to the verifying LLM or human — not the raw video. Work the unknowns list, not the video: fill each segment's draft fields from the stills/crops, mark each unknown resolved as you settle it, leave blank what the stills do not show. Unknowns are never silently filled; the unknowns_summary counts what remains. A signer validates before any gloss ships.",
 	}
+	if len(fallbackSpecs) > 0 {
+		manifest.Params["concepts"] = filepath.Base(opt.Concepts)
+		manifest.Params["target_lang"] = canonicalSignLanguage(opt.TargetLang)
+		manifest.Params["donor_lexicon"] = filepath.Base(opt.DonorLexicon)
+		manifest.Params["fallback_native_threshold"] = srFallbackNativeThreshold
+		manifest.Params["fallback_specs"] = len(fallbackSpecs)
+	}
 	var stillPaths, labels []string
 	for i, sp := range spans {
 		stillIdx := srPickStill(sharp, sp.A, sp.B)
@@ -688,18 +724,38 @@ func runSignRead(args []string) error {
 			Draft:    srDraft{Status: "unverified"},
 			Unknowns: srSegmentUnknowns(end - start),
 		}
-		if candLex != nil {
+		if candLex != nil || len(fallbackSpecs) > 0 {
 			feats := srSegmentFeatures(frames, sw, sh, sp.A, sp.B, smoothed, opt.SampleFPS, cx, cy)
 			seg.Features = &feats
-			seg.Candidates = srScoreCandidates(feats, candLex, 10)
+			var native []srCandidate
+			if candLex != nil {
+				native = srScoreCandidates(feats, candLex, 10)
+			}
+			seg.Candidates = srAppendFallbackCandidates(feats, native, fallbackSpecs, canonicalSignLanguage(opt.TargetLang), 10)
 			// Candidates narrow the gloss unknown; they do not resolve it.
-			var glosses []string
+			// Native and borrowed candidates are named distinctly:
+			// a borrowed form is a donor sign standing in for a
+			// documented gap, never a native entry.
+			var glosses, borrowed []string
 			for _, c := range seg.Candidates {
-				glosses = append(glosses, c.Gloss)
+				if c.Fallback {
+					borrowed = append(borrowed, fmt.Sprintf("%s (%s donor form for concept %s)",
+						c.Token, fallbackDonorAcronym(c.DonorLanguage), c.Concept))
+				} else {
+					glosses = append(glosses, c.Gloss)
+				}
 			}
 			for j := range seg.Unknowns {
 				if seg.Unknowns[j].Field == "gloss" {
-					seg.Unknowns[j].Detail += "; lexicon candidates (unvalidated, mechanical match on location/movement/repetition/frequency): " + strings.Join(glosses, ", ")
+					if len(glosses) > 0 {
+						seg.Unknowns[j].Detail += "; lexicon candidates (unvalidated, mechanical match on location/movement/repetition/frequency): " + strings.Join(glosses, ", ")
+					}
+					if len(borrowed) > 0 {
+						seg.Unknowns[j].Detail += "; borrowed whole-sign fallback candidates below the native ones (not documented " +
+							fallbackDonorAcronym(canonicalSignLanguage(opt.TargetLang)) +
+							", donor forms for concept gaps, appended below native candidates; the ^fb: token is the explicit opt-in): " +
+							strings.Join(borrowed, ", ")
+					}
 				}
 			}
 		}

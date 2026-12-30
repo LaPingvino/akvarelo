@@ -69,8 +69,12 @@ const CONFIG = {
     gaps: (ctx) => [
       ctx.documented + " documented entries, " + ctx.validated +
         " signer-validated — every documented entry renders schematically; none is a validated form",
-      "Fingerspelling #L (page not public) and #R (gloss does not exist) are not documented — L/R render only as borrowed French-tradition/ASL fallbacks, with a warning, until NGT evidence confirms",
-      "VANDAAG and NACHT have no public production page yet; self-introduction pattern unattested",
+      "Fingerspelling #L (page not public) and #R (gloss does not exist) are not documented — L/R render only as borrowed French-tradition/ASL fallback letters, with a warning, until NGT evidence confirms",
+      (ctx.fallbackSigns && ctx.fallbackSigns.length
+        ? ctx.fallbackSigns.join("/") +
+          " are documented gaps (no public production form yet) — they render only as borrowed ASL whole-sign fallbacks when written with the explicit marker (VANDAAG^fb:ase, NACHT^fb:ase, GAAN^fb:ase, WERKEN^fb:ase), with a warning; not documented NGT, and documenting any of them removes its fallback"
+        : "VANDAAG/NACHT/GAAN/WERKEN are documented gaps — borrowed ASL whole-sign fallbacks via ^fb:ase, not documented NGT"),
+      "Self-introduction pattern unattested",
       "Variant/citation forms are open for most entries — the signer shows one documented candidate, the dictionary keeps all of them",
       "Palm orientation is not encoded — #H/#N/#U differ by orientation the rig only partly shows",
     ],
@@ -101,6 +105,7 @@ const CONFIG = {
 };
 
 let engines = [], engine = null, renderLexText = "", renderLex = null, lookupLex = null, selectedGloss = null;
+let concepts = null; // signscore data/concepts.json, shipped as concepts.json
 let evalResult = null, elapsed = 0, playing = false, lastFrame = 0;
 
 async function fetchText(url) {
@@ -208,6 +213,11 @@ function badge(text, cls) {
 
 function entryBadges(e) {
   const out = [];
+  if (e.fallback && e.fallback_donor) {
+    out.push(badge("borrowed fallback — not documented", "warn"));
+  } else if (e.fallback) {
+    out.push(badge("borrowed fallback letter — not documented", "warn"));
+  }
   if (e.placeholder) out.push(badge("placeholder form", "warn"));
   out.push(e.validated ? badge("signer-validated", "ok") : badge("not validated", "warn"));
   if (e.confidence) out.push(badge("confidence: " + e.confidence, "info"));
@@ -230,8 +240,43 @@ function renderEntryFor(gloss) {
 // Dictionary glosses are already token-shaped (#H, 10, GAAN-NAAR);
 // pointing entries get a locus so the point has somewhere to go.
 function tokenFor(gloss) {
+  // A borrowed whole sign loads with its explicit opt-in marker:
+  // VANDAAG alone errors (the gap stays visible), VANDAAG^fb:ase
+  // renders the donor form with a warning.
+  const render = renderLex && renderLex.entries && renderLex.entries[gloss];
+  if (render && render.fallback && render.fallback_donor) {
+    return gloss + "^fb:" + render.fallback_donor;
+  }
   if (gloss === engine.pointing_gloss) return gloss + "(2)";
   return gloss;
+}
+
+// fallbackSignEntries: borrowed whole signs in the render lexicon
+// that are NOT in the documented dictionary (concept-keyed gaps).
+// Distinct from fallback LETTERS (#L/#R: fallback, no donor).
+function fallbackSignEntries() {
+  if (!renderLex || !renderLex.entries) return [];
+  const documented = (lookupLex && lookupLex.entries) || {};
+  return Object.keys(renderLex.entries)
+    .filter((k) => renderLex.entries[k].fallback &&
+      renderLex.entries[k].fallback_donor && !documented[k])
+    .sort();
+}
+
+function fallbackLetterEntries() {
+  if (!renderLex || !renderLex.entries) return [];
+  const documented = (lookupLex && lookupLex.entries) || {};
+  return Object.keys(renderLex.entries)
+    .filter((k) => renderLex.entries[k].fallback &&
+      !renderLex.entries[k].fallback_donor && !documented[k])
+    .sort();
+}
+
+// conceptFor: the concepts.json record behind a fallback entry,
+// for its gap/donor evidence and provenance in the detail view.
+function conceptFor(entry) {
+  if (!concepts || !entry.fallback_concept) return null;
+  return (concepts.concepts || []).find((c) => c.id === entry.fallback_concept) || null;
 }
 
 function showInSigner(gloss) {
@@ -248,7 +293,10 @@ function showInSigner(gloss) {
 
 function entrySearchText(gloss, e) {
   const parts = [gloss, e.note || "", e.source || "", e.provenance || "",
-    e.full_form || "", (e.variants || []).join(" ")];
+    e.full_form || "", (e.variants || []).join(" "),
+    e.fallback_concept || "", e.fallback_gloss || "",
+    e.fallback_donor || "", e.fallback_note || "",
+    e.fallback && e.fallback_donor ? "fallback borrowed" : ""];
   for (const c of e.candidates || []) parts.push(c.form || "", c.source || "");
   return parts.join("\n").toUpperCase();
 }
@@ -268,16 +316,20 @@ function renderDict() {
     return;
   }
   const renderable = keys.filter((k) => renderEntryFor(k)).length;
-  const fallbackRender = renderLex && renderLex.entries
-    ? Object.keys(renderLex.entries).filter((k) =>
-        renderLex.entries[k].fallback && !entries[k]).sort() : [];
+  const fallbackSigns = fallbackSignEntries();
+  const fallbackLetters = fallbackLetterEntries();
   $("dictstatus").textContent = keys.length + " documented entries · " +
     keys.filter((k) => entries[k].validated).length + " signer-validated · " +
     keys.filter((k) => entries[k].placeholder).length + " placeholder forms · " +
     renderable + " renderable in the signer" +
-    (fallbackRender.length
-      ? " · " + fallbackRender.length + " borrowed fallback letters (" +
-        fallbackRender.join("/") + ", not documented, not in this dictionary)"
+    (fallbackSigns.length
+      ? " · " + fallbackSigns.length + " borrowed fallback signs (" +
+        fallbackSigns.join("/") + ", donor forms for documented gaps, " +
+        "not documented, not in this dictionary; write GLOSS^fb:<donor>)"
+      : "") +
+    (fallbackLetters.length
+      ? " · " + fallbackLetters.length + " borrowed fallback letters (" +
+        fallbackLetters.join("/") + ", not documented, not in this dictionary)"
       : "");
   const imported = keys.filter((k) => entries[k].asl_lex).length;
   if (imported) {
@@ -287,19 +339,30 @@ function renderDict() {
   const q = $("dictsearch").value.trim().toUpperCase();
   let shown = 0, matched = 0;
   const CAP = 200; // keep the list usable at database scale (ASL: 2,730)
-  for (const k of keys) {
-    if (q && !entrySearchText(k, entries[k]).includes(q)) continue;
+  // Documented entries plus borrowed fallback signs (labelled, so a
+  // gap is findable without pretending it is documented). ASL has
+  // no fallback signs, so its list path is unchanged.
+  const items = keys.map((k) => ({ gloss: k, entry: entries[k], fallback: false }));
+  for (const k of fallbackSigns) {
+    items.push({ gloss: k, entry: renderLex.entries[k], fallback: true });
+  }
+  items.sort((a, b) => (a.gloss < b.gloss ? -1 : a.gloss > b.gloss ? 1 : 0));
+  for (const item of items) {
+    const k = item.gloss;
+    if (q && !entrySearchText(k, item.entry).includes(q)) continue;
     matched++;
     if (shown >= CAP) continue;
     shown++;
     const b = document.createElement("button");
-    b.textContent = k;
+    b.textContent = item.fallback ? k + " (fallback)" : k;
     b.dataset.gloss = k;
     b.setAttribute("aria-pressed", "false");
-    b.setAttribute("aria-label", k + (entries[k].validated
-      ? ", signer-validated" : ", not validated") +
-      (renderEntryFor(k) ? ", renderable in signer" : ", dictionary only"));
-    b.onclick = () => showEntry(k, entries[k]);
+    b.setAttribute("aria-label", k + (item.fallback
+      ? ", borrowed fallback sign, not documented; write " + tokenFor(k)
+      : (item.entry.validated
+        ? ", signer-validated" : ", not validated") +
+        (renderEntryFor(k) ? ", renderable in signer" : ", dictionary only")));
+    b.onclick = () => showEntry(k, item.entry, item.fallback);
     list.appendChild(b);
   }
   if (matched > shown) {
@@ -327,7 +390,7 @@ function detailField(dl, label, value) {
   dl.append(dt, dd);
 }
 
-function showEntry(gloss, e) {
+function showEntry(gloss, e, isFallbackSign) {
   selectedGloss = gloss;
   for (const b of $("dictlist").querySelectorAll("button")) {
     const on = b.dataset.gloss === gloss;
@@ -337,7 +400,7 @@ function showEntry(gloss, e) {
   const box = $("dictdetail");
   box.innerHTML = "";
   const h = document.createElement("h3");
-  h.textContent = gloss;
+  h.textContent = isFallbackSign ? gloss + " (fallback)" : gloss;
   box.appendChild(h);
   const badges = document.createElement("p");
   badges.className = "badges";
@@ -352,12 +415,36 @@ function showEntry(gloss, e) {
   box.appendChild(showBtn);
 
   const dl = document.createElement("dl");
+  if (isFallbackSign) {
+    detailField(dl, "Status", "borrowed whole-sign fallback — not documented " +
+      engine.acronym + "; renders only written " + tokenFor(gloss) +
+      ", with a warning. Documenting " + gloss + " removes this fallback.");
+    detailField(dl, "Concept", e.fallback_concept);
+    detailField(dl, "Donor", (e.fallback_donor || "") + " " +
+      (e.fallback_gloss || ""));
+    detailField(dl, "Fallback note", e.fallback_note);
+    const concept = conceptFor(e);
+    if (concept) {
+      const forms = concept.forms || {};
+      for (const form of forms[engine.code] || []) {
+        if (form.gloss === gloss && form.evidence) {
+          detailField(dl, "Gap evidence", form.evidence);
+        }
+      }
+      for (const form of forms[e.fallback_donor] || []) {
+        if (form.gloss === e.fallback_gloss && form.evidence) {
+          detailField(dl, "Donor evidence", form.evidence);
+        }
+      }
+      detailField(dl, "Concept provenance", concept.provenance);
+    }
+  }
   detailField(dl, "Render in signer", render
     ? "schematic display form available (" + (render.poses || []).length +
       " keyframes, placeholder: " + !!render.placeholder +
       ", validated: " + !!render.validated + ")"
     : "none — dictionary-only entry; the signer will refuse this gloss rather than invent a form");
-  if (render) {
+  if (render && !isFallbackSign) {
     detailField(dl, "Signer display form (full_form)", render.full_form);
     detailField(dl, "Signer derivation note", render.note);
     detailField(dl, "Signer variants", render.variants);
@@ -378,7 +465,9 @@ function showEntry(gloss, e) {
   // Anything else the entry carries, shown rather than dropped.
   const known = new Set(["note", "handshape", "full_form", "form", "variants",
     "confidence", "placeholder", "validated", "signer", "provenance",
-    "source", "poses", "candidates"]);
+    "source", "poses", "candidates", "duration", "fallback",
+    "fallback_donor", "fallback_concept", "fallback_gloss",
+    "fallback_note"]);
   for (const k of Object.keys(e).sort()) {
     if (!known.has(k)) {
       detailField(dl, k, typeof e[k] === "object" ? JSON.stringify(e[k]) : e[k]);
@@ -448,7 +537,9 @@ function renderGaps() {
         ", not documented)" : " codified") + "</span>" +
     "<span><b>" + (engine.fingerspelling_hands || "?") + "</b><br>fingerspelling hand(s)</span>";
   const gaps = typeof cfg.gaps === "function"
-    ? cfg.gaps({ documented, validated, imported, engine }) : cfg.gaps;
+    ? cfg.gaps({ documented, validated, imported, engine,
+                 fallbackSigns: fallbackSignEntries(),
+                 fallbackLetters: fallbackLetterEntries() }) : cfg.gaps;
   $("gaplist").innerHTML = gaps.map((g) => "<li>" + esc(g) + "</li>").join("") +
     "<li>Scope semantics for every engine are <em>schematic-unvalidated</em> until a signer or grammar source codifies them</li>";
 }
@@ -495,6 +586,8 @@ async function boot() {
   const result = await WebAssembly.instantiateStreaming(fetch("sign.wasm"), go.importObject);
   go.run(result.instance);
   engines = JSON.parse(window.signEngines()).engines.filter((e) => e.code !== "und" && e.code !== "demo");
+  try { concepts = JSON.parse(await fetchText("concepts.json")); }
+  catch (e) { concepts = null; } // older site build: fallback detail degrades, signs still render
   const sel = $("engine");
   for (const e of engines) {
     const o = document.createElement("option");
@@ -527,6 +620,10 @@ async function boot() {
     $("dictsearch").value = hashGloss;
     renderDict();
     showEntry(hashGloss, lookupLex.entries[hashGloss]);
+  } else if (hashGloss && fallbackSignEntries().includes(hashGloss)) {
+    $("dictsearch").value = hashGloss;
+    renderDict();
+    showEntry(hashGloss, renderLex.entries[hashGloss], true);
   }
 }
 

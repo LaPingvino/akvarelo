@@ -325,6 +325,39 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     pinch tips coincide. A/S/T survive at sheet size (side hug /
     tapered across / centre wedge).
 
+19. Concept-keyed whole-sign fallback (`sign_fallback_test.go`):
+    signscore `data/concepts.json` is the concept spine -- per
+    concept, documented forms and documented gaps per engine code
+    (`ase`/`dse`/`lpsl`). Where a language has a gap and another
+    has a documented form, `tools/gen-fallback-lexicon.py` injects
+    a borrowed entry into the target render lexicon (donor
+    poses/handshape/duration copied; `fallback`/`placeholder:true`,
+    `validated:false`, `fallback_donor`/`fallback_concept`/
+    `fallback_gloss`/`fallback_note` naming the borrowing, donor
+    credit travelling with the form -- ASL donors keep their
+    ASL-LEX 2.0 CC BY-NC credit). Current gaps: NGT
+    VANDAAG/NACHT/GAAN/WERKEN borrowing ASL TODAY/NIGHT/GO/WORK.
+    The borrowing is explicit in the writing or it does not happen:
+    bare `VANDAAG` errors naming the required marker,
+    `VANDAAG^fb:ase` renders with a "borrowed whole-sign fallback
+    -- ASL TODAY for concept today, not documented NGT" warning and
+    a fallback hint pill (caption gloss stays VANDAAG), a wrong
+    donor errors, `^fb:` on a documented entry errors (documented
+    signs are never silently replaced), aliases canonicalise
+    (`^fb:asl` = `^fb:ase`), self/unknown/duplicate donors are
+    parse errors. This is distinct from borrowed fallback LETTERS
+    (#L/#R: `fallback` with no donor fields, no marker, letter
+    warning unchanged). Fallback entries never enter a dictionary
+    and never count as documented (NGT stays 72); the generator
+    asserts a gap gloss is absent from the target dictionary and
+    removes stale fallback entries, so documenting a sign removes
+    its fallback. Run order: per-language generators first (they
+    preserve fallback entries verbatim), then
+    `gen-fallback-lexicon.py`; all four `--check` modes must pass.
+    The playground ships `concepts.json`, lists fallback signs in
+    the dictionary labelled `(fallback)` with concept/donor/gap
+    evidence, and "Show in signer" loads the `^fb:` token.
+
 Known rig gaps before lexicon work: orientation is finger direction
 only (no true palm facing — and it interacts with handshape: a spec
 says nothing about palm facing, so the same spec at a different palm
@@ -389,6 +422,25 @@ motion energy). With verifier-observed handshape + minor location
 supplied as constraints, the true gloss ranks #1 in 5/5 sampled
 signs (HELLO, DEAF-1, YES, NAME, GOOD) — the candidate matcher is
 built for that verifier/pose stage, not as recognition.
+
+Borrowed fallback candidates: with
+`--concepts=<signscore>/data/concepts.json --target-lang=dse
+--donor-lexicon=examples/sign-lexicon-asl.json`, each segment may
+also carry concept-keyed borrowed candidates -- donor forms for
+the target language's documented gaps, scored from the donor
+entry's poses, glossed with the TARGET gap gloss and token
+(`VANDAAG^fb:ase`), marked `fallback` with `concept` and
+`donor_language`. They are appended BELOW the native candidates
+and only when native evidence is weak (best native score < 3.0,
+`srFallbackNativeThreshold`, or no native lexicon) or the best
+borrowed form explains the segment at least as well as the best
+native entry -- feature-level measurement showed some native entry
+always clears 3.0, so the threshold alone would never surface an
+actually-borrowed sign. A borrowed candidate never displaces a
+native top-k whatever its score, so native recall is unchanged. The gloss unknown
+names native and borrowed candidates distinctly. The native
+scorer skips whole-sign fallback entries in a render lexicon, so
+a borrowed form is never offered as a native candidate.
 
 ## Why akvarelo
 

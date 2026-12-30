@@ -26,7 +26,34 @@ type srCandidate struct {
 	Score     float64 `json:"score"`
 	Why       string  `json:"why"`
 	Validated bool    `json:"validated"` // always false: candidates, not recognition
+	// Token is the written token that would encode this candidate:
+	// the gloss itself for a native candidate, GLOSS^fb:<donor> for
+	// a borrowed whole-sign fallback (the explicit opt-in).
+	Token string `json:"token,omitempty"`
+	// Borrowed whole-sign fallback candidates (concept-keyed, from
+	// signscore data/concepts.json): Fallback marks them, Concept
+	// is the shared concept id, DonorLanguage the donor engine
+	// code. Gloss stays the TARGET gap gloss (VANDAAG), never the
+	// donor gloss -- the candidate is "the signer may have borrowed
+	// the donor form for this concept", not a native sign.
+	Fallback      bool   `json:"fallback,omitempty"`
+	Concept       string `json:"concept,omitempty"`
+	DonorLanguage string `json:"donor_language,omitempty"`
 }
+
+// srFallbackNativeThreshold is the native-strength bar for borrowed
+// candidates: fallback candidates are appended (below every native
+// candidate) when the best native score is below this, when there
+// is no native lexicon, or when the best borrowed form explains the
+// segment at least as well as the best native entry. The last rule
+// matters: feature-level measurement over the documented NGT set
+// showed some native entry always scores above 3.0 (pose scoring
+// tops out near 6), so a threshold alone would never surface an
+// actually-borrowed sign -- the donor form matching better than
+// every native entry is exactly the borrowed-sign signal. Borrowed
+// candidates never displace native top-k, whatever their score, so
+// native recall is unchanged by construction.
+const srFallbackNativeThreshold = 3.0
 
 type srFeatures struct {
 	Duration     float64 `json:"duration"`
@@ -122,7 +149,15 @@ type srLexEntry struct {
 	// glosses for languages whose dictionary is prose descriptions
 	// (luka pona, NGT) via their generated render lexicon.
 	Duration float64 `json:"duration"`
-	Poses    []struct {
+	// Whole-sign fallback marking (render lexica): such an entry is
+	// a borrowed donor form, not a native candidate -- the native
+	// scorer skips it and the concept path re-adds it, marked and
+	// below native candidates.
+	Fallback        bool   `json:"fallback,omitempty"`
+	FallbackDonor   string `json:"fallback_donor,omitempty"`
+	FallbackConcept string `json:"fallback_concept,omitempty"`
+	FallbackGloss   string `json:"fallback_gloss,omitempty"`
+	Poses           []struct {
 		LeftHand  [2]float64 `json:"left_hand"`
 		RightHand [2]float64 `json:"right_hand"`
 	} `json:"poses"`
@@ -184,15 +219,25 @@ func srDerivePoseFeatures(e srLexEntry) *srPoseFeatures {
 }
 
 func srLoadCandidateLexicon(path string) (map[string]srLexEntry, error) {
+	_, out, err := srLoadCandidateLexiconFile(path)
+	return out, err
+}
+
+// srLoadCandidateLexiconFile also returns the lexicon's declared
+// language (canonical engine code, "" if undeclared) -- the donor
+// lexicon for fallback candidates must name its language, so a
+// donor form is never attributed to the wrong language.
+func srLoadCandidateLexiconFile(path string) (string, map[string]srLexEntry, error) {
 	b, err := os.ReadFile(path)
 	if err != nil {
-		return nil, fmt.Errorf("signread: --lexicon: %w", err)
+		return "", nil, fmt.Errorf("signread: --lexicon: %w", err)
 	}
 	var dict struct {
-		Entries map[string]srLexEntry `json:"entries"`
+		Language string                `json:"language"`
+		Entries  map[string]srLexEntry `json:"entries"`
 	}
 	if err := json.Unmarshal(b, &dict); err != nil {
-		return nil, fmt.Errorf("signread: --lexicon %s: %w", path, err)
+		return "", nil, fmt.Errorf("signread: --lexicon %s: %w", path, err)
 	}
 	out := map[string]srLexEntry{}
 	for gloss, e := range dict.Entries {
@@ -202,9 +247,9 @@ func srLoadCandidateLexicon(path string) (map[string]srLexEntry, error) {
 		}
 	}
 	if len(out) == 0 {
-		return nil, fmt.Errorf("signread: --lexicon %s: no entries with asl_lex phonology or render poses", path)
+		return "", nil, fmt.Errorf("signread: --lexicon %s: no entries with asl_lex phonology or render poses", path)
 	}
-	return out, nil
+	return canonicalSignLanguage(dict.Language), out, nil
 }
 
 // srScoreCandidates ranks dictionary entries against measured
@@ -216,6 +261,9 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 	repeated := f.EnergyPeaks >= 3
 	var out []srCandidate
 	for gloss, e := range lex {
+		if e.Fallback && e.FallbackDonor != "" {
+			continue // borrowed form, not a native candidate
+		}
 		if e.ASLLex == nil && e.poseFeat != nil {
 			out = append(out, srScorePoseCandidate(gloss, f, e.poseFeat, moving, repeated))
 			continue
@@ -268,7 +316,7 @@ func srScoreCandidates(f srFeatures, lex map[string]srLexEntry, k int) []srCandi
 			score += math.Min(1, math.Max(0, (e.ASLLex.Frequency-3)/4))
 		}
 		out = append(out, srCandidate{Gloss: gloss, Score: round3(score),
-			Why: strings.Join(why, "; "), Validated: false})
+			Why: strings.Join(why, "; "), Validated: false, Token: gloss})
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Score != out[j].Score {
@@ -331,5 +379,150 @@ func srScorePoseCandidate(gloss string, f srFeatures, pf *srPoseFeatures, moving
 		why = append(why, "two-handed form")
 	}
 	return srCandidate{Gloss: gloss, Score: round3(score),
-		Why: strings.Join(why, "; "), Validated: false}
+		Why: strings.Join(why, "; "), Validated: false, Token: gloss}
+}
+
+// --- concept-keyed borrowed fallback candidates ---
+
+// srConceptFile is signscore data/concepts.json: the concept spine
+// mapping a shared concept to documented forms and documented gaps
+// per engine code (ase/dse/lpsl).
+type srConceptFile struct {
+	Version  int         `json:"version"`
+	Concepts []srConcept `json:"concepts"`
+}
+
+type srConcept struct {
+	ID         string                     `json:"id"`
+	Label      string                     `json:"label"`
+	Forms      map[string][]srConceptForm `json:"forms"`
+	Provenance json.RawMessage            `json:"provenance,omitempty"`
+}
+
+type srConceptForm struct {
+	Gloss    string          `json:"gloss"`
+	Status   string          `json:"status"` // documented | gap
+	Evidence json.RawMessage `json:"evidence,omitempty"`
+}
+
+// srFallbackSpec is one borrowable gap: the target gloss has no
+// documented form, the donor gloss does, and the donor render entry
+// supplies the poses the candidate is scored from.
+type srFallbackSpec struct {
+	Concept     string
+	TargetGloss string
+	DonorCode   string
+	DonorGloss  string
+	DonorEntry  srLexEntry
+}
+
+// srLoadConceptFallbacks reads concepts.json and resolves every gap
+// in targetLang that the donor lexicon can fill. donorLang is the
+// donor lexicon's declared language; only documented donor forms in
+// that language with render poses qualify (scoring is from donor
+// poses, so a phonology-only donor entry cannot be borrowed here).
+func srLoadConceptFallbacks(conceptsPath, targetLang, donorLang string, donorLex map[string]srLexEntry) ([]srFallbackSpec, error) {
+	target := canonicalSignLanguage(targetLang)
+	if _, err := signEngineFor(target); err != nil || target == "und" || target == "demo" {
+		return nil, fmt.Errorf("signread: --target-lang %q: want a codified engine code or alias (e.g. dse/ngt)", targetLang)
+	}
+	if donorLang == "" || donorLang == "und" {
+		return nil, fmt.Errorf("signread: --donor-lexicon must declare its language (top-level \"language\" field); refusing to guess the donor")
+	}
+	if donorLang == target {
+		return nil, fmt.Errorf("signread: donor lexicon language %s is the target language; a fallback donor must be another language", donorLang)
+	}
+	b, err := os.ReadFile(conceptsPath)
+	if err != nil {
+		return nil, fmt.Errorf("signread: --concepts: %w", err)
+	}
+	var file srConceptFile
+	if err := json.Unmarshal(b, &file); err != nil {
+		return nil, fmt.Errorf("signread: --concepts %s: %w", conceptsPath, err)
+	}
+	if file.Version != 1 {
+		return nil, fmt.Errorf("signread: --concepts %s: version %d, want 1", conceptsPath, file.Version)
+	}
+	var specs []srFallbackSpec
+	for _, concept := range file.Concepts {
+		var gaps, donors []srConceptForm
+		for code, forms := range concept.Forms {
+			for _, form := range forms {
+				switch {
+				case code == target && form.Status == "gap":
+					gaps = append(gaps, form)
+				case code == donorLang && form.Status == "documented":
+					donors = append(donors, form)
+				}
+			}
+		}
+		for _, gap := range gaps {
+			for _, donor := range donors {
+				entry, ok := donorLex[donor.Gloss]
+				if !ok || entry.poseFeat == nil ||
+					(entry.Fallback && entry.FallbackDonor != "") {
+					continue
+				}
+				specs = append(specs, srFallbackSpec{
+					Concept: concept.ID, TargetGloss: gap.Gloss,
+					DonorCode: donorLang, DonorGloss: donor.Gloss,
+					DonorEntry: entry,
+				})
+				break // one donor form per gap, deterministic
+			}
+		}
+	}
+	sort.Slice(specs, func(i, j int) bool {
+		if specs[i].TargetGloss != specs[j].TargetGloss {
+			return specs[i].TargetGloss < specs[j].TargetGloss
+		}
+		return specs[i].Concept < specs[j].Concept
+	})
+	return specs, nil
+}
+
+// srAppendFallbackCandidates appends borrowed candidates BELOW the
+// native list when native evidence is weak (best native score below
+// srFallbackNativeThreshold, or no native candidates) or when the
+// best borrowed form scores at least the best native entry. A
+// borrowed candidate never displaces a native one, whatever its
+// score. Fallback candidates are scored from the donor entry's
+// poses and carry the target gap gloss + ^fb: token.
+func srAppendFallbackCandidates(f srFeatures, native []srCandidate, specs []srFallbackSpec, targetLang string, k int) []srCandidate {
+	if len(specs) == 0 {
+		return native
+	}
+	moving := f.Travel > 0.25 || f.MeanEnergy > 0.004
+	repeated := f.EnergyPeaks >= 3
+	targetName := fallbackDonorAcronym(targetLang)
+	var borrowed []srCandidate
+	for _, spec := range specs {
+		c := srScorePoseCandidate(spec.TargetGloss, f, spec.DonorEntry.poseFeat, moving, repeated)
+		c.Fallback = true
+		c.Concept = spec.Concept
+		c.DonorLanguage = spec.DonorCode
+		c.Token = spec.TargetGloss + "^fb:" + spec.DonorCode
+		why := fmt.Sprintf("borrowed whole-sign fallback: %s %s for concept %s, not documented %s; write %s to opt in",
+			fallbackDonorAcronym(spec.DonorCode), spec.DonorGloss,
+			spec.Concept, targetName, c.Token)
+		if c.Why != "" {
+			c.Why += "; "
+		}
+		c.Why += why
+		borrowed = append(borrowed, c)
+	}
+	sort.Slice(borrowed, func(i, j int) bool {
+		if borrowed[i].Score != borrowed[j].Score {
+			return borrowed[i].Score > borrowed[j].Score
+		}
+		return borrowed[i].Gloss < borrowed[j].Gloss
+	})
+	if len(native) > 0 && native[0].Score >= srFallbackNativeThreshold &&
+		(len(borrowed) == 0 || borrowed[0].Score < native[0].Score) {
+		return native
+	}
+	if k > 0 && len(borrowed) > k {
+		borrowed = borrowed[:k]
+	}
+	return append(append([]srCandidate(nil), native...), borrowed...)
 }

@@ -2734,6 +2734,78 @@
         "ETEN-B:"
       ]
     },
+    "GAAN": {
+      "duration": 0.75,
+      "fallback": true,
+      "fallback_concept": "go",
+      "fallback_donor": "ase",
+      "fallback_gloss": "GO",
+      "fallback_note": "Borrowed whole-sign fallback for concept 'go' (go): ASL GO used for undocumented NGT GAAN only when written GAAN^fb:ase. Not documented NGT; documenting GAAN in NGT removes this fallback.",
+      "full_form": "FALLBACK GAAN^fb:ase: borrowed ASL GO form for concept 'go' (go). Donor full_form: ASL-LEX go: hs=1 ndhs=1 type=SymmetricalOrAlternating move=Curved loc=Neutral/Neutral>Neutral; schematic derivation, orientation not in source Not a documented NGT entry -- GAAN is a documented gap in the concept spine. Schematic placeholder, not signer-validated; documenting GAAN in NGT removes this fallback.",
+      "note": "Borrowed whole-sign fallback for concept 'go' (go): ASL GO used for undocumented NGT GAAN only when written GAAN^fb:ase. Not documented NGT; documenting GAAN in NGT removes this fallback. Gap evidence: learner log/GAAN-NAAR entry: production search for GAAN returned matches but no public exact GAAN, GAAN-A or GAAN-B lemma; plain go form undocumented. GAAN-NAAR (go-to) is documented and distinct, see go-to concept. Donor evidence: ASL entry GO in lexicon/asl.json; sense/gloss: go (Signbank GOix).",
+      "placeholder": true,
+      "poses": [
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "point",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "right_shape": "point"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            390
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "point",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            372
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "right_shape": "point"
+        }
+      ],
+      "source": "Borrowed fallback, not documented NGT: donor ASL GO from ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), CC BY-NC 4.0 adopted; videos © ASL-LEX.org link-only; entry go. Concept mapping: signscore data/concepts.json concept 'go' (provenance: mapping seeded from English senses in documented entries; gap concept: GAAN label evidenced, plain form undocumented; GAAN-NAAR must not be passed off as plain go.). Gap evidence: learner log/GAAN-NAAR entry: production search for GAAN returned matches but no public exact GAAN, GAAN-A or GAAN-B lemma; plain go form undocumented. GAAN-NAAR (go-to) is documented and distinct, see go-to concept.",
+      "validated": false,
+      "variants": []
+    },
     "GAAN-NAAR": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): GAAN-NAAR-A: 1 hand, handshape class B, location Shoulder, movement shape Straight, direction Forwards, relative orientation (movement) Finger tips, orientation change Ulnar flexion; senses gaan/vertrekken/naar (go/leave/to) [Global Signbank NGT, gloss 965.html, production page read 2026-12-21]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -4451,6 +4523,164 @@
         "NAAM-C:"
       ]
     },
+    "NACHT": {
+      "duration": 0.9,
+      "fallback": true,
+      "fallback_concept": "night",
+      "fallback_donor": "ase",
+      "fallback_gloss": "NIGHT",
+      "fallback_note": "Borrowed whole-sign fallback for concept 'night' (night): ASL NIGHT used for undocumented NGT NACHT only when written NACHT^fb:ase. Not documented NGT; documenting NACHT in NGT removes this fallback.",
+      "full_form": "FALLBACK NACHT^fb:ase: borrowed ASL NIGHT form for concept 'night' (night). Donor full_form: ASL-LEX night: hs=flat_b ndhs=flat_b type=AsymmetricalSameHandshape move=Straight loc=Hand/PalmBack; schematic derivation, orientation not in source Not a documented NGT entry -- NACHT is a documented gap in the concept spine. Schematic placeholder, not signer-validated; documenting NACHT in NGT removes this fallback.",
+      "note": "Borrowed whole-sign fallback for concept 'night' (night): ASL NIGHT used for undocumented NGT NACHT only when written NACHT^fb:ase. Not documented NGT; documenting NACHT in NGT removes this fallback. Gap evidence: learner log: NACHT page not reached on production in repeated runs; form undocumented. AVOND (evening, senses incl. donker/dark) is documented and distinct; donker-vs-NACHT boundary open in AVOND entry. Donor evidence: ASL entry NIGHT in lexicon/asl.json; sense/gloss: night.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.25,
+          "right_hand": [
+            395,
+            390
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            412,
+            412
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.45,
+          "right_hand": [
+            430,
+            435
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.55,
+          "right_hand": [
+            412,
+            412
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "contact": "touch",
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.65,
+          "right_hand": [
+            430,
+            435
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "out"
+          },
+          "right_shape": "flat"
+        }
+      ],
+      "source": "Borrowed fallback, not documented NGT: donor ASL NIGHT from ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), CC BY-NC 4.0 adopted; videos © ASL-LEX.org link-only; entry night. Concept mapping: signscore data/concepts.json concept 'night' (provenance: mapping seeded from English senses in documented entries; gap concept: NACHT label evidenced in learner log queue, form undocumented.). Gap evidence: learner log: NACHT page not reached on production in repeated runs; form undocumented. AVOND (evening, senses incl. donker/dark) is documented and distinct; donker-vs-NACHT boundary open in AVOND entry.",
+      "validated": false,
+      "variants": []
+    },
     "NEE": {
       "duration": 1.15,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): NEE-A (English NO-A): 1 hand, dominant class N (marked letter), nondominant '-', location Neutral space, movement Ipsilateral, repeated Yes, relative orientation (movement) Ulnar, strong-hand-letter Yes; senses niet/nee/ontkennen [Global Signbank NGT, gloss 1844.html, production page read 2026-12-27]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class N is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -4900,6 +5130,106 @@
         "PT-3",
         "F"
       ]
+    },
+    "VANDAAG": {
+      "duration": 0.9,
+      "fallback": true,
+      "fallback_concept": "today",
+      "fallback_donor": "ase",
+      "fallback_gloss": "TODAY",
+      "fallback_note": "Borrowed whole-sign fallback for concept 'today' (today): ASL TODAY used for undocumented NGT VANDAAG only when written VANDAAG^fb:ase. Not documented NGT; documenting VANDAAG in NGT removes this fallback.",
+      "full_form": "FALLBACK VANDAAG^fb:ase: borrowed ASL TODAY form for concept 'today' (today). Donor full_form: ASL-LEX today: hs=y ndhs=y type=SymmetricalOrAlternating move=Straight loc=Neutral/Neutral>Neutral; schematic derivation, orientation not in source Not a documented NGT entry -- VANDAAG is a documented gap in the concept spine. Schematic placeholder, not signer-validated; documenting VANDAAG in NGT removes this fallback.",
+      "note": "Borrowed whole-sign fallback for concept 'today' (today): ASL TODAY used for undocumented NGT VANDAAG only when written VANDAAG^fb:ase. Not documented NGT; documenting VANDAAG in NGT removes this fallback. Gap evidence: learner log/NGT page: VANDAAG lemma exists (production lemma search returns English TODAY / Dutch VANDAAG; only a dev-server page surfaced, not used as form evidence), no public production page reached; form undocumented. DAG (day) is documented and distinct. Donor evidence: ASL entry TODAY in lexicon/asl.json; sense/gloss: today.",
+      "placeholder": true,
+      "poses": [
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "left_shape": "bent",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "right_shape": "bent"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            390
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "left_shape": "bent",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            372
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "right_shape": "bent"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            372
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "left_shape": "bent",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            372
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "extended",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "right_shape": "bent"
+        }
+      ],
+      "source": "Borrowed fallback, not documented NGT: donor ASL TODAY from ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), CC BY-NC 4.0 adopted; videos © ASL-LEX.org link-only; entry today. Concept mapping: signscore data/concepts.json concept 'today' (provenance: mapping seeded from English senses in documented entries; gap concept: VANDAAG label evidenced, form undocumented; donor borrowing is an invitation to document it, never documentation.). Gap evidence: learner log/NGT page: VANDAAG lemma exists (production lemma search returns English TODAY / Dutch VANDAAG; only a dev-server page surfaced, not used as form evidence), no public production page reached; form undocumented. DAG (day) is documented and distinct.",
+      "validated": false,
+      "variants": []
     },
     "VINGERSPELLEN": {
       "duration": 1.15,
@@ -5520,6 +5850,164 @@
         "WEGGAAN-B"
       ]
     },
+    "WERKEN": {
+      "duration": 0.9,
+      "fallback": true,
+      "fallback_concept": "work",
+      "fallback_donor": "ase",
+      "fallback_gloss": "WORK",
+      "fallback_note": "Borrowed whole-sign fallback for concept 'work' (work): ASL WORK used for undocumented NGT WERKEN only when written WERKEN^fb:ase. Not documented NGT; documenting WERKEN in NGT removes this fallback.",
+      "full_form": "FALLBACK WERKEN^fb:ase: borrowed ASL WORK form for concept 'work' (work). Donor full_form: ASL-LEX work: hs=s ndhs=s type=AsymmetricalSameHandshape move=Straight loc=Hand/PalmBack; schematic derivation, orientation not in source Not a documented NGT entry -- WERKEN is a documented gap in the concept spine. Schematic placeholder, not signer-validated; documenting WERKEN in NGT removes this fallback.",
+      "note": "Borrowed whole-sign fallback for concept 'work' (work): ASL WORK used for undocumented NGT WERKEN only when written WERKEN^fb:ase. Not documented NGT; documenting WERKEN in NGT removes this fallback. Gap evidence: learner log: no separate public WERKEN lemma found in repeated runs (only compound MEEWERKEN naming WORK-A); WERKEN form undocumented. Donor evidence: ASL entry WORK in lexicon/asl.json; sense/gloss: work.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
+          "right_depth": 0.25,
+          "right_hand": [
+            395,
+            390
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
+          "right_depth": 0.35,
+          "right_hand": [
+            412,
+            412
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
+          "right_depth": 0.45,
+          "right_hand": [
+            430,
+            435
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        },
+        {
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
+          "right_depth": 0.55,
+          "right_hand": [
+            412,
+            412
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        },
+        {
+          "contact": "touch",
+          "left_depth": 0.25,
+          "left_hand": [
+            395,
+            400
+          ],
+          "left_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "left_shape": "fist",
+          "right_depth": 0.65,
+          "right_hand": [
+            430,
+            435
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "touching"
+          },
+          "right_shape": "fist"
+        }
+      ],
+      "source": "Borrowed fallback, not documented NGT: donor ASL WORK from ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), CC BY-NC 4.0 adopted; videos © ASL-LEX.org link-only; entry work. Concept mapping: signscore data/concepts.json concept 'work' (provenance: mapping seeded from English senses in documented entries; gap concept with a documented candidate: WERKEN label evidenced but undocumented, MAKEN documented with werken sense; the two must not be conflated.). Gap evidence: learner log: no separate public WERKEN lemma found in repeated runs (only compound MEEWERKEN naming WORK-A); WERKEN form undocumented.",
+      "validated": false,
+      "variants": []
+    },
     "WIE": {
       "duration": 1.15,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): WIE-C: 1 hand, handshape class A, chin, initial contact, forwards movement, repeated, palm orientation (form-identical to WAT-B) [Global Signbank NGT, gloss 1032, indexed 2026-12-18]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class A is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -5881,6 +6369,6 @@
     }
   },
   "language": "dse",
-  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (72) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns.",
+  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (72) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns. Borrowed whole-sign fallback entries (fallback_donor, written GLOSS^fb:<donor>, from tools/gen-fallback-lexicon.py over signscore data/concepts.json) may also be present; they are donor forms for documented NGT gaps, not documented NGT.",
   "version": 1
 }

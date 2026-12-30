@@ -29,6 +29,11 @@ placeholder:true, validated:false, never a claim of the real form:
   MOKU NI PAN PONA SINA SOWELI TOKI) are preserved verbatim from the
   committed render lexicon; regeneration derives the other 133.
 
+Whole-sign concept fallbacks (fallback_donor entries, injected by
+tools/gen-fallback-lexicon.py from signscore data/concepts.json)
+are preserved verbatim here; run that generator after this one to
+reconcile them. They are borrowed forms, never documented luka pona.
+
 Regenerate: python3 tools/gen-lukapona-render-lexicon.py [signscore-dir]
 Check:      python3 tools/gen-lukapona-render-lexicon.py --check [dir]
 """
@@ -289,12 +294,22 @@ def main():
         for gloss in PRESERVED:
             if gloss in current.get("entries", {}):
                 preserved[gloss] = current["entries"][gloss]
+        # Borrowed whole-sign fallbacks (gen-fallback-lexicon.py):
+        # preserved unless the gloss became documented.
+        for gloss, entry in current.get("entries", {}).items():
+            if entry.get("fallback") and entry.get("fallback_donor") \
+                    and gloss not in entries:
+                preserved[gloss] = entry
     render = {}
     for gloss in sorted(entries):
         if gloss in preserved:
             render[gloss] = preserved[gloss]
         else:
             render[gloss] = derive(gloss, entries[gloss])
+    for gloss, entry in preserved.items():
+        if gloss not in render:  # whole-sign fallback, not documented
+            render[gloss] = entry
+    render = dict(sorted(render.items()))
     doc = {
         "entries": render,
         "language": "lpsl",
@@ -305,7 +320,10 @@ def main():
                  "videos linked, never copied). Every entry placeholder:true, "
                  "validated:false; poses are schematic derivations, not "
                  "signer-validated forms. 10 hand-tuned showcase entries "
-                 "preserved verbatim."),
+                 "preserved verbatim. Borrowed whole-sign fallback "
+                 "entries (fallback_donor, ^fb:<donor> opt-in, from "
+                 "tools/gen-fallback-lexicon.py) may also be present; "
+                 "they are not documented luka pona."),
         "version": 1,
     }
     text = json.dumps(doc, indent=1, sort_keys=True, ensure_ascii=False) + "\n"

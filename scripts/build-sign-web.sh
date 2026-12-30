@@ -41,6 +41,15 @@ cp examples/sign-lexicon-asl.json "$out/lexicon-render/asl.json"
 # NGT render lexicon is generated from the signscore dictionary
 # (tools/gen-ngt-render-lexicon.py); every documented entry renders.
 cp examples/sign-lexicon-ngt.json "$out/lexicon-render/ngt.json"
+# Concept spine: documented forms vs gaps per language; the page
+# uses it for borrowed-fallback detail (gap/donor evidence). The
+# fallback render entries themselves are already in the render
+# lexica above (tools/gen-fallback-lexicon.py).
+if [ -f "$signscore/data/concepts.json" ]; then
+  cp "$signscore/data/concepts.json" "$out/concepts.json"
+else
+  echo "warning: $signscore/data/concepts.json missing; fallback detail will degrade" >&2
+fi
 # Lookup lexica: the signscore dictionaries, provenance and all.
 for f in "$signscore"/lexicon/*.json; do
   cp "$f" "$out/lexicon/signscore-$(basename "$f")"
