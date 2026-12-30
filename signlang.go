@@ -284,6 +284,22 @@ func builtinSignEngines() []signLanguageEngine {
 				"Gloss labels/mouthing Portuguese. Not LGP: same gloss language, different sign language and lexicon.",
 			},
 		}),
+		mk(signLanguageEngine{
+			Code: "swl", Aliases: []string{"sts"}, Acronym: "STS",
+			Name: "Swedish Sign Language", Endonym: "Svenskt teckenspråk",
+			GlossLanguage: "sv", Mouthing: []string{"sv"},
+			FingerspellingHands: 1, FingerspellingCharset: "ABCDEFGHIJKLMNOPQRSTUVWXYZÅÄÖ",
+			Sources: []string{
+				"Svenskt teckenspråkslexikon (Stockholm University) https://teckensprakslexikon.su.se/ -- 21,690 published signs checked 2026-12-30; browsable dictionary with form descriptions/transcription, no bulk download or API offered and no licence stated on the dictionary site itself: link/annotate only, ask before import",
+				"SL Data Compendium entry for the Swedish Sign Language Dictionary https://www.sign-lang.uni-hamburg.de/lr/compendium/lex/ssld.html -- lists CC BY-NC-SA 4.0 and public browsable access (secondary claim, not confirmed at source 2026-12-30)",
+				"Swedish manual alphabet (handalfabetet): one-handed, Swedish letters incl. Å Ä Ö; letter forms not codified in this pack yet",
+			},
+			Notes: []string{
+				"Engine shell only: the STS lexicon is deliberately empty until Stockholm University confirms licence + bulk/API access (ask drafted in signscore languages/sts.md, not sent). No STS forms are invented or scraped per-page at scale.",
+				"ID-gloss labels in Swedish; mouthing Swedish. Scope semantics schematic until signer-codified.",
+				"One-handed fingerspelling charset includes ÅÄÖ; manual-alphabet letter specs are an empty slot (STS letter handshapes differ from ASL: e.g. D/G/H/S correspond to ASL B/S/F/C shapes), so FS- renders only with a lexicon FS entry until codified from a checked source.",
+			},
+		}),
 		// Constructed systems, added 2026-12-17 as the fully-worked
 		// exemplar packs: their creators document them in the open,
 		// so the whole documented system can be codified and tested

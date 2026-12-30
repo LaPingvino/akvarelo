@@ -98,6 +98,15 @@ const CONFIG = {
       "Lex-LSFB / Corpus LSFB are CC BY-NC-SA — credited, never bulk-imported",
     ],
   },
+  swl: {
+    demo: "# lang: sts\nHELLO IX(b) THANK-YOU",
+    render: "", lookup: "lexicon/signscore-sts.json",
+    gaps: [
+      "The STS lexicon is empty here — Stockholm University's dictionary publishes 21,690 signs, but offers no bulk download/API and states no licence on the dictionary site itself (Hamburg compendium lists CC BY-NC-SA 4.0, unconfirmed at source)",
+      "Registered ask-first/link-only: no per-page scraping at scale; maintainer ask drafted, not sent",
+      "Swedish manual alphabet (ÅÄÖ) letter forms not codified yet — charset only",
+    ],
+  },
   ils: {
     demo: "# lang: ils\nHELLO IX(b) THANK-YOU",
     render: "", lookup: "",

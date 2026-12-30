@@ -547,6 +547,7 @@ func TestSignLanguageEnginesCodified(t *testing.T) {
 		"bfi": {"bsl", 2, "en"}, "sfb": {"lsfb", 1, "fr"}, "dse": {"ngt", 1, "nl"},
 		"ase": {"asl", 1, "en"}, "psr": {"lgp", 1, "pt"}, "bzs": {"libras", 1, "pt"},
 		"lpsl": {"luka-pona", 1, "tok"}, "sgnu": {"signuno", 1, "eo"},
+		"swl": {"sts", 1, "sv"},
 		"ils": {"international-sign", 1, "en"},
 	}
 	if got := len(builtinSignEngines()); got != len(want) {
