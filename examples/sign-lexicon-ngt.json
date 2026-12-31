@@ -2552,6 +2552,83 @@
         "DAG-A"
       ]
     },
+    "DECEMBER": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): DECEMBER-A (English DECEMBER-A): handedness 1, dominant handshape class D (letter), nondominant '-', location Neutral space, path movement Circle, relative orientation (location) Fingerspelling, strong-hand-letter Yes; sense december (December) [Global Signbank NGT, gloss 2658.html, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class D is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "touching",
+            "pinky": "touching",
+            "ring": "touching",
+            "thumb": "touching"
+          },
+          "right_shape": "point"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            485,
+            330
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "touching",
+            "pinky": "touching",
+            "ring": "touching",
+            "thumb": "touching"
+          },
+          "right_shape": "point"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "touching",
+            "pinky": "touching",
+            "ring": "touching",
+            "thumb": "touching"
+          },
+          "right_shape": "point"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) DECEMBER-A (signbank.cls.ru.nl/dictionary/gloss/2658.html) and DECEMBER-B (gloss/2928.html), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "DECEMBER-A",
+        "DECEMBER-B"
+      ]
+    },
     "DINSDAG": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): DINSDAG-A (English TUESDAY-A): handedness 1, dominant handshape class B, nondominant '-', location Chest, contact Continuous, movement direction Downwards, relative orientation (movement) Ulnar; sense dinsdag [Global Signbank NGT, gloss 546.html, production page read 2026-12-30]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -3813,6 +3890,106 @@
         "JAAR-E"
       ]
     },
+    "JANUARI": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): JANUARI-A (English JANUARY-A): handedness 2a, dominant handshape class Beak_open, nondominant class B, relation between articulators Front/back, location Weak hand: palm, contact Continuous, path movement Circle, relative orientation (location) Back/palm; sense januari/January; semantic field Month [Global Signbank NGT, gloss 1555, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class Beak_open is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.1,
+          "left_hand": [
+            325,
+            455
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.25,
+          "right_hand": [
+            395,
+            400
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "left_depth": 0.1,
+          "left_hand": [
+            380,
+            425
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.25,
+          "right_hand": [
+            450,
+            370
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "contact": "hold",
+          "left_depth": 0.1,
+          "left_hand": [
+            325,
+            455
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.25,
+          "right_hand": [
+            395,
+            400
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) JANUARI-A (signbank.cls.ru.nl/dictionary/gloss/1555) and JANUARI-B (gloss/2767.html), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "JANUARI-A",
+        "JANUARI-B"
+      ]
+    },
     "JIJ": {
       "duration": 0.7,
       "full_form": "Written shorthand for IX(2) (second person), not a Signbank lemma. Display form PT-1hand: 1 hand, handshape class 1, neutral space, variable direction (displayed toward the addressee); senses jij/jou among others. Schematic derivation, placeholder.",
@@ -3866,6 +4043,189 @@
       "validated": false,
       "variants": [
         "PT-1hand"
+      ]
+    },
+    "JULI": {
+      "duration": 1.15,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): JULI-A (English JULY-A): handedness 1, dominant handshape class B, nondominant '-', location Cheek, contact Initial, movement direction Forwards, repeated Yes, relative orientation (movement) Ulnar; sense juli/July [Global Signbank NGT, gloss 102.html, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.3,
+          "right_hand": [
+            430,
+            285
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_orientation": 60,
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.25000000000000006,
+          "right_hand": [
+            430,
+            310
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_orientation": 60,
+          "right_shape": "flat"
+        },
+        {
+          "contact": "touch",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.3,
+          "right_hand": [
+            430,
+            285
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_orientation": 60,
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.25000000000000006,
+          "right_hand": [
+            430,
+            310
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_orientation": 60,
+          "right_shape": "flat"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) JULI-A (signbank.cls.ru.nl/dictionary/gloss/102.html), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "JULI-A"
+      ]
+    },
+    "JUNI": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): JUNI-A (English JUNE-A): handedness 1, dominant handshape class B, nondominant '-', location Chest, contact Continuous, movement direction Ipsilateral, relative orientation (movement) Base; senses juni/lang (June/long) [Global Signbank NGT, gloss 1649, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.4,
+          "right_hand": [
+            370,
+            395
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.4,
+          "right_hand": [
+            410,
+            395
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "contact": "hold",
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": -0.4,
+          "right_hand": [
+            450,
+            395
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) JUNI-A (signbank.cls.ru.nl/dictionary/gloss/1649), JUNI-B (gloss/2616.html) and JUNI-D (gloss/3287.html), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "JUNI-A",
+        "JUNI-B",
+        "JUNI-D"
       ]
     },
     "KOMEN": {
@@ -4332,6 +4692,104 @@
         "MAANDAG-B"
       ]
     },
+    "MAART": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): MAART-A (English MARCH-A): handedness 2s, dominant handshape class Beak_open, nondominant class Beak_open, handshape change Closing, location Neutral space, contact Initial, movement direction Ipsilateral, relative orientation (movement) Back; senses maart/dooien/dooi/smelten/diarree (March/to thaw/thaw/to melt/diarrhoea) [Global Signbank NGT, gloss 1907, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class Beak_open is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "left_shape": "curved",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            170,
+            315
+          ],
+          "left_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "left_shape": "curved",
+          "right_depth": 0.35,
+          "right_hand": [
+            470,
+            315
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            130,
+            360
+          ],
+          "left_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "left_shape": "curved",
+          "right_depth": 0.35,
+          "right_hand": [
+            510,
+            360
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "right_shape": "fist"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) MAART-A (signbank.cls.ru.nl/dictionary/gloss/1907), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "MAART-A"
+      ]
+    },
     "MAKEN": {
       "duration": 1.15,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): MAKEN (English MAKE): handedness 2s, dominant and nondominant handshape class Beak_open, handshape change Closing, location Neutral space, repeated Yes; senses 1. maken/werken/doen/gedaan, 2. nat (wet) [Global Signbank NGT, gloss 2682.html, production page read 2026-12-27]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class Beak_open is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -4455,6 +4913,82 @@
       "validated": false,
       "variants": [
         "MAKEN"
+      ]
+    },
+    "MEI": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): MEI-B (English MAY-B): handedness 1, dominant handshape class Beak_open, nondominant '-', handshape change Closing, location Neutral space; sense mei (May); no movement/orientation rows on the page as read [Global Signbank NGT, gloss 2593.html, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class Beak_open is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: low; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "curved",
+            "middle": "curved",
+            "pinky": "curved",
+            "ring": "curved",
+            "thumb": "bent"
+          },
+          "right_shape": "curved"
+        },
+        {
+          "left_depth": 0.15,
+          "left_hand": [
+            235,
+            455
+          ],
+          "left_shape": "open",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "folded",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "across"
+          },
+          "right_shape": "fist"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) MEI-B (signbank.cls.ru.nl/dictionary/gloss/2593.html), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "MEI-B"
       ]
     },
     "MOETEN": {
@@ -6810,9 +7344,108 @@
         "ZIEN-A:",
         "ZIEN-B:"
       ]
+    },
+    "ZONDAG": {
+      "duration": 0.85,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): ZONDAG-A (English SUNDAY-A): handedness 2s, dominant handshape class B, nondominant class B, location Neutral space, contact Continuous, relative orientation (location) Palm; senses zondag/bidden (Sunday/to pray); no movement row on the page as read [Global Signbank NGT, gloss 1036, production page read 2026-12-31]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "contact": "touch",
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "contact": "hold",
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) ZONDAG-A (signbank.cls.ru.nl/dictionary/gloss/1036), phonology description(s) read 2026-12-31. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2026-12-31) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "ZONDAG-A"
+      ]
     }
   },
   "language": "dse",
-  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (78) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns. Borrowed whole-sign fallback entries (fallback_donor, written GLOSS^fb:<donor>, from tools/gen-fallback-lexicon.py over signscore data/concepts.json) may also be present; they are donor forms for documented NGT gaps, not documented NGT.",
+  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (85) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns. Borrowed whole-sign fallback entries (fallback_donor, written GLOSS^fb:<donor>, from tools/gen-fallback-lexicon.py over signscore data/concepts.json) may also be present; they are donor forms for documented NGT gaps, not documented NGT.",
   "version": 1
 }

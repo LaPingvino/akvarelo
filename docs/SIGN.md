@@ -414,7 +414,7 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     (#L/#R: `fallback` with no donor fields, no marker, letter
     warning unchanged). Fallback entries never enter a dictionary
     and never count as documented (NGT documented count
-    moves only with documented entries, 78 after 2026-12-30); the generator
+    moves only with documented entries, 85 after 2026-12-31); the generator
     asserts a gap gloss is absent from the target dictionary and
     removes stale fallback entries, so documenting a sign removes
     its fallback. Run order: per-language generators first (they
