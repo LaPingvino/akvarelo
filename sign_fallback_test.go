@@ -45,8 +45,8 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 	if wholeSign != 3 || letters != 2 {
 		t.Fatalf("fallback entries: %d whole-sign, %d letters; want 3 + #L/#R", wholeSign, letters)
 	}
-	if len(lex.Entries) != 93 {
-		t.Fatalf("NGT render entries = %d, want 85 documented + IX/IK/JIJ + #L/#R + 3 borrowed", len(lex.Entries))
+	if len(lex.Entries) != 98 {
+		t.Fatalf("NGT render entries = %d, want 90 documented + IX/IK/JIJ + #L/#R + 3 borrowed", len(lex.Entries))
 	}
 	for _, gap := range ngtFallbackGaps {
 		entry, ok := lex.Entries[gap.gloss]
@@ -77,10 +77,10 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 			t.Errorf("%s must say borrowed/not documented/documenting-removes in full_form, note, fallback_note: %+v", gap.gloss, entry)
 		}
 	}
-	// Documented dictionary: 85, gaps absent.
+	// Documented dictionary: 90, gaps absent.
 	if documented := documentedNGTGlosses(t); documented != nil {
-		if len(documented) != 85 {
-			t.Fatalf("documented NGT entries = %d, want 85 (fallbacks never count as documented)", len(documented))
+		if len(documented) != 90 {
+			t.Fatalf("documented NGT entries = %d, want 90 (fallbacks never count as documented)", len(documented))
 		}
 		for _, gap := range ngtFallbackGaps {
 			if documented[gap.gloss] {
