@@ -10,16 +10,15 @@ import (
 	"testing"
 )
 
-// Concept-keyed whole-sign fallback: VANDAAG/GAAN/WERKEN are
+// Concept-keyed whole-sign fallback: GAAN/WERKEN are
 // documented NGT gaps (signscore data/concepts.json); the ASL forms
-// TODAY/GO/WORK may stand in ONLY under the explicit written
+// GO/WORK may stand in ONLY under the explicit written
 // opt-in ^fb:ase. Bare gloss errors, wrong donor errors, ^fb: on a
 // documented entry errors, and the fallback never counts as
-// documented. (NACHT left this list 2026-12-30 when NACHT-A was
-// documented; its fallback was removed by the generator.)
+// documented. (NACHT 2026-12-30 and GAAN 2027-01-02 left this
+// list when documented; their fallbacks were removed by the generator.)
 
 var ngtFallbackGaps = []struct{ gloss, concept, donorGloss string }{
-	{"VANDAAG", "today", "TODAY"},
 	{"GAAN", "go", "GO"},
 	{"WERKEN", "work", "WORK"},
 }
@@ -42,11 +41,11 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 			letters++
 		}
 	}
-	if wholeSign != 3 || letters != 2 {
-		t.Fatalf("fallback entries: %d whole-sign, %d letters; want 3 + #L/#R", wholeSign, letters)
+	if wholeSign != 2 || letters != 2 {
+		t.Fatalf("fallback entries: %d whole-sign, %d letters; want 2 + #L/#R", wholeSign, letters)
 	}
-	if len(lex.Entries) != 98 {
-		t.Fatalf("NGT render entries = %d, want 90 documented + IX/IK/JIJ + #L/#R + 3 borrowed", len(lex.Entries))
+	if len(lex.Entries) != 99 {
+		t.Fatalf("NGT render entries = %d, want 92 documented + IX/IK/JIJ + #L/#R + 2 borrowed", len(lex.Entries))
 	}
 	for _, gap := range ngtFallbackGaps {
 		entry, ok := lex.Entries[gap.gloss]
@@ -79,8 +78,8 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 	}
 	// Documented dictionary: 90, gaps absent.
 	if documented := documentedNGTGlosses(t); documented != nil {
-		if len(documented) != 90 {
-			t.Fatalf("documented NGT entries = %d, want 90 (fallbacks never count as documented)", len(documented))
+		if len(documented) != 92 {
+			t.Fatalf("documented NGT entries = %d, want 92 (fallbacks never count as documented)", len(documented))
 		}
 		for _, gap := range ngtFallbackGaps {
 			if documented[gap.gloss] {
@@ -102,8 +101,8 @@ func TestWholeSignFallbackEntriesPresent(t *testing.T) {
 				}
 			}
 		}
-		if len(gaps) != 3 {
-			t.Fatalf("concepts.json dse gaps = %v, want the 3 known gaps", gaps)
+		if len(gaps) != 2 {
+			t.Fatalf("concepts.json dse gaps = %v, want the 2 known gaps", gaps)
 		}
 		for _, gap := range ngtFallbackGaps {
 			if gaps[gap.gloss] != gap.concept {
@@ -165,19 +164,19 @@ func TestWholeSignFallbackMarkerContract(t *testing.T) {
 		}
 	}
 	// Alias canonicalises: ^fb:asl is ^fb:ase.
-	u, err := parseValidate("VANDAAG^fb:asl")
+	u, err := parseValidate("GAAN^fb:asl")
 	if err != nil || u.Tokens[0].FallbackDonor != "ase" {
-		t.Errorf("VANDAAG^fb:asl = %+v, %v; want donor canonicalised to ase", u.Tokens, err)
+		t.Errorf("GAAN^fb:asl = %+v, %v; want donor canonicalised to ase", u.Tokens, err)
 	}
 	// Wrong donor, self donor, unknown donor, duplicate, empty.
 	for line, want := range map[string]string{
-		"VANDAAG^fb:lpsl":       "wrong donor",
-		"VANDAAG^fb:dse":        "itself",
-		"VANDAAG^fb:ngt":        "itself",
-		"VANDAAG^fb:xyz":        "unknown fallback donor",
-		"VANDAAG^fb:ase^fb:ase": "duplicate fallback marker",
-		"VANDAAG^fb:":           "^fb:<donor-engine-code>",
-		"VANDAAG^fb":            "^fb:<donor-engine-code>",
+		"GAAN^fb:lpsl":       "wrong donor",
+		"GAAN^fb:dse":        "itself",
+		"GAAN^fb:ngt":        "itself",
+		"GAAN^fb:xyz":        "unknown fallback donor",
+		"GAAN^fb:ase^fb:ase": "duplicate fallback marker",
+		"GAAN^fb:":           "^fb:<donor-engine-code>",
+		"GAAN^fb":            "^fb:<donor-engine-code>",
 		// Documented entry with marker: never silently replaced.
 		"HALLO^fb:ase": "documented",
 		// Marker without a fallback entry / unknown gloss.
@@ -216,33 +215,33 @@ func TestWholeSignFallbackMutationSensitivity(t *testing.T) {
 	}
 	// Strip fallback:true (donor fields kept): malformed, errors.
 	mut := clone()
-	e := mut.Entries["VANDAAG"]
+	e := mut.Entries["GAAN"]
 	e.Fallback = false
-	mut.Entries["VANDAAG"] = e
-	if err := validate(mut, "VANDAAG^fb:ase"); err == nil ||
+	mut.Entries["GAAN"] = e
+	if err := validate(mut, "GAAN^fb:ase"); err == nil ||
 		!strings.Contains(err.Error(), "fallback:true") {
 		t.Errorf("fallback-stripped entry error = %v, want fallback:true requirement", err)
 	}
 	// Strip placeholder: borrowed form claiming to be real, errors.
 	mut = clone()
-	e = mut.Entries["VANDAAG"]
+	e = mut.Entries["GAAN"]
 	e.Placeholder = false
-	mut.Entries["VANDAAG"] = e
-	if err := validate(mut, "VANDAAG^fb:ase"); err == nil ||
+	mut.Entries["GAAN"] = e
+	if err := validate(mut, "GAAN^fb:ase"); err == nil ||
 		!strings.Contains(err.Error(), "placeholder:true") {
 		t.Errorf("placeholder-stripped entry error = %v", err)
 	}
-	// Strip ALL fallback marking: bare VANDAAG now validates and no
+	// Strip ALL fallback marking: bare GAAN now validates and no
 	// borrowed warning fires -- i.e. the contract assertions above
 	// WOULD fail on this mutation, which is the point of pinning it.
 	mut = clone()
-	e = mut.Entries["VANDAAG"]
+	e = mut.Entries["GAAN"]
 	e.Fallback, e.FallbackDonor, e.FallbackConcept, e.FallbackGloss = false, "", "", ""
-	mut.Entries["VANDAAG"] = e
-	if err := validate(mut, "VANDAAG"); err != nil {
+	mut.Entries["GAAN"] = e
+	if err := validate(mut, "GAAN"); err != nil {
 		t.Fatalf("fully stripped entry should (wrongly) validate bare: %v", err)
 	}
-	u, _ := parseSign("# lang: ngt\nVANDAAG")
+	u, _ := parseSign("# lang: ngt\nGAAN")
 	if joined := strings.Join(signLexiconWarnings(u, mut), "; "); strings.Contains(joined, "borrowed whole-sign") {
 		t.Errorf("stripped entry still warns borrowed: %q", joined)
 	}
@@ -303,8 +302,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(specs) != 3 {
-		t.Fatalf("fallback specs = %+v, want 3 NGT gaps", specs)
+	if len(specs) != 2 {
+		t.Fatalf("fallback specs = %+v, want 2 NGT gaps", specs)
 	}
 	byGloss := map[string]srFallbackSpec{}
 	for _, spec := range specs {
@@ -337,8 +336,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	// is what surfaces an actually-borrowed sign).
 	beaten := []srCandidate{{Gloss: "HALLO", Score: srFallbackNativeThreshold, Token: "HALLO"}}
 	gotBeaten := srAppendFallbackCandidates(feats, beaten, specs, "dse", 10)
-	if len(gotBeaten) != 4 || gotBeaten[0].Gloss != "HALLO" || gotBeaten[0].Fallback {
-		t.Errorf("beaten native candidates = %+v, want native first then 3 borrowed", gotBeaten)
+	if len(gotBeaten) != 3 || gotBeaten[0].Gloss != "HALLO" || gotBeaten[0].Fallback {
+		t.Errorf("beaten native candidates = %+v, want native first then 2 borrowed", gotBeaten)
 	}
 	for _, c := range gotBeaten[1:] {
 		if !c.Fallback {
@@ -349,8 +348,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 	weak := []srCandidate{{Gloss: "HALLO", Score: 1, Token: "HALLO"},
 		{Gloss: "JA", Score: 0.5, Token: "JA"}}
 	got := srAppendFallbackCandidates(feats, weak, specs, "dse", 10)
-	if len(got) != 5 || got[0].Gloss != "HALLO" || got[1].Gloss != "JA" {
-		t.Fatalf("weak native candidates = %+v, want 2 native then 3 borrowed", got)
+	if len(got) != 4 || got[0].Gloss != "HALLO" || got[1].Gloss != "JA" {
+		t.Fatalf("weak native candidates = %+v, want 2 native then 2 borrowed", got)
 	}
 	for _, c := range got[2:] {
 		if !c.Fallback || c.DonorLanguage != "ase" || c.Concept == "" ||
@@ -360,8 +359,8 @@ func TestSignReadFallbackCandidates(t *testing.T) {
 		}
 	}
 	// No native lexicon: borrowed candidates still surface.
-	if got := srAppendFallbackCandidates(feats, nil, specs, "dse", 10); len(got) != 3 {
-		t.Errorf("no-native candidates = %+v, want 3 borrowed", got)
+	if got := srAppendFallbackCandidates(feats, nil, specs, "dse", 10); len(got) != 2 {
+		t.Errorf("no-native candidates = %+v, want 2 borrowed", got)
 	}
 	// The native scorer never offers a borrowed form as native:
 	// scoring the NGT render lexicon itself yields no gap glosses.
@@ -387,7 +386,7 @@ func TestPlaygroundFallbackWiring(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"VANDAAG^fb:ase", "GAAN^fb:ase", "WERKEN^fb:ase",
+		"GAAN^fb:ase", "WERKEN^fb:ase",
 		"not documented NGT", "(fallback)", "concepts.json",
 		"borrowed fallback signs", "borrowed fallback letters",
 		"Gap evidence", "Donor evidence",

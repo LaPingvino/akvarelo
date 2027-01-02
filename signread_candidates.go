@@ -33,7 +33,7 @@ type srCandidate struct {
 	// Borrowed whole-sign fallback candidates (concept-keyed, from
 	// signscore data/concepts.json): Fallback marks them, Concept
 	// is the shared concept id, DonorLanguage the donor engine
-	// code. Gloss stays the TARGET gap gloss (VANDAAG), never the
+	// code. Gloss stays the TARGET gap gloss (GAAN), never the
 	// donor gloss -- the candidate is "the signer may have borrowed
 	// the donor form for this concept", not a native sign.
 	Fallback      bool   `json:"fallback,omitempty"`

@@ -400,13 +400,13 @@ Each round test-pinned (`sign_test.go`), local only, not pushed:
     `fallback_gloss`/`fallback_note` naming the borrowing, donor
     credit travelling with the form -- ASL donors keep their
     ASL-LEX 2.0 CC BY-NC credit). Current gaps: NGT
-    VANDAAG/GAAN/WERKEN borrowing ASL TODAY/GO/WORK (NACHT
-    documented 2026-12-30, its fallback removed by the generator).
+    GAAN/WERKEN borrowing ASL GO/WORK (NACHT 2026-12-30 and
+    VANDAAG 2027-01-02 documented, fallbacks removed by generator).
     The borrowing is explicit in the writing or it does not happen:
-    bare `VANDAAG` errors naming the required marker,
-    `VANDAAG^fb:ase` renders with a "borrowed whole-sign fallback
-    -- ASL TODAY for concept today, not documented NGT" warning and
-    a fallback hint pill (caption gloss stays VANDAAG), a wrong
+    bare `GAAN` errors naming the required marker,
+    `GAAN^fb:ase` renders with a "borrowed whole-sign fallback
+    -- ASL GO for concept go, not documented NGT" warning and
+    a fallback hint pill (caption gloss stays GAAN), a wrong
     donor errors, `^fb:` on a documented entry errors (documented
     signs are never silently replaced), aliases canonicalise
     (`^fb:asl` = `^fb:ase`), self/unknown/duplicate donors are
@@ -541,7 +541,7 @@ Borrowed fallback candidates: with
 also carry concept-keyed borrowed candidates -- donor forms for
 the target language's documented gaps, scored from the donor
 entry's poses, glossed with the TARGET gap gloss and token
-(`VANDAAG^fb:ase`), marked `fallback` with `concept` and
+(`GAAN^fb:ase`), marked `fallback` with `concept` and
 `donor_language`. They are appended BELOW the native candidates
 and only when native evidence is weak (best native score < 3.0,
 `srFallbackNativeThreshold`, or no native lexicon) or the best

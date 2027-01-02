@@ -55,7 +55,7 @@ type signToken struct {
 	HandshapeName string
 	// FallbackDonor is the ^fb:<code> whole-sign fallback opt-in:
 	// the canonical engine code of the donor language whose form is
-	// borrowed for this gloss (VANDAAG^fb:ase). Empty = no borrowing
+	// borrowed for this gloss (GAAN^fb:ase). Empty = no borrowing
 	// claimed; a borrowed form never renders without it written.
 	FallbackDonor string
 	PauseDur      float64 // >0 for | pause tokens
@@ -451,7 +451,7 @@ func parseSignToken(field string, scopes []string, bound map[string]bool, placem
 		}
 		if mk == "fb" || strings.HasPrefix(mk, "fb:") {
 			// Whole-sign fallback opt-in: ^fb:<donor-engine-code>,
-			// e.g. VANDAAG^fb:ase borrows the ASL form for a concept
+			// e.g. GAAN^fb:ase borrows the ASL form for a concept
 			// NGT has no documented sign for. Aliases canonicalise
 			// (asl -> ase); self, unknown and duplicate donors are
 			// parse errors -- borrowing must be explicit and exact,
@@ -757,8 +757,8 @@ func validateSignLexicon(u signUtterance, lex signLexicon) error {
 		e, ok := u.Engine.entryFor(lex, t)
 		// Whole-sign fallback contract: a borrowed form renders
 		// only under its explicit written opt-in, and the opt-in
-		// only ever names a borrowed form. Bare VANDAAG errors
-		// (the gap must stay visible in the text), VANDAAG^fb:ase
+		// only ever names a borrowed form. Bare GAAN errors
+		// (the gap must stay visible in the text), GAAN^fb:ase
 		// renders with a warning, a wrong donor errors, and ^fb:
 		// on a documented entry errors -- documented signs are
 		// never silently replaced by a donor's form.
@@ -1945,7 +1945,7 @@ func signHintAt(u signUtterance, lex signLexicon, elapsed float64) *signHint {
 	}
 	if seg.entry.wholeSignFallback() {
 		// The borrowed sign teaches its own status: caption gloss
-		// stays the target gloss (VANDAAG), the pill names the
+		// stays the target gloss (GAAN), the pill names the
 		// donor form it is standing in for.
 		return &signHint{Kind: "fallback", Text: seg.tok.Gloss +
 			" · fallback: " + fallbackDonorAcronym(seg.entry.FallbackDonor) +

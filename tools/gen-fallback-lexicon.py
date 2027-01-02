@@ -21,7 +21,7 @@ Output: the same render lexica, with one borrowed whole-sign entry
         placeholder:true, validated:false with fallback_donor /
         fallback_concept / fallback_gloss / fallback_note naming the
         borrowing. It renders ONLY when written with the explicit
-        opt-in marker (VANDAAG^fb:ase); bare VANDAAG errors. A
+        opt-in marker (GAAN^fb:ase); bare GAAN errors. A
         fallback entry is never a documented entry and never enters
         a signscore dictionary.
 

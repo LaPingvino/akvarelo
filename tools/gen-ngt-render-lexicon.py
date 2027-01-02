@@ -25,11 +25,11 @@ SCHEMATIC DERIVATION for display, never a claim of the real form:
   shapes; NGT's alphabet is French-tradition one-handed), marked
   fallback:true so the engine warns on every use, until NGT evidence
   confirms or replaces them.
-- whole-sign concept fallbacks (VANDAAG/NACHT/GAAN/WERKEN borrowed
+- whole-sign concept fallbacks (GAAN/WERKEN borrowed; VANDAAG/NACHT documented 2027-01-02/2026-12-30,
   from ASL, fallback_donor entries) are injected by
   tools/gen-fallback-lexicon.py from signscore data/concepts.json
   and preserved verbatim here; run that generator AFTER this one to
-  reconcile them. They render only written VANDAAG^fb:ase etc. and
+  reconcile them. They render only written GAAN^fb:ase etc. and
   are never documented NGT.
 
 Regenerate after learner runs add NGT entries:

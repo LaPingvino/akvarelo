@@ -2371,6 +2371,133 @@
       "validated": false,
       "variants": []
     },
+    "APRIL": {
+      "duration": 1.15,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): APRIL (English APRIL, unsuffixed): handedness 2s, dominant handshape class B, nondominant class B, location Neutral space, contact Final, repeated movement Yes, relative orientation (movement) Finger tips; sense april; homonym BELOVEN-B [Global Signbank NGT, gloss 1241.html, production page read 2027-01-02]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "placeholder": true,
+      "poses": [
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "contact": "touch",
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        },
+        {
+          "contact": "touch",
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "left_shape": "flat",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "extended",
+            "pinky": "extended",
+            "ring": "extended",
+            "thumb": "tucked"
+          },
+          "right_shape": "flat"
+        }
+      ],
+      "source": "Global Signbank NGT dataset, sign page(s) APRIL (signbank.cls.ru.nl/dictionary/gloss/1241.html), phonology description(s) read 2027-01-02. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2027-01-02) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
+      "validated": false,
+      "variants": [
+        "APRIL"
+      ]
+    },
     "AUGUSTUS": {
       "duration": 1.15,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): AUGUSTUS (English AUGUST, unsuffixed): handedness 2s, dominant handshape class B, nondominant class B, handshape change Bending, location Shoulder, repeated Yes, relative orientation (location) Ulnar; sense augustus [Global Signbank NGT, gloss 2914.html, production page read 2027-01-01]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
@@ -3126,7 +3253,7 @@
     "FEBRUARI": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): FEBRUARI-B (English FEBRUARY-B): handedness 1, dominant handshape class F (letter), nondominant '-', location Neutral space, path movement Circle, strong-hand-letter Yes; sense februari [Global Signbank NGT, gloss 2942.html, production page read 2027-01-01]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class F is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
-      "note": "confidence: low; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
       "placeholder": true,
       "poses": [
         {
@@ -3200,7 +3327,7 @@
       "validated": false,
       "variants": [
         "FEBRUARI-B",
-        "FEBRUARI-A:"
+        "FEBRUARI-A"
       ]
     },
     "GAAN": {
@@ -5669,7 +5796,7 @@
     "NOVEMBER": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): NOVEMBER-B (English NOVEMBER-B): handedness 1, dominant handshape class N, nondominant '-', location Neutral space, path movement Circle; sense november [Global Signbank NGT, gloss 2964.html, production page read 2027-01-01]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class N is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
-      "note": "confidence: low; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
       "placeholder": true,
       "poses": [
         {
@@ -5740,7 +5867,8 @@
       "validated": false,
       "variants": [
         "NOVEMBER-B",
-        "NOVEMBER-A"
+        "NOVEMBER-A",
+        "NOVEMBER-C"
       ]
     },
     "NU": {
@@ -5905,7 +6033,7 @@
     "OKTOBER": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): OKTOBER-B (English OCTOBER-B): handedness 1, dominant handshape class O, nondominant '-', location Neutral space, path movement Circle; sense oktober [Global Signbank NGT, gloss 2965.html, production page read 2027-01-01]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class O is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
-      "note": "confidence: low; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
       "placeholder": true,
       "poses": [
         {
@@ -5976,7 +6104,7 @@
       "validated": false,
       "variants": [
         "OKTOBER-B",
-        "OKTOBER-A:"
+        "OKTOBER-A"
       ]
     },
     "PAKKEN": {
@@ -6116,7 +6244,7 @@
     "SEPTEMBER": {
       "duration": 0.85,
       "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): SEPTEMBER-A (English SEPTEMBER-A): handedness 2s, dominant handshape class B, nondominant class B, handshape change Bending, location Neutral space; senses september/uitdagend (September/challenging); no movement row on the page as read [Global Signbank NGT, gloss 2484.html, production page read 2027-01-01]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class B is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
-      "note": "confidence: low; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
       "placeholder": true,
       "poses": [
         {
@@ -6208,18 +6336,13 @@
       "validated": false,
       "variants": [
         "SEPTEMBER-A",
-        "SEPTEMBER-B:"
+        "SEPTEMBER-B"
       ]
     },
     "VANDAAG": {
-      "duration": 0.9,
-      "fallback": true,
-      "fallback_concept": "today",
-      "fallback_donor": "ase",
-      "fallback_gloss": "TODAY",
-      "fallback_note": "Borrowed whole-sign fallback for concept 'today' (today): ASL TODAY used for undocumented NGT VANDAAG only when written VANDAAG^fb:ase. Not documented NGT; documenting VANDAAG in NGT removes this fallback.",
-      "full_form": "FALLBACK VANDAAG^fb:ase: borrowed ASL TODAY form for concept 'today' (today). Donor full_form: ASL-LEX today: hs=y ndhs=y type=SymmetricalOrAlternating move=Straight loc=Neutral/Neutral>Neutral; schematic derivation, orientation not in source Not a documented NGT entry -- VANDAAG is a documented gap in the concept spine. Schematic placeholder, not signer-validated; documenting VANDAAG in NGT removes this fallback.",
-      "note": "Borrowed whole-sign fallback for concept 'today' (today): ASL TODAY used for undocumented NGT VANDAAG only when written VANDAAG^fb:ase. Not documented NGT; documenting VANDAAG in NGT removes this fallback. Gap evidence: learner log/NGT page: VANDAAG lemma exists (production lemma search returns English TODAY / Dutch VANDAAG; only a dev-server page surfaced, not used as form evidence), no public production page reached; form undocumented. DAG (day) is documented and distinct. Donor evidence: ASL entry TODAY in lexicon/asl.json; sense/gloss: today.",
+      "duration": 1.15,
+      "full_form": "Display candidate (chosen for the signer; citation form not established where variants exist): VANDAAG (English TODAY, unsuffixed): handedness 2s, dominant handshape class G, nondominant class G, location Neutral space, repeated movement No, relative orientation (movement) Finger tips; senses vandaag/beneden/hier/nu (today/down/here/now) [Global Signbank NGT, gloss 49962.html, production page read 2027-01-02]. Schematic rig derivation from that description only -- placeholder, not signer-validated; other candidates and the open ambiguity remain in the dictionary entry. Signbank handshape class G is drawn with the generator's schematic class-to-rig approximation (tools/gen-ngt-render-lexicon.py), not a conversion of the class taxonomy; palm orientation is not encoded.",
+      "note": "confidence: medium; Evidence type: description (lexical-database phonology table, read on the production server). No video watched by the learner; no media copied. Signbank handshape labels are recorded as class labels, not converted to per-finger specs.",
       "placeholder": true,
       "poses": [
         {
@@ -6229,87 +6352,117 @@
             360
           ],
           "left_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "left_shape": "bent",
+          "left_shape": "point",
           "right_depth": 0.35,
           "right_hand": [
             430,
             360
           ],
           "right_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "right_shape": "bent"
+          "right_shape": "point"
         },
         {
           "left_depth": 0.35,
           "left_hand": [
             210,
-            390
+            360
           ],
           "left_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "left_shape": "bent",
+          "left_shape": "point",
           "right_depth": 0.35,
           "right_hand": [
             430,
-            372
+            360
           ],
           "right_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "right_shape": "bent"
+          "right_shape": "point"
         },
         {
           "left_depth": 0.35,
           "left_hand": [
             210,
-            372
+            360
           ],
           "left_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "left_shape": "bent",
+          "left_shape": "point",
           "right_depth": 0.35,
           "right_hand": [
             430,
-            372
+            360
           ],
           "right_handshape": {
-            "index": "folded",
+            "index": "extended",
             "middle": "folded",
-            "pinky": "extended",
+            "pinky": "folded",
             "ring": "folded",
             "thumb": "out"
           },
-          "right_shape": "bent"
+          "right_shape": "point"
+        },
+        {
+          "left_depth": 0.35,
+          "left_hand": [
+            210,
+            360
+          ],
+          "left_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "left_shape": "point",
+          "right_depth": 0.35,
+          "right_hand": [
+            430,
+            360
+          ],
+          "right_handshape": {
+            "index": "extended",
+            "middle": "folded",
+            "pinky": "folded",
+            "ring": "folded",
+            "thumb": "out"
+          },
+          "right_shape": "point"
         }
       ],
-      "source": "Borrowed fallback, not documented NGT: donor ASL TODAY from ASL-LEX 2.0 (Sehyr et al. 2021; Caselli et al. 2017), CC BY-NC 4.0 adopted; videos © ASL-LEX.org link-only; entry today. Concept mapping: signscore data/concepts.json concept 'today' (provenance: mapping seeded from English senses in documented entries; gap concept: VANDAAG label evidenced, form undocumented; donor borrowing is an invitation to document it, never documentation.). Gap evidence: learner log/NGT page: VANDAAG lemma exists (production lemma search returns English TODAY / Dutch VANDAAG; only a dev-server page surfaced, not used as form evidence), no public production page reached; form undocumented. DAG (day) is documented and distinct.",
+      "source": "Global Signbank NGT dataset, sign page(s) VANDAAG (signbank.cls.ru.nl/dictionary/gloss/49962.html), phonology description(s) read 2027-01-02. Dataset licence CC BY 4.0: the dataset conditions page (signbank.cls.ru.nl/datasets/NGT/, re-checked 2027-01-02) states a CC BY 4.0 International license applies to all accessible lexical items (6,742 public glosses of 7,469 total); example sentences are Corpus NGT (Crasborn et al. 2020, 4th ed.) under CC BY-NC-SA 4.0.",
       "validated": false,
-      "variants": []
+      "variants": [
+        "VANDAAG"
+      ]
     },
     "VINGERSPELLEN": {
       "duration": 1.15,
@@ -7913,6 +8066,6 @@
     }
   },
   "language": "dse",
-  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (90) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns. Borrowed whole-sign fallback entries (fallback_donor, written GLOSS^fb:<donor>, from tools/gen-fallback-lexicon.py over signscore data/concepts.json) may also be present; they are donor forms for documented NGT gaps, not documented NGT.",
+  "note": "GENERATED by tools/gen-ngt-render-lexicon.py from signscore lexicon/ngt.json -- do not hand-edit. Every documented NGT entry (92) plus IX/IK/JIJ pointing has a schematic display form derived from its documented candidate description. All entries placeholder:true, validated:false; handshape class labels are mapped to rig shapes by a documented approximation table, not converted. #L (page not public) and #R (gloss does not exist) are present only as borrowed fallback:true entries (common French-tradition/ASL shapes), not documented NGT; using them warns. Borrowed whole-sign fallback entries (fallback_donor, written GLOSS^fb:<donor>, from tools/gen-fallback-lexicon.py over signscore data/concepts.json) may also be present; they are donor forms for documented NGT gaps, not documented NGT.",
   "version": 1
 }
